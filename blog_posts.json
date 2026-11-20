@@ -1,0 +1,263 @@
+[
+  {
+    "id": "legacy-20",
+    "title": "Webiste update",
+    "category": "Website",
+    "theme": "card-sand",
+    "date": "2026-11-14",
+    "excerpt": "A summary of some content added to our website since last time.",
+    "body": "We have added a members only space (You don't need to know whats in there) and have some general other stuff related to the season throughout the website. Also we added a way for you to donate (please donate) to support us.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-19",
+    "title": "Counterroller Test",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-11-07",
+    "excerpt": "The semiformal shooter has been modified with an added counterroller (temporary). Additionally, we decided to disable the turret's turning, but a hardware issue forces the shooter to face backwards or else the balls cannot reach the flywheel.",
+    "body": "We have added a temprorary counterroller on the shooter. It makes the pollens go in smoother. We also have ordered the parts needed for the second drivetrain today. The purpose of it was to change the backspin to topspin so the balls dont pop back out of the hive.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-18",
+    "title": "Unamed Bot V4.1",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-10-31",
+    "excerpt": "Introducing Unamed Bot V4.1, which feautures a complete intake and shooting of pollen!",
+    "body": "This robot features a complete intake, transfer, and shooting system. It still has some issues sometimes when intaking pollens. We will try to fix that.",
+    "media": [
+      {
+        "name": "The image is trying to load.",
+        "type": "image/jpeg",
+        "url": "/10312026FullRobot.jpg"
+      }
+    ],
+    "links": [
+      {
+        "label": "OnShape Design",
+        "url": "https://cad.onshape.com/documents/2b5c0fe1541c234703f86ea7/w/5f100a4cf8192cc445caa3cc/e/befbcbeb9fca0b52a464ecab?renderMode=0&uiState=6ae6d212accf05b4d779d19c"
+      }
+    ]
+  },
+  {
+    "id": "legacy-17",
+    "title": "Ready Semiformal Shooter",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-10-24",
+    "excerpt": "The semiformal shooter has been built and is now ready.",
+    "body": "Jason has created a semifinal shooter on our robot.",
+    "media": [
+      {
+        "name": "10242026ShooterPrototype.mp4",
+        "type": "video/mp4",
+        "url": "/10242026ShooterPrototype.mp4"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "legacy-16",
+    "title": "Semiformal Shooter",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-10-23",
+    "excerpt": "A new semiforaml shooter has been built but is not ready yet.",
+    "body": "Jason has created a semifinal shooter on our robot. Progress is very fast, the next step is to add counterrollers. We met today because our schools had no school. Unfortunately, the angle was not good so we will have more updates later.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-15",
+    "title": "Transfer Prototype",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-10-22",
+    "excerpt": "The transfer prototype has been built by Isaac. We will mount it onto the drive train.",
+    "body": "This transfer designed took a long time. It has a great result of transfering all pollens to the shooter.",
+    "media": [
+      {
+        "name": "10222026TransferPrototype.mp4",
+        "type": "video/mp4",
+        "url": "/10222026TransferPrototype.mp4"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "legacy-14",
+    "title": "Shooter Prototype",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-10-17",
+    "excerpt": "The shooter now has a prototype, and it is working well.",
+    "body": "Our shooter prototype design is probably going to be the final design. Stay tuned for more updates!",
+    "media": [
+      {
+        "name": "10172026 Shooter Prototype.mp4",
+        "type": "video/mp4",
+        "url": "/10172026%20Shooter%20Prototype.mp4"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "legacy-13",
+    "title": "Drive Train Assembly",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-10-10",
+    "excerpt": "New drive train has started assembling. We are currently printing stronger spacers.",
+    "body": "The drive train should be functional by next Saturday.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-12",
+    "title": "Basic Autonomous Movement Done",
+    "category": "Software",
+    "theme": "card-sand",
+    "date": "2026-10-03",
+    "excerpt": "Basic autonomous movement is done, and it is the final version.",
+    "body": "Our code features a fixed movement that allows the robot to collect pollens, and go to the correct shooting position.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-11",
+    "title": "Design is Closer to Done",
+    "category": "Design",
+    "theme": "card-sand",
+    "date": "2026-10-03",
+    "excerpt": "3D design of intake, and shooter are already done.",
+    "body": "Our plan is to finish the full design by next Saturday.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-10",
+    "title": "Drive Train Design Restarted",
+    "category": "Design",
+    "theme": "card-sand",
+    "date": "2026-09-26",
+    "excerpt": "Jason and Isaac restarted designing the drive train.",
+    "body": "We are almost done with the drive train design. The 3D design is still going.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-9",
+    "title": "Apriltag Tracking and Driving Merged",
+    "category": "Software",
+    "theme": "card-sand",
+    "date": "2026-09-26",
+    "excerpt": "We merged apriltag tracking and driving codes together. It worked.",
+    "body": "The next step is to work on basic autonomous codes. We will share updates as we go on. The video only contains Apriltag tracking because the field has too less space for driving.",
+    "media": [
+      {
+        "name": "09262026ApriltagTracking.mp4",
+        "type": "video/mp4",
+        "url": "/09262026ApriltagTracking.mp4"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "legacy-8",
+    "title": "Field Setup Arrived",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-09-26",
+    "excerpt": "This year's BIOBUZZ field setup arrived today to us.",
+    "body": "We finally get a chance to start testing our shooter (we don't have one yet).",
+    "media": [
+      {
+        "name": "The field setup image is trying to load.",
+        "type": "image/png",
+        "url": "/09262026FieldSetup.png"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "legacy-7",
+    "title": "3D Design Delayed",
+    "category": "Design",
+    "theme": "card-sand",
+    "date": "2026-09-24",
+    "excerpt": "Our 3D design that is expected to come out this Saturday got delayed.",
+    "body": "We realized that our designs had some issues, which made us restart. We will continue to update on Saturdays.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-6",
+    "title": "Apriltag Positioning Update",
+    "category": "Software",
+    "theme": "card-sand",
+    "date": "2026-09-19",
+    "excerpt": "We got a apriltag detection and positioning code now. The next step is to test and debug.",
+    "body": "Apriltag detection code is now complete, with a completed field-centric driving code. The next step is to code the basic autonomous code for shooting and positioning.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-5",
+    "title": "New Robot Master Sketch",
+    "category": "Design",
+    "theme": "card-sand",
+    "date": "2026-09-19",
+    "excerpt": "We fully finished our master sketch for our robot design on Onshape. It includes parts like intake, transfer, and a shooter.",
+    "body": "The 3D design assembly will be done next week. We will share the final design with you.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-4",
+    "title": "New Drive Train",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "2026-09-19",
+    "excerpt": "Our new drive train was done on Thursday, September 17th and today. It includes timing belts and direct drives.",
+    "body": "We have two drive trains, so that when one is taken down, the other one could be still used. The control hub is temporarily tied to the drive train. See engineering notebook 25 on the season page for details.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-3",
+    "title": "Our Blog Came Back",
+    "category": "Website",
+    "theme": "card-sand",
+    "date": "2026-09-10",
+    "excerpt": "On September 10, 2026, our blog finally came back after two months.",
+    "body": "The blog was removed because of its high maintenance requirements, but it came back after we had time to restart it. We are excited to continue updating the blog as our season progresses.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-2",
+    "title": "Our Blog Has a New Home",
+    "category": "Website",
+    "theme": "card-sand",
+    "date": "2026-07-02",
+    "excerpt": "On July 2, 2026, our blog was successfully migrated to the engineering notebook.",
+    "body": "The engineering notebook is the home for our detailed project records. This page will share highlights and team news as we continue building and learning.",
+    "media": [],
+    "links": []
+  },
+  {
+    "id": "legacy-1",
+    "title": "From an Idea to a Robot",
+    "category": "Hardware",
+    "theme": "card-sand",
+    "date": "",
+    "excerpt": "We design and fabricate competitive robots using Onshape CAD and hands-on fabrication.",
+    "body": "Our build updates will follow that process: the ideas we explore, the parts we make, and what we learn when we put them together.\n\nWe want to show the decisions behind the robot as well as the finished result.",
+    "media": [],
+    "links": []
+  }
+]

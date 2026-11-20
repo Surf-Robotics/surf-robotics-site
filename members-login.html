@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members Only | SURF Robotics</title>
+  <link rel="icon" type="image/png" href="/SURF_Logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
+    .member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
+    .member-login-card > :not(.member-login-form) { grid-column: 1; }
+    .member-login-card .member-login-form { grid-column: 2; grid-row: 1 / span 4; }
+    .member-login-card h2 { font: clamp(2.25rem, 5vw, 3.25rem)/1 'Bebas Neue', sans-serif; color: var(--teal); margin-bottom: 12px; }
+    .member-login-card > p { margin-bottom: 24px; color: var(--text-mid); }
+    .member-login-form { display: grid; gap: 18px; }
+    .member-login-form label { display: grid; gap: 7px; font-weight: 700; }
+    .member-login-form input { width: 100%; min-width: 0; min-height: 50px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .member-login-actions a { color: var(--teal); font-weight: 700; }
+    .member-login-error { margin-bottom: 20px; padding: 12px 14px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
+    @media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-form), .member-login-card .member-login-form { grid-column: 1; grid-row: auto; } }
+  </style>
+</head>
+<body class="page-inner">
+  <nav class="nav" aria-label="Main navigation">
+    <a href="/" class="nav-logo"><img src="/SURF_Logo.png" alt="Surf Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About Us</a></li>
+      <li><a href="/season">2026–27 Season</a></li>
+      <li><a href="/outreach">Outreach &amp; Sponsors</a></li>
+      <li><a href="/robot">Robot</a></li>
+      <li><a href="/blog">Blog</a></li>
+      <li><a href="/team" class="active" aria-current="page">Members Only</a></li>
+    </ul>
+  </nav>
+  <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>
+  <main class="section section-sand member-login-section">
+    <div class="container">
+      <div class="member-login-card">
+        <p class="section-eyebrow">Members only</p>
+        <h2>Welcome back</h2>
+        <p>Please login to continue.</p>
+        <!-- LOGIN_ERROR -->
+        <form class="member-login-form" action="/login" method="post">
+          <label for="username-input">Email<input id="username-input" name="email" type="email" autocomplete="username" required></label>
+          <label for="password-input">Password<input id="password-input" name="password" type="password" autocomplete="current-password" required></label>
+          <div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="/">Back to home</a></div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><div class="container footer-inner"><div class="footer-brand"><span class="logo-wave">~</span> SURF ROBOTICS<p>Teamwork, effort, and integrity</p></div><nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/about">About</a><a href="/season">Season</a><a href="/outreach">Outreach</a><a href="/robot">Robot</a><a href="/blog">Blog</a></nav><img src="/FIRSTTech_iconHorz_RGB_reverse.png.webp" alt="FIRST Tech Challenge logo" width="200"><p class="footer-copy">© 2026 Surf Robotics.</p></div></footer>
+  <script src="/main.js"></script>
+</body>
+</html>

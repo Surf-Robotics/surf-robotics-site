@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Blog | Surf Robotics</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="SURF_Logo.png">
+  <link rel="apple-touch-icon" href="SURF_Logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Blog page only -->
+  <style>
+    /* Thinner blog header */
+    .page-blog .page-hero {
+      padding: 50px 0 30px;
+    }
+
+    .page-blog .page-hero-title {
+      font-size: clamp(3rem, 6vw, 5rem);
+      margin-top: 0;
+    }
+
+    .page-blog .page-hero-sub {
+      margin-top: 10px;
+    }
+
+    /* Blog post information */
+    .blog-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-family: "Space Mono", monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+
+    .blog-category {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--teal);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .blog-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 16px;
+      border-radius: 8px;
+    }
+
+    .blog-video {
+      display: block;
+      width: min(100%, 560px);
+      aspect-ratio: 1 / 1;
+      height: auto;
+      object-fit: cover;
+      margin: 16px auto 0;
+      border-radius: 8px;
+    }
+
+    /* Read more section */
+    .blog-details {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .blog-details summary {
+      display: inline-flex;
+      align-items: center;
+      color: var(--teal-mid);
+      font-family: "Space Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .blog-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .blog-details summary::after {
+      content: "+";
+      margin-left: 8px;
+      font-size: 1rem;
+    }
+
+    .blog-details[open] summary::after {
+      content: "−";
+    }
+
+    .blog-details .label-close {
+      display: none;
+    }
+
+    .blog-details[open] .label-open {
+      display: none;
+    }
+
+    .blog-details[open] .label-close {
+      display: inline;
+    }
+
+    .blog-details p {
+      margin-top: 14px;
+      margin-bottom: 0;
+    }
+
+    .blog-actions {
+      margin-top: 16px;
+    }
+
+    /* Search and filtering controls */
+    .blog-filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 28px 0 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .blog-filter-field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      color: var(--text);
+      font-family: "Space Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .blog-filter-field input,
+    .blog-filter-field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--text);
+      font: 400 0.95rem "DM Sans", sans-serif;
+    }
+
+    .blog-filter-field :is(input, select):focus-visible,
+    .blog-filter-reset:focus-visible {
+      outline: 3px solid var(--teal-light);
+      outline-offset: 2px;
+    }
+
+    .blog-date-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      grid-column: 1 / -1;
+    }
+
+    .blog-date-fields[hidden],
+    .blog-empty[hidden],
+    .blog-card[hidden] {
+      display: none !important;
+    }
+
+    .blog-filter-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .blog-filter-reset {
+      padding: 8px 14px;
+      border: 1px solid var(--teal);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--teal);
+      font: 700 0.78rem "Space Mono", monospace;
+      cursor: pointer;
+    }
+
+    .blog-filter-reset:hover {
+      background: var(--teal-pale);
+    }
+
+    .blog-results,
+    .blog-empty {
+      color: var(--text-mid);
+      font-family: "Space Mono", monospace;
+      font-size: 0.78rem;
+    }
+
+    .blog-empty {
+      margin: 20px 0;
+    }
+
+    @media (max-width: 600px) {
+      .blog-filters,
+      .blog-date-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-blog .page-hero {
+        padding: 28px 0 24px;
+      }
+
+      .page-blog .page-hero-title {
+        font-size: 3.2rem;
+      }
+
+      .page-blog .page-hero-sub {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="page-inner page-blog">
+
+  <!-- NAVIGATION -->
+  <nav class="nav" aria-label="Main navigation">
+
+    <a href="/" class="nav-logo">
+      <img
+        src="SURF_Logo.png"
+        alt="SURF Robotics logo"
+        class="nav-logo-image"
+      >
+      SURF ROBOTICS
+    </a>
+
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      type="button"
+      aria-label="Toggle menu"
+      aria-controls="navLinks"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+    <li><a href="/">Home</a></li>
+    <li><a href="about">About Us</a></li>
+    <li><a href="season">2026–27 Season</a></li>
+    <li><a href="outreach">Outreach &amp; Sponsors</a></li>
+    <li><a href="robot">Robot</a></li>
+    <li>
+    <a href="blog" class="active" aria-current="page">Blog</a>
+  </li>
+  <li><a href="team">Members Only</a></li>
+</ul>
+
+  </nav>
+
+  <!-- THINNER BLOG HEADER -->
+  <header class="page-hero">
+
+    <div class="page-hero-bg"></div>
+
+    <div class="container">
+      <h1 class="page-hero-title">Blog</h1>
+
+      <p class="page-hero-sub">
+        Build notes, programming updates, and stories from our team. Guaranteed updates every Saturday afternoon. Bonus updates might be dropped.
+      </p>
+    </div>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content">
+
+    <section class="section highlights" aria-labelledby="updates-title">
+
+      <div class="container">
+
+        <p class="section-eyebrow">Latest Updates</p>
+
+        <h2 class="section-title" id="updates-title">
+          From the workshop.
+        </h2>
+
+        <form class="blog-filters" id="blog-filters" role="search" aria-label="Search and filter blog posts">
+          <label class="blog-filter-field" for="blog-search">
+            Search for a blog, or scroll down
+            <input id="blog-search" type="search" placeholder="Search posts…" autocomplete="off">
+          </label>
+
+          <label class="blog-filter-field" for="blog-topic">
+            Topic
+            <select id="blog-topic">
+              <option value="all">All Topics</option>
+              <option value="software">Software</option>
+              <option value="hardware">Hardware</option>
+              <option value="design">Design</option>
+              <option value="website">Website</option>
+            </select>
+          </label>
+
+          <label class="blog-filter-field" for="blog-date-mode">
+            Date
+            <select id="blog-date-mode">
+              <option value="all">Any date</option>
+              <option value="day">Specific day</option>
+              <option value="range">Date range</option>
+            </select>
+          </label>
+
+          <div class="blog-date-fields" id="blog-day-fields" hidden>
+            <label class="blog-filter-field" for="blog-day">
+              Day
+              <input id="blog-day" type="date" disabled>
+            </label>
+          </div>
+
+          <div class="blog-date-fields" id="blog-range-fields" hidden>
+            <label class="blog-filter-field" for="blog-from">
+              From
+              <input id="blog-from" type="date" disabled>
+            </label>
+            <label class="blog-filter-field" for="blog-to">
+              To
+              <input id="blog-to" type="date" disabled>
+            </label>
+          </div>
+
+          <div class="blog-filter-actions">
+            <p class="blog-results" id="blog-results" role="status" aria-live="polite"></p>
+            <button class="blog-filter-reset" type="reset">Clear filters</button>
+          </div>
+        </form>
+
+        <p class="blog-empty" id="blog-empty" role="status" hidden></p>
+
+        <div class="cards-grid blog-grid">
+          <!-- DYNAMIC_POSTS -->
+          <!-- POST 20 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Website</span>
+              <time datetime="2026-10-23">Saturday, November 14, 2026</time>
+            </div>
+
+            <h3 id="post-return">Webiste update</h3>
+
+            <p>
+              A summary of some content added to our website since last time.
+            </p>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+              
+              <p>
+                We have added a members only space (You don't need to know whats in there) and have some general other stuff related to the season throughout the website. Also we added a way for you to donate (please donate) to support us.
+                
+              </p>
+            </details>
+
+          </article>
+
+          <!-- POST 19 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-10-23">Saturday, November 7, 2026</time>
+            </div>
+
+            <h3 id="post-return">Counterroller Test</h3>
+
+            <p>
+              The semiformal shooter has been modified with an added counterroller (temporary).  Additionally, we decided to disable the turret's turning, but a hardware issue forces the shooter to face backwards or else the balls cannot reach the flywheel.
+            </p>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+              
+              <p>
+                We have added a temprorary counterroller on the shooter. It makes the pollens go in smoother.
+                We also have ordered the parts needed for the second drivetrain today. The purpose of it was to change the backspin to topspin so the balls dont pop back out of the hive.
+                
+              </p>
+            </details>
+
+          </article>
+
+          <!-- POST 18 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-09-26">Saturday, October 31, 2026</time>
+            </div>
+
+            <h3 id="post-return">Unamed Bot V4.1</h3>
+
+            <p>
+              Introducing Unamed Bot V4.1, which feautures a complete intake and shooting of pollen!
+            </p>
+
+            <img
+              class="blog-image"
+              src="10312026FullRobot.jpg"
+              alt="The image is trying to load."
+              loading="lazy"
+            >
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                This robot features a complete intake, transfer, and shooting system. It still has some issues sometimes when intaking pollens. We will try to fix that.
+              </p>
+            </details>
+
+            <div class="blog-actions">
+              <a
+                class="btn btn-primary"
+                href="https://cad.onshape.com/documents/2b5c0fe1541c234703f86ea7/w/5f100a4cf8192cc445caa3cc/e/befbcbeb9fca0b52a464ecab?renderMode=0&amp;uiState=6ae6d212accf05b4d779d19c"
+                target="_blank"
+                rel="noopener noreferrer"
+              >OnShape Design</a>
+            </div>
+
+          </article>
+          
+          
+          <!-- POST 17 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-10-23">Saturday, October 24, 2026</time>
+            </div>
+
+            <h3 id="post-return">Ready Semiformal Shooter</h3>
+
+            <p>
+              The semiformal shooter has been built and is now ready.
+            </p>
+
+          <video class="blog-video" controls preload="metadata">
+            <source src="10242026ShooterPrototype.mp4" type="video/mp4" />
+              Your browser does not support this video.
+            </video>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+              
+              <p>
+                Jason has created a semifinal shooter on our robot.
+              </p>
+            </details>
+
+          </article>
+
+          <!-- POST 16 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-10-23">Friday, October 23, 2026</time>
+            </div>
+
+            <h3 id="post-return">Semiformal Shooter</h3>
+
+            <p>
+              A new semiforaml shooter has been built but is not ready yet.
+            </p>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                Jason has created a semifinal shooter on our robot. Progress is very fast, the next step is to add counterrollers. We met today because our schools had no school. Unfortunately, the angle was not good so we will have more updates later.
+              </p>
+            </details>
+
+          </article>
+
+          <!-- POST 15 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-10-17">Thursday, October 22, 2026</time>
+            </div>
+
+            <h3 id="post-return">Transfer Prototype</h3>
+
+            <p>
+              The transfer prototype has been built by Isaac. We will mount it onto the drive train.
+            </p>
+
+            <video class="blog-video" controls preload="metadata">
+            <source src="10222026TransferPrototype.mp4" type="video/mp4" />
+              Your browser does not support this video.
+            </video>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                This transfer designed took a long time. It has a great result of transfering all pollens to the shooter.
+              </p>
+            </details>
+
+          </article>
+
+        
+
+          <!-- POST 14 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-10-17">Saturday, October 17th, 2026</time>
+            </div>
+
+            <h3 id="post-return">Shooter Prototype</h3>
+
+            <p>
+              The shooter now has a prototype, and it is working well.
+            </p>
+
+            <video class="blog-video" controls preload="metadata">
+            <source src="10172026 Shooter Prototype.mp4" type="video/mp4" />
+              Your browser does not support this video.
+            </video>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                Our shooter prototype design is probably going to be the final design. Stay tuned for more updates!
+              </p>
+            </details>
+
+          </article>
+
+
+
+          <!-- POST 13 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-10-10">Saturday, October 10th, 2026</time>
+            </div>
+
+            <h3 id="post-return">Drive Train Assembly</h3>
+
+            <p>
+              New drive train has started assembling. We are currently printing stronger spacers.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                The drive train should be functional by next Saturday.
+              </p>
+            </details>
+
+          </article>
+
+
+          
+          <!-- POST 12 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Software</span>
+              <time datetime="2026-10-03">Saturday, October 3rd, 2026</time>
+            </div>
+
+            <h3 id="post-return">Basic Autonomous Movement Done</h3>
+
+            <p>
+              Basic autonomous movement is done, and it is the final version.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                Our code features a fixed movement that allows the robot to collect pollens, and go to the correct shooting position.
+              </p>
+            </details>
+
+          </article>
+
+
+          <!-- POST 11 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Design</span>
+              <time datetime="2026-10-03">Saturday, October 3rd, 2026</time>
+            </div>
+
+            <h3 id="post-return">Design is Closer to Done</h3>
+
+            <p>
+              3D design of intake, and shooter are already done.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                Our plan is to finish the full design by next Saturday.
+              </p>
+            </details>
+
+          </article>
+
+
+          <!-- POST 10 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Design</span>
+              <time datetime="2026-09-26">Saturday, September 26, 2026</time>
+            </div>
+
+            <h3 id="post-return">Drive Train Design Restarted</h3>
+
+            <p>
+              Jason and Isaac restarted designing the drive train.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                We are almost done with the drive train design. The 3D design is still going.
+              </p>
+            </details>
+
+          </article>
+
+
+          
+          <!-- POST 9 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Software</span>
+              <time datetime="2026-09-26">Saturday, September 26, 2026</time>
+            </div>
+
+            <h3 id="post-return">Apriltag Tracking and Driving Merged</h3>
+
+            <p>
+              We merged apriltag tracking and driving codes together. It worked.
+            </p>
+
+            <video class="blog-video" controls preload="metadata">
+            <source src="09262026ApriltagTracking.mp4" type="video/mp4" />
+              Your browser does not support this video.
+            </video>
+            
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                The next step is to work on basic autonomous codes. We will share updates as we go on. The video only contains Apriltag tracking because
+                the field has too less space for driving.
+              </p>
+            </details>
+
+          </article>
+
+
+          
+          <!-- POST 8 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-09-26">Saturday, September 26, 2026</time>
+            </div>
+
+            <h3 id="post-return">Field Setup Arrived</h3>
+
+            <p>
+              This year's BIOBUZZ field setup arrived today to us.
+            </p>
+
+            <img
+              class="blog-image"
+              src="09262026FieldSetup.png"
+              alt="The field setup image is trying to load."
+              loading="lazy"
+            >
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                We finally get a chance to start testing our shooter (we don't have one yet).
+              </p>
+            </details>
+
+          </article>
+
+
+
+          <!-- POST 7 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Design</span>
+              <time datetime="2026-09-24">Thursday, September 24, 2026</time>
+            </div>
+
+            <h3 id="post-return">3D Design Delayed</h3>
+
+            <p>
+              Our 3D design that is expected to come out this Saturday got delayed.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                We realized that our designs had some issues, which made us restart. We will continue to update on Saturdays.
+              </p>
+            </details>
+
+          </article>
+
+
+
+          <!-- POST 6 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Software</span>
+              <time datetime="2026-09-19">Saturday, September 19, 2026</time>
+            </div>
+
+            <h3 id="post-return">Apriltag Positioning Update</h3>
+
+            <p>
+              We got a apriltag detection and positioning code now. The next step is to test and debug.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                Apriltag detection code is now complete, with a completed field-centric driving code. The next step is 
+                to code the basic autonomous code for shooting and positioning.
+              </p>
+            </details>
+
+          </article>
+
+          
+          <!-- POST 5 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Design</span>
+              <time datetime="2026-09-19">Saturday, September 19, 2026</time>
+            </div>
+
+            <h3 id="post-return">New Robot Master Sketch</h3>
+
+            <p>
+              We fully finished our master sketch for our robot design on Onshape. It includes parts like intake, transfer, and a shooter.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                The 3D design assembly will be done next week. We will share the final design with you.
+              </p>
+            </details>
+
+          </article>
+
+
+          <!-- POST 4 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+              <time datetime="2026-09-19">Saturday, September 19, 2026</time>
+            </div>
+
+            <h3 id="post-return">New Drive Train</h3>
+
+            <p>
+              Our new drive train was done on Thursday, September 17th and today. It includes timing belts and direct drives.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                We have two drive trains, so that when one is taken down, the other one could be still used. The control hub is temporarily tied to
+                the drive train. See engineering notebook 25 on the season page for details.
+              </p>
+            </details>
+
+          </article>
+
+          
+          <!-- POST 3 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-return"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Website</span>
+              <time datetime="2026-09-10">Thursday, September 10, 2026</time>
+            </div>
+
+            <h3 id="post-return">Our Blog Came Back</h3>
+
+            <p>
+              On September 10, 2026, our blog finally came back after
+              two months.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                The blog was removed because of its high maintenance
+                requirements, but it came back after we had time to
+                restart it. We are excited to continue updating the
+                blog as our season progresses.
+              </p>
+            </details>
+
+          </article>
+
+          <!-- POST 2 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-notebook"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Website</span>
+              <time datetime="2026-07-02">Thursday, July 2, 2026</time>
+            </div>
+
+            <h3 id="post-notebook">Our Blog Has a New Home</h3>
+
+            <p>
+              On July 2, 2026, our blog was successfully migrated
+              to the engineering notebook.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                The engineering notebook is the home for our detailed
+                project records. This page will share highlights and
+                team news as we continue building and learning.
+              </p>
+            </details>
+
+          </article>
+
+          <!-- POST 1 -->
+          <article
+            class="card card-sand blog-card"
+            aria-labelledby="post-build"
+          >
+
+            <div class="blog-meta">
+              <span class="blog-category">Hardware</span>
+            </div>
+
+            <h3 id="post-build">From an Idea to a Robot</h3>
+
+            <p>
+              We design and fabricate competitive robots using Onshape
+              CAD and hands-on fabrication.
+            </p>
+
+            <details class="blog-details">
+              <summary>
+                <span class="label-open">Read more</span>
+                <span class="label-close">Read less</span>
+              </summary>
+
+              <p>
+                Our build updates will follow that process: the ideas
+                we explore, the parts we make, and what we learn when
+                we put them together.
+              </p>
+
+              <p>
+                We want to show the decisions behind the robot as well
+                as the finished result.
+              </p>
+            </details>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+
+    <div class="container footer-inner">
+
+      <div class="footer-brand">
+        <span class="logo-wave" aria-hidden="true">~</span>
+        SURF ROBOTICS
+
+        <p>Teamwork, effort, and integrity</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="about">About</a>
+        <a href="season">Season</a>
+        <a href="outreach">Outreach</a>
+        <a href="robot">Robot</a>
+        <a href="blog" aria-current="page">Blog</a>
+      </nav>
+
+      <img
+        src="FIRSTTech_iconHorz_RGB_reverse.png.webp"
+        alt="FIRST® Tech Challenge Logo"
+        width="200"
+        loading="lazy"
+      >
+
+      <p class="footer-copy">
+        © 2026 Surf Robotics. The FIRST® Tech Challenge Logo is a
+        trademark of FIRST®
+      </p>
+
+    </div>
+
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+// Filters the blog cards already present in blog.html, including collapsed "Read more" text.
+(() => {
+  "use strict";
+
+  const form = document.getElementById("blog-filters");
+  const grid = document.querySelector(".blog-grid");
+  if (!form || !grid) return;
+
+  const search = document.getElementById("blog-search");
+  const topic = document.getElementById("blog-topic");
+  const dateMode = document.getElementById("blog-date-mode");
+  const day = document.getElementById("blog-day");
+  const from = document.getElementById("blog-from");
+  const to = document.getElementById("blog-to");
+  const dayFields = document.getElementById("blog-day-fields");
+  const rangeFields = document.getElementById("blog-range-fields");
+  const count = document.getElementById("blog-results");
+  const empty = document.getElementById("blog-empty");
+
+  const normalize = (value) => value.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const posts = Array.from(grid.querySelectorAll(".blog-card")).map((card) => ({
+    card,
+    title: normalize(card.querySelector("h3")?.textContent || ""),
+    body: normalize(Array.from(card.querySelectorAll(":scope > p, .blog-details p"))
+      .map((paragraph) => paragraph.textContent).join(" ")),
+    topic: normalize(card.querySelector(".blog-category")?.textContent || ""),
+    date: card.querySelector("time[datetime]")?.getAttribute("datetime") || ""
+  }));
+
+  function applyFilters() {
+    const query = normalize(search.value);
+    const selectedTopic = normalize(topic.value);
+    const mode = dateMode.value;
+    const invalidRange = mode === "range" && from.value && to.value && from.value > to.value;
+    let visible = 0;
+
+    for (const post of posts) {
+      const matchesText = !query || post.title.includes(query) || post.body.includes(query);
+      const matchesTopic = selectedTopic === "all" || post.topic === selectedTopic;
+      const matchesDate = mode === "all" ||
+        (mode === "day" && (!day.value || post.date === day.value)) ||
+        (mode === "range" && ((!from.value && !to.value) ||
+          (!!post.date && (!from.value || post.date >= from.value) &&
+            (!to.value || post.date <= to.value))));
+      const show = !invalidRange && matchesText && matchesTopic && matchesDate;
+      post.card.hidden = !show;
+      if (show) visible++;
+    }
+
+    count.textContent = visible + (visible === 1 ? " post" : " posts") + " found";
+    empty.hidden = visible !== 0;
+    empty.textContent = invalidRange
+      ? "The end date must be on or after the start date."
+      : "No posts match these filters. Try another search, date, or topic.";
+  }
+
+  function updateDateFields() {
+    dayFields.hidden = dateMode.value !== "day";
+    rangeFields.hidden = dateMode.value !== "range";
+    day.disabled = dateMode.value !== "day";
+    from.disabled = dateMode.value !== "range";
+    to.disabled = dateMode.value !== "range";
+    applyFilters();
+  }
+
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("input", applyFilters);
+  topic.addEventListener("change", applyFilters);
+  dateMode.addEventListener("change", updateDateFields);
+  form.addEventListener("reset", (event) => {
+    event.preventDefault();
+    search.value = "";
+    topic.value = "all";
+    dateMode.value = "all";
+    day.value = "";
+    from.value = "";
+    to.value = "";
+    updateDateFields();
+  });
+
+  updateDateFields();
+})();
+  </script>
+
+</body>
+
+</html>
+

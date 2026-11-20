@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><!-- PAGE_TITLE --> | SURF Robotics</title>
+  <link rel="icon" href="/SURF_Logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .outreach-form-wrap { max-width: 820px; margin: 0 auto; padding: 48px 24px 80px; }
+    .outreach-form-card { display: grid; gap: 22px; padding: clamp(22px, 5vw, 42px); border: 1px solid var(--border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+    .outreach-field { display: grid; gap: 8px; min-width: 0; border: 0; }
+    .outreach-field legend { margin-bottom: 8px; font-weight: 700; }
+    .outreach-field > label { font-weight: 700; }
+    .outreach-field :is(input:not([type=checkbox]):not([type=radio]), textarea) { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: var(--text); background: #fff; }
+    .outreach-field textarea { min-height: 130px; resize: vertical; }
+    .outreach-choices { display: grid; gap: 8px; }
+    .outreach-choices label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+    .outreach-choices input { width: 18px; height: 18px; accent-color: var(--teal); }
+    .outreach-note, .outreach-status { padding: 14px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
+    .outreach-form-card button { justify-self: start; padding: 12px 22px; border: 1px solid var(--sand); border-radius: 6px; background: var(--sand); color: var(--teal); font: 700 1rem 'Space Mono', monospace; cursor: pointer; }
+    .outreach-form-card button:hover { background: var(--sand-dark); }
+    .outreach-field :is(input, textarea):focus-visible, .outreach-form-card button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+  </style>
+</head>
+<body class="page-inner">
+  <nav class="nav" aria-label="Main navigation">
+    <a href="/" class="nav-logo"><img src="/SURF_Logo.png" alt="Surf Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About Us</a></li>
+      <li><a href="/season">2026–27 Season</a></li>
+      <li><a href="/outreach" class="active" aria-current="page">Outreach &amp; Sponsors</a></li>
+      <li><a href="/robot">Robot</a></li>
+      <li><a href="/blog">Blog</a></li>
+      <li><a href="/team">Members Only</a></li>
+    </ul>
+  </nav>
+  <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title"><!-- PAGE_TITLE --></h1><p class="page-hero-sub"><!-- PAGE_SUBTITLE --></p></div></header>
+  <main class="section section-sand"><div class="outreach-form-wrap"><!-- FORM_CONTENT --></div></main>
+  <footer class="footer"><div class="container footer-inner"><div class="footer-brand"><span class="logo-wave">~</span> SURF ROBOTICS<p>Teamwork, effort, and integrity</p></div><nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/outreach">Outreach</a><a href="/blog">Blog</a></nav><img src="/FIRSTTech_iconHorz_RGB_reverse.png.webp" alt="FIRST Tech Challenge logo" width="200"><p class="footer-copy">© 2026 Surf Robotics.</p></div></footer>
+  <script src="/main.js"></script>
+</body>
+</html>
