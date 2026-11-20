@@ -38,12 +38,15 @@ EDITOR_TEMPLATE = LOCAL_DIR / "blog-editor.html"
 OUTREACH_FORM_TEMPLATE = LOCAL_DIR / "outreach-form.html"
 OUTREACH_RESPONSES_TEMPLATE = LOCAL_DIR / "outreach-responses.html"
 OUTREACH_RESPONSES_FILE = LOCAL_DIR / ".private" / "outreach_responses.json"
+MEMBER_ACCOUNTS_FILE = LOCAL_DIR / ".private" / "member_accounts.json"
 TEAM_PAGE = LOCAL_DIR / "team.html"
 MEMBERS_LOGIN_TEMPLATE = LOCAL_DIR / "members-login.html"
+ADMIN_ACCOUNTS_TEMPLATE = LOCAL_DIR / "admin-password-setter.html"
 POSTS_FILE = LOCAL_DIR / "blog_posts.json"
 HOST = "127.0.0.1"
 PORT = 8000
 SESSION_COOKIE = "surf_members_session"
+ADMIN_SESSION_COOKIE = "surf_member_admin_session"
 SESSION_SECONDS = 8 * 60 * 60
 MAX_FORM_BYTES = 1_000_000
 MAX_OUTREACH_FORM_BYTES = 32_000
@@ -56,9 +59,7 @@ ALLOWED_UPLOAD_TYPES = {
 }
 DATA_LOCK = threading.RLock()
 
-# These are the hashes used by the existing members page. The password itself
-# is never sent to the browser. You can override the password hash with the
-# SURF_MEMBERS_PASSWORD_HASH environment variable if you later change it.
+# Existing account hashes seed the private account store on its first run.
 ALLOWED_EMAIL_HASHES = {
     "182e0fb217b22c707b6456fb23ce0e64ed0d4389b811662c4d1b7d6a878914ef",
     "4bf5af36ef1d23b423464bf7fd31f1e1c577b42509cec137bf2f0d2fcb52276a",
@@ -80,10 +81,15 @@ PASSWORD_HASH = os.environ.get(
     "SURF_MEMBERS_PASSWORD_HASH",
     "f47c4b720cd560809b27592e4933f897170e7cfe999a3f80d04c7b2887aa8843",
 ).strip().lower()
-# Add lists of hashed email pairs here
+# Legacy per-member password overrides are imported during that first run.
 PASSWORD_HASH_BY_EMAIL = {
     "171da284693be27cea022af08d357945277ca3188625d759eb636e07b5f05235":
         "a634e6f8005651508e023cf6b124f6bdcaefd7ca0cc17a319eb1955294d55d81",
+}
+ADMIN_PASSWORD_HASH = "a634e6f8005651508e023cf6b124f6bdcaefd7ca0cc17a319eb1955294d55d81"
+KNOWN_MEMBER_EMAILS = {
+    "171da284693be27cea022af08d357945277ca3188625d759eb636e07b5f05235":
+        "robinsonlbz2014@gmail.com",
 }
 SESSION_SECRET = os.environ.get("SURF_SESSION_SECRET", "").encode("utf-8")
 if not SESSION_SECRET:
@@ -118,6 +124,80 @@ def _save_posts(posts: list[dict]) -> None:
             encoding="utf-8",
         )
         os.replace(temporary_file, POSTS_FILE)
+
+
+def _seed_member_accounts() -> list[dict]:
+    return [
+        {
+            "email": KNOWN_MEMBER_EMAILS.get(email_hash, ""),
+            "email_hash": email_hash,
+            "password_hash": PASSWORD_HASH_BY_EMAIL.get(email_hash, PASSWORD_HASH),
+            "session_version": 0,
+        }
+        for email_hash in sorted(ALLOWED_EMAIL_HASHES)
+    ]
+
+
+def _load_member_accounts() -> list[dict]:
+    """Load private accounts, migrating the existing email-hash allowlist in memory."""
+    with DATA_LOCK:
+        if not MEMBER_ACCOUNTS_FILE.exists():
+            return _seed_member_accounts()
+        with MEMBER_ACCOUNTS_FILE.open("r", encoding="utf-8") as data_file:
+            data = json.load(data_file)
+        if not isinstance(data, list):
+            raise ValueError("member_accounts.json must contain a list of accounts")
+
+        accounts = []
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            email_hash = str(item.get("email_hash", "")).strip().lower()
+            if not re.fullmatch(r"[a-f0-9]{64}", email_hash):
+                continue
+            password_hash = item.get("password_hash")
+            if password_hash is not None:
+                password_hash = str(password_hash).strip().lower()
+                if not re.fullmatch(r"[a-f0-9]{64}", password_hash):
+                    password_hash = None
+            try:
+                session_version = max(0, int(item.get("session_version", 0)))
+            except (TypeError, ValueError):
+                session_version = 0
+            accounts.append({
+                "email": str(item.get("email", "")).strip().lower(),
+                "email_hash": email_hash,
+                "password_hash": password_hash,
+                "session_version": session_version,
+            })
+        return accounts
+
+
+def _save_member_accounts(accounts: list[dict]) -> None:
+    with DATA_LOCK:
+        MEMBER_ACCOUNTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        temporary_file = MEMBER_ACCOUNTS_FILE.with_name(
+            f".{MEMBER_ACCOUNTS_FILE.name}.{uuid.uuid4().hex}.tmp"
+        )
+        temporary_file.write_text(
+            json.dumps(accounts, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temporary_file, MEMBER_ACCOUNTS_FILE)
+
+
+def _account_for_email_hash(email_hash: str) -> dict | None:
+    return next(
+        (account for account in _load_member_accounts() if account["email_hash"] == email_hash),
+        None,
+    )
+
+
+def _valid_member_email(email: str) -> str | None:
+    normalized = email.strip().lower()
+    if len(normalized) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", normalized):
+        return None
+    return normalized
 
 
 def _paragraphs(text: str) -> str:
@@ -487,22 +567,151 @@ def _valid_session(request_handler: BaseHTTPRequestHandler) -> bool:
             return False
         padded = encoded + "=" * (-len(encoded) % 4)
         payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
-        return (
-            payload.get("email_hash") in ALLOWED_EMAIL_HASHES
+        email_hash = str(payload.get("email_hash", ""))
+        account = _account_for_email_hash(email_hash)
+        return bool(
+            account
+            and account.get("password_hash")
             and int(payload.get("expires", 0)) > int(time.time())
+            and int(payload.get("session_version", 0)) == account.get("session_version", 0)
         )
-    except (ValueError, TypeError, json.JSONDecodeError, UnicodeError):
+    except (OSError, ValueError, TypeError, json.JSONDecodeError, UnicodeError):
         return False
 
 
-def _make_session(email_hash: str) -> str:
+def _make_session(email_hash: str, session_version: int = 0) -> str:
     payload = json.dumps(
-        {"email_hash": email_hash, "expires": int(time.time()) + SESSION_SECONDS},
+        {
+            "email_hash": email_hash,
+            "session_version": session_version,
+            "expires": int(time.time()) + SESSION_SECONDS,
+        },
         separators=(",", ":"),
     ).encode("utf-8")
     encoded = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
     signature = hmac.new(SESSION_SECRET, encoded.encode("ascii"), hashlib.sha256).hexdigest()
     return f"{encoded}.{signature}"
+
+
+def _make_admin_session() -> str:
+    payload = json.dumps(
+        {"role": "member-admin", "expires": int(time.time()) + SESSION_SECONDS},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    encoded = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+    signature = hmac.new(SESSION_SECRET, encoded.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{encoded}.{signature}"
+
+
+def _valid_admin_session(request_handler: BaseHTTPRequestHandler) -> bool:
+    cookies = http.cookies.SimpleCookie()
+    try:
+        cookies.load(request_handler.headers.get("Cookie", ""))
+        morsel = cookies.get(ADMIN_SESSION_COOKIE)
+        if not morsel:
+            return False
+        encoded, signature = morsel.value.split(".", 1)
+        expected = hmac.new(SESSION_SECRET, encoded.encode("ascii"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            return False
+        padded = encoded + "=" * (-len(encoded) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")))
+        return (
+            payload.get("role") == "member-admin"
+            and int(payload.get("expires", 0)) > int(time.time())
+        )
+    except (http.cookies.CookieError, ValueError, TypeError, json.JSONDecodeError, UnicodeError):
+        return False
+
+
+def _render_admin_page(
+    authenticated: bool = False,
+    error: str = "",
+    status: str = "",
+) -> str:
+    template = ADMIN_ACCOUNTS_TEMPLATE.read_text(encoding="utf-8")
+    if not authenticated:
+        error_html = f'<p class="admin-notice error" role="alert">{_escape(error)}</p>' if error else ""
+        content = f'''<section class="admin-card admin-login-card">
+  <p class="admin-eyebrow">Restricted access</p>
+  <h2>Member account control</h2>
+  <p>Sign in with the administrator password to manage member accounts.</p>
+  {error_html}
+  <form class="admin-form" action="/admin-password-setter" method="post">
+    <input type="hidden" name="action" value="admin_login">
+    <label for="admin-password">Administrator password</label>
+    <input id="admin-password" name="admin_password" type="password" autocomplete="current-password" required autofocus>
+    <button class="admin-button primary" type="submit">Unlock account controls</button>
+  </form>
+</section>'''
+        return template.replace("<!-- ADMIN_PAGE_CONTENT -->", content, 1)
+
+    accounts = _load_member_accounts()
+    rows = []
+    for account in sorted(accounts, key=lambda item: (item["email"] or item["email_hash"]).casefold()):
+        email_hash = account["email_hash"]
+        email = account["email"]
+        label = email or "Legacy account (email not recorded)"
+        password_state = "Password set" if account.get("password_hash") else "No password"
+        searchable = f'{label} {email_hash}'
+        rows.append(f'''<article class="account-card" data-account-search="{_escape(searchable)}">
+  <div class="account-heading"><div><h3>{_escape(label)}</h3><code>{_escape(email_hash)}</code></div><span class="account-state">{password_state}</span></div>
+  <div class="account-actions">
+    <form class="admin-form account-form" action="/admin-password-setter" method="post">
+      <input type="hidden" name="action" value="change_email"><input type="hidden" name="account_id" value="{_escape(email_hash)}">
+      <label for="email-{email_hash}">Account email</label><input id="email-{email_hash}" name="email" type="email" value="{_escape(email)}" placeholder="member@example.org" autocomplete="off" required>
+      <button class="admin-button" type="submit">Save email</button>
+    </form>
+    <form class="admin-form account-form" action="/admin-password-setter" method="post">
+      <input type="hidden" name="action" value="set_password"><input type="hidden" name="account_id" value="{_escape(email_hash)}">
+      <label for="password-{email_hash}">New password</label><input id="password-{email_hash}" name="new_password" type="password" minlength="8" maxlength="1024" autocomplete="new-password" placeholder="At least 8 characters" required>
+      <button class="admin-button" type="submit">Set / reset password</button>
+    </form>
+    <form class="admin-form account-form account-danger" action="/admin-password-setter" method="post" onsubmit="return confirm('Remove this member password? The account will remain, but cannot log in until a new password is set.')">
+      <input type="hidden" name="action" value="remove_password"><input type="hidden" name="account_id" value="{_escape(email_hash)}">
+      <span class="account-action-label">Password access</span><p>Remove the password and revoke active member sessions.</p><button class="admin-button danger" type="submit">Remove password</button>
+    </form>
+    <form class="admin-form account-form account-danger" action="/admin-password-setter" method="post" onsubmit="return confirm('Delete this account permanently? This cannot be undone.')">
+      <input type="hidden" name="action" value="delete_account"><input type="hidden" name="account_id" value="{_escape(email_hash)}">
+      <span class="account-action-label">Delete account</span><p>Permanently remove this member account.</p><button class="admin-button danger" type="submit">Delete account</button>
+    </form>
+  </div>
+</article>''')
+    rows_html = "".join(rows) or '<p class="admin-empty">No member accounts exist yet.</p>'
+    notice = f'<p class="admin-notice success" role="status">{_escape(status)}</p>' if status else ""
+    content = f'''<section class="admin-shell">
+  <div class="admin-heading"><div><p class="admin-eyebrow">Restricted access</p><h2>Member account control</h2><p>Create accounts, update login emails, set or remove passwords, and delete accounts.</p></div>
+    <form action="/admin-password-setter" method="post"><input type="hidden" name="action" value="admin_logout"><button class="admin-button" type="submit">Log out</button></form>
+  </div>
+  {notice}
+  <section class="admin-card" aria-labelledby="create-account-title"><h3 id="create-account-title">Create an account</h3>
+    <form class="create-account-form" action="/admin-password-setter" method="post">
+      <input type="hidden" name="action" value="create_account">
+      <label>Email<input name="email" type="email" maxlength="254" autocomplete="off" required></label>
+      <label>Initial password <span class="admin-help">Optional; at least 8 characters if set</span><input name="new_password" type="password" minlength="8" maxlength="1024" autocomplete="new-password"></label>
+      <button class="admin-button primary" type="submit">Create account</button>
+    </form>
+  </section>
+  <section class="admin-accounts" aria-labelledby="accounts-title"><div class="accounts-toolbar"><h3 id="accounts-title">Member accounts <span>({len(accounts)})</span></h3><label class="account-search-label" for="account-search">Search accounts</label><input id="account-search" type="search" placeholder="Email or account hash" autocomplete="off"></div>
+    {rows_html}<p class="admin-empty" id="no-search-results" hidden>No accounts match that search.</p>
+  </section>
+</section>
+<script>
+  const accountSearch = document.getElementById('account-search');
+  const accountCards = Array.from(document.querySelectorAll('[data-account-search]'));
+  const noAccountResults = document.getElementById('no-search-results');
+  accountSearch.addEventListener('input', () => {{
+    const query = accountSearch.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of accountCards) {{
+      const matches = card.dataset.accountSearch.toLowerCase().includes(query);
+      card.hidden = !matches;
+      if (matches) shown++;
+    }}
+    noAccountResults.hidden = shown > 0;
+  }});
+</script>'''
+    return template.replace("<!-- ADMIN_PAGE_CONTENT -->", content, 1)
 
 
 def _navigation_comment_start(source: str, start: int) -> int:
@@ -656,7 +865,7 @@ class SurfHandler(BaseHTTPRequestHandler):
         if parts and parts[0] == "uploads" and (len(parts) != 2 or not re.fullmatch(r"[a-f0-9]{32}\.(?:jpg|png|gif|webp|mp4|webm|mov)", parts[-1])):
             self.send_error(404)
             return
-        if parts and (parts[0].lower() == "__pycache__" or parts[-1].lower() in {"blog-editor.html", "blog-legacy-archive.txt", "members-login.html", "outreach-form.html", "outreach-responses.html"} or parts[-1].lower().endswith((".py", ".json", ".tmp", ".bat", ".md"))):
+        if parts and (parts[0].lower() == "__pycache__" or parts[-1].lower() in {"admin-password-setter.html", "blog-editor.html", "blog-legacy-archive.txt", "members-login.html", "outreach-form.html", "outreach-responses.html"} or parts[-1].lower().endswith((".py", ".json", ".tmp", ".bat", ".md"))):
             self.send_error(404)
             return
         if any(part in {".", ".."} or part.startswith(".") for part in parts):
@@ -696,6 +905,26 @@ class SurfHandler(BaseHTTPRequestHandler):
         route = path.rstrip("/").lower() or "/"
 
         editor_host = self.headers.get("Host", "").split(":", 1)[0].lower() == "team.surfbots.org"
+        if route == "/admin-password-setter":
+            query = parse_qs(urlsplit(self.path).query)
+            status_messages = {
+                "created": "Member account created.",
+                "email_updated": "Account email updated. Existing member sessions were revoked.",
+                "password_set": "Password saved. Existing member sessions were revoked.",
+                "password_removed": "Password removed. Existing member sessions were revoked.",
+                "account_deleted": "Member account deleted.",
+            }
+            try:
+                self._send_html(_render_admin_page(
+                    authenticated=_valid_admin_session(self),
+                    status=status_messages.get(query.get("status", [""])[0], ""),
+                ))
+            except (OSError, ValueError, json.JSONDecodeError) as error:
+                self._send_html(
+                    f"<h1>Could not load account controls</h1><p>{_escape(str(error))}</p>", 500
+                )
+            return
+
         if route in {"/team", "/team.html", "/members", "/members.html"}:
             if _valid_session(self):
                 self._send_html(self._members_page())
@@ -747,6 +976,130 @@ class SurfHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         route = unquote(urlsplit(self.path).path).rstrip("/").lower()
+        if route == "/admin-password-setter":
+            origin = self.headers.get("Origin", "")
+            if origin and urlsplit(origin).netloc.lower() != self.headers.get("Host", "").lower():
+                self.send_error(403, "Invalid request origin")
+                return
+            try:
+                form = self._read_form()
+            except (ValueError, UnicodeError) as error:
+                self._send_html(_render_admin_page(
+                    authenticated=_valid_admin_session(self), error=str(error)
+                ), 400)
+                return
+
+            action = form.get("action", "")
+            if not _valid_admin_session(self):
+                candidate_hash = hashlib.sha256(
+                    form.get("admin_password", "").encode("utf-8")
+                ).hexdigest()
+                if action != "admin_login" or not hmac.compare_digest(
+                    candidate_hash, ADMIN_PASSWORD_HASH
+                ):
+                    self._send_html(_render_admin_page(
+                        error="Administrator password was incorrect. Please try again."
+                    ), 401)
+                    return
+                secure = "; Secure" if self.headers.get("X-Forwarded-Proto", "").lower() == "https" else ""
+                cookie = (
+                    f"{ADMIN_SESSION_COOKIE}={_make_admin_session()}; "
+                    f"Path=/admin-password-setter; Max-Age={SESSION_SECONDS}; "
+                    f"HttpOnly; SameSite=Lax{secure}"
+                )
+                self._redirect("/admin-password-setter", cookie)
+                return
+
+            if action == "admin_logout":
+                cookie = (
+                    f"{ADMIN_SESSION_COOKIE}=; Path=/admin-password-setter; Max-Age=0; "
+                    "HttpOnly; SameSite=Lax"
+                )
+                self._redirect("/admin-password-setter", cookie)
+                return
+
+            success_status = ""
+            error = ""
+            try:
+                with DATA_LOCK:
+                    accounts = _load_member_accounts()
+                    target_id = form.get("account_id", "").strip().lower()
+                    target = next(
+                        (account for account in accounts if account["email_hash"] == target_id),
+                        None,
+                    )
+                    if action == "create_account":
+                        email = _valid_member_email(form.get("email", ""))
+                        password = form.get("new_password", "")
+                        if email is None:
+                            error = "Enter a valid email address."
+                        elif any(account["email_hash"] == hashlib.sha256(email.encode("utf-8")).hexdigest() for account in accounts):
+                            error = "An account with that email already exists."
+                        elif password and len(password) < 8:
+                            error = "Passwords must contain at least 8 characters."
+                        elif len(password) > 1024:
+                            error = "Passwords must be 1024 characters or fewer."
+                        else:
+                            accounts.append({
+                                "email": email,
+                                "email_hash": hashlib.sha256(email.encode("utf-8")).hexdigest(),
+                                "password_hash": hashlib.sha256(password.encode("utf-8")).hexdigest() if password else None,
+                                "session_version": secrets.randbits(64),
+                            })
+                            success_status = "created"
+                    elif action == "change_email":
+                        email = _valid_member_email(form.get("email", ""))
+                        new_hash = hashlib.sha256(email.encode("utf-8")).hexdigest() if email else ""
+                        if not target:
+                            error = "That member account no longer exists."
+                        elif email is None:
+                            error = "Enter a valid email address."
+                        elif any(account["email_hash"] == new_hash and account is not target for account in accounts):
+                            error = "An account with that email already exists."
+                        else:
+                            target["email"] = email
+                            target["email_hash"] = new_hash
+                            target["session_version"] = target.get("session_version", 0) + 1
+                            success_status = "email_updated"
+                    elif action == "set_password":
+                        password = form.get("new_password", "")
+                        if not target:
+                            error = "That member account no longer exists."
+                        elif len(password) < 8:
+                            error = "Passwords must contain at least 8 characters."
+                        elif len(password) > 1024:
+                            error = "Passwords must be 1024 characters or fewer."
+                        else:
+                            target["password_hash"] = hashlib.sha256(password.encode("utf-8")).hexdigest()
+                            target["session_version"] = target.get("session_version", 0) + 1
+                            success_status = "password_set"
+                    elif action == "remove_password":
+                        if not target:
+                            error = "That member account no longer exists."
+                        else:
+                            target["password_hash"] = None
+                            target["session_version"] = target.get("session_version", 0) + 1
+                            success_status = "password_removed"
+                    elif action == "delete_account":
+                        if not target:
+                            error = "That member account no longer exists."
+                        else:
+                            accounts.remove(target)
+                            success_status = "account_deleted"
+                    else:
+                        error = "Choose a valid account action."
+
+                    if not error:
+                        _save_member_accounts(accounts)
+            except (OSError, ValueError, json.JSONDecodeError):
+                error = "Could not save the account change. Please try again."
+
+            if error:
+                self._send_html(_render_admin_page(authenticated=True, error=error), 400)
+            else:
+                self._redirect(f"/admin-password-setter?status={success_status}")
+            return
+
         if route == "/logout":
             cookie = f"{SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
             self._redirect("/team", cookie)
@@ -813,12 +1166,15 @@ class SurfHandler(BaseHTTPRequestHandler):
             password = form.get("password", "")
             email_hash = hashlib.sha256(email.encode("utf-8")).hexdigest()
             password_hash = hashlib.sha256(password.encode("utf-8")).hexdigest()
-            allowed_email = email_hash in ALLOWED_EMAIL_HASHES
-            expected_password_hash = PASSWORD_HASH_BY_EMAIL.get(email_hash, PASSWORD_HASH)
-            valid_password = hmac.compare_digest(password_hash, expected_password_hash)
-            if allowed_email and valid_password:
+            account = _account_for_email_hash(email_hash)
+            expected_password_hash = account.get("password_hash") if account else None
+            valid_password = bool(
+                expected_password_hash
+                and hmac.compare_digest(password_hash, expected_password_hash)
+            )
+            if account and valid_password:
                 cookie = (
-                    f"{SESSION_COOKIE}={_make_session(email_hash)}; Path=/; "
+                    f"{SESSION_COOKIE}={_make_session(email_hash, account.get('session_version', 0))}; Path=/; "
                     f"Max-Age={SESSION_SECONDS}; HttpOnly; SameSite=Lax"
                 )
                 self._redirect("/team", cookie)
