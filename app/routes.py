@@ -122,7 +122,7 @@ def manage_seasons():
 
 @bp.get('/outreach')
 @bp.get('/outreach.html')
-def outreach(): return render_template('content-page.html', page=store.page('outreach'))
+def outreach(): return render_template('outreach.html')
 
 
 @bp.get('/team')
@@ -190,7 +190,25 @@ def delete_response():
 @bp.get('/materials')
 @bp.get('/materials.html')
 @auth.member_required
-def spreadsheet(): return materials.render_sheet('Spreadsheet updated.' if request.args.get('status') else '')
+def spreadsheet():
+    updated=request.args.get('updated','')
+    notice=f'Updated status for {updated} requests.' if updated.isdigit() and int(updated)>0 else ('Spreadsheet updated.' if request.args.get('status') else '')
+    return materials.render_sheet(notice)
+
+
+@bp.post('/update-materials-bulk')
+@auth.member_required
+def material_bulk_status():
+    status=request.form.get('ordered','')
+    selected=set(request.form.getlist('ids'))
+    if status not in materials.ORDER_STATUS_OPTIONS or not selected:
+        abort(400, 'Select at least one request and a valid order status.')
+    values=store.records('materials')
+    matches=[row for row in values if str(row.get('id','')) in selected]
+    if len(matches)!=len(selected): abort(404)
+    for row in matches: row['ordered']=status
+    store.save_records('materials',values)
+    return redirect(f'/materials?updated={len(matches)}')
 
 
 @bp.get('/materials/request')

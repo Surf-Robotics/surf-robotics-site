@@ -2,11 +2,21 @@
 import csv
 import io
 import html
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from flask import render_template
 from . import store
-load_rows = lambda: store.records("materials")
+def load_rows():
+    def request_time(row):
+        try:
+            value = datetime.fromisoformat(str(row.get("created_at", "")).replace("Z", "+00:00"))
+            if value.tzinfo is None:
+                value = value.replace(tzinfo=timezone.utc)
+            return value.timestamp()
+        except (TypeError, ValueError, OverflowError):
+            return float("-inf")
+
+    return sorted(store.records("materials"), key=request_time, reverse=True)
 save_rows = lambda rows: store.save_records("materials", rows)
 get_row = lambda ident: store.record("materials", ident)
 
@@ -69,7 +79,7 @@ def render_sheet(notice: str = "") -> str:
             <select id="status-{_escape(row_id)}" name="ordered">{status_options}</select>
             <button type="submit">Save</button>
           </form>
-          <a class="materials-button" href="/materials/edit?id={_escape(row_id)}">Edit</a>
+          <a class="materials-button" href="/materials/edit?id={_escape(row_id)}">Edit response</a>
           <form action="/delete-material" method="post" onsubmit="return confirm('Delete this materials row?')">
             <input type="hidden" name="id" value="{_escape(row_id)}"><button class="materials-delete" type="submit">Delete</button>
           </form>
@@ -77,9 +87,10 @@ def render_sheet(notice: str = "") -> str:
         status_class = "declined" if status == "Declined" else ""
         cells.append(f'<td><span class="materials-status-badge {status_class}">{_escape(status)}</span></td>')
         cells.append(actions)
-        rendered.append(f'<tr data-search="{search}" data-ordered="{_escape(status.lower())}">{"".join(cells)}</tr>')
+        selected = f'<td><input class="materials-select-row" type="checkbox" name="ids" value="{_escape(row_id)}" form="materials-bulk-form" aria-label="Select request from {_escape(row.get("name", ""))}"></td>'
+        rendered.append(f'<tr data-search="{search}" data-ordered="{_escape(status.lower())}">{selected}{"".join(cells)}</tr>')
 
-    body = "\n".join(rendered) or '<tr><td colspan="12" class="materials-empty">No parts requests have been added.</td></tr>'
+    body = "\n".join(rendered) or '<tr><td colspan="13" class="materials-empty">No parts requests have been added.</td></tr>'
     page = render_template("materials.html")
     page = page.replace("<!-- MATERIALS_NOTICE -->", f'<p class="materials-notice" role="status">{_escape(notice)}</p>' if notice else "", 1)
     page = page.replace("<!-- MATERIALS_COUNT -->", str(len(rows)), 1)
