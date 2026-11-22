@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><!-- MATERIALS_FORM_TITLE --> | SURF Robotics</title>
+  <link rel="icon" href="/SURF_Logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .materials-form-wrap { max-width: 880px; margin: 0 auto; padding: 42px 24px 80px; }
+    .materials-form-card { display: grid; gap: 20px; padding: clamp(20px, 5vw, 40px); border: 1px solid var(--border); border-radius: 12px; background: white; box-shadow: var(--shadow); }
+    .materials-form-grid { display: grid; gap: 18px; }
+    .materials-form-grid label { display: grid; gap: 7px; font-weight: 700; }
+    .materials-form-grid :is(input:not([type=hidden]), textarea, select) { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--border); border-radius: 6px; background: white; color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .materials-form-grid textarea { min-height: 90px; resize: vertical; }
+    .materials-form-grid-two { display: grid; grid-template-columns: minmax(120px, .6fr) minmax(180px, 1fr); gap: 16px; }
+    .materials-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .materials-form-actions button, .materials-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid var(--teal); border-radius: 6px; background: var(--sand); color: var(--teal); font: 700 .9rem 'Space Mono', monospace; text-decoration: none; cursor: pointer; }
+    .materials-form-alert, .materials-form-success { padding: 12px 15px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
+    .materials-form-success { background: var(--teal-pale); color: var(--teal); }
+    .materials-form-grid :is(input, textarea, select, button):focus-visible, .materials-form-actions a:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    @media (max-width: 560px) { .materials-form-wrap { padding: 30px 14px 56px; } .materials-form-grid-two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page-inner">
+  <nav class="nav" aria-label="Main navigation">
+    <a href="/" class="nav-logo"><img src="/SURF_Logo.png" alt="Surf Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li><li><a href="/about">About Us</a></li><li><a href="/season">2026–27 Season</a></li>
+      <li><a href="/outreach">Outreach &amp; Sponsors</a></li><li><a href="/robot">Robot</a></li><li><a href="/blog">Blog</a></li>
+      <li><a href="/team" class="active" aria-current="page">Members Only</a></li>
+    </ul>
+  </nav>
+  <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title"><!-- MATERIALS_FORM_TITLE --></h1><p class="page-hero-sub"><!-- MATERIALS_FORM_SUBTITLE --></p></div></header>
+  <main class="section section-sand"><div class="materials-form-wrap"><!-- MATERIALS_FORM_CONTENT --></div></main>
+  <footer class="footer"><div class="container footer-inner"><div class="footer-brand"><span class="logo-wave">~</span> SURF ROBOTICS<p>Teamwork, effort, and integrity</p></div><nav class="footer-nav"><a href="/team">Members Only</a><a href="/materials">Parts spreadsheet</a></nav><img src="/FIRSTTech_iconHorz_RGB_reverse.png.webp" alt="FIRST Tech Challenge logo" width="200"><p class="footer-copy">© 2026 Surf Robotics.</p></div></footer>
+  <script src="/main.js"></script>
+</body>
+</html>

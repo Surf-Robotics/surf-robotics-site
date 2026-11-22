@@ -1,0 +1,37 @@
+{
+  "page_title": "Surf Robotics | FTC Team",
+  "donation_banner_enabled": true,
+  "donation_banner_text": "We're sorry, but please don't skip this banner. We need donations to continue sourcing parts and paying for fees. Every dollar counts! Time is running out.",
+  "donation_button_label": "Donate Now",
+  "donation_url": "https://hcb.hackclub.com/donations/start/surf-ftc-team",
+  "donation_dismiss_label": "Maybe later",
+  "hero_eyebrow": "FIRST® Tech Challenge Robotics Team",
+  "hero_title": "SURF\nROBOTICS",
+  "hero_subtitle": "FTC Team 37182",
+  "hero_actions": [
+    {"label": "2026–27 Season", "url": "/season", "style": "primary", "season_link": true},
+    {"label": "Our Robots", "url": "/robot", "style": "primary"},
+    {"label": "Newest Updates", "url": "/blog", "style": "primary"},
+    {"label": "Youtube channel", "url": "https://www.youtube.com/@FTCTeamSurf", "style": "ghost"}
+  ],
+  "media": [
+    {"url": "/robot.mp4", "type": "video/mp4", "alt": "SURF robot in motion"},
+    {"url": "/IMG_6177.jpg", "type": "image/jpeg", "alt": "SURF 4.0 robot"}
+  ],
+  "stats": [
+    {"value": "0", "label": "Seasons"},
+    {"value": "6", "label": "Team Members"},
+    {"value": "0", "label": "Awards"},
+    {"value": "0", "label": "Outreach Hours"}
+  ],
+  "highlights_eyebrow": "What We Do",
+  "highlights_title": "Engineering.\nInnovation.\nCommunity.",
+  "highlights": [
+    {"title": "Build", "description": "We design and fabricate competitive robots using Onshape CAD and hands-on fabrication."},
+    {"title": "Code", "description": "Our software team will write autonomous routines and driver-assist systems in Block using FTC SDK and computer vision."}
+  ],
+  "season_teaser_description": "Everyone is hard at work. Stay tuned for updates!",
+  "latest_updates_eyebrow": "Latest Updates",
+  "kickoff_video_title": "BIOBUZZ Kickoff",
+  "kickoff_video_id": "sUH3z5a5S9I"
+}

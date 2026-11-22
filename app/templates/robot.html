@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Robot | Surf Robotics{% endblock %}
+{% block head %}
+
+
+
+<link href="/SURF_Logo.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="/SURF_Logo.png" rel="apple-touch-icon"/>
+<link href="/static/style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    .robot-record-media { display: grid; gap: 20px; max-width: 850px; margin-top: 35px; }
+    .robot-record-figure { margin: 0; }
+    .robot-record-media-element { display: block; width: 100%; height: auto; max-height: 550px; object-fit: contain; border-radius: 18px; }
+    .robot-record-figure figcaption { margin-top: 12px; font: .8rem 'Space Mono', monospace; opacity: .7; }
+  </style>
+{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+{% block content %}
+<!-- NAVIGATION -->
+
+<!-- HERO -->
+<header class="page-hero">
+<div class="page-hero-bg"></div>
+<div class="container">
+<h1 class="page-hero-title">{{ page_meta.title }}</h1><p>{{ page_meta.intro }}</p>
+</div>
+</header>
+<main>
+<!-- DYNAMIC_ROBOTS_START -->
+<!-- ROBOT V3.1 -->
+<section class="section">
+<div class="container">
+<h1 class="section-title-sm">
+          Introducing SURF 4.0!
+        </h1>
+<p>
+          We are excited to introduce a redesigned shooter, transfer, and intake; paired with a state-of-the-art drivetrain featuring MAX™ protection.
+        </p>
+<figure style="
+            margin: 35px 0 0;
+            max-width: 850px;
+          ">
+<img alt="SURF 4.0 robot" src="/IMG_6177.jpg" style="
+              width: 100%;
+              height: auto;
+              max-height: 500px;
+              object-fit: contain;
+              border-radius: 18px;
+              display: block;
+            "/>
+<figcaption style="
+              margin-top: 12px;
+              font-family: 'Space Mono', monospace;
+              font-size: 0.8rem;
+              opacity: 0.7;
+            ">
+            A revolutionary leap forward
+          </figcaption>
+</figure>
+</div>
+</section>
+<section class="section">
+<div class="container">
+<h1 class="section-title-sm">
+          Unnamed Robot v3.5
+        </h1>
+<p>
+          This robot has been discontinued, depracated, and dismantled. Please check out SURF 4.0
+        </p>
+<figure style="
+            margin: 35px 0 0;
+            max-width: 850px;
+          ">
+<video controls="" muted="" playsinline="" preload="metadata" style="
+              width: 100%;
+              height: auto;
+              max-height: 550px;
+              object-fit: contain;
+              border-radius: 18px;
+              display: block;
+            ">
+<source src="/robot.mp4" type="video/mp4"/>
+            Your browser does not support HTML video.
+          </video>
+<figcaption style="
+              margin-top: 12px;
+              font-family: 'Space Mono', monospace;
+              font-size: 0.8rem;
+              opacity: 0.7;
+            ">
+            Unnamed Robot V3.5 — New intake, chassis, and redesigned components
+          </figcaption>
+</figure>
+</div>
+</section>
+<!-- STARTER BOT -->
+<section class="section section-sand">
+<div class="container">
+<h2 class="section-title-sm">
+          Surf v1.6
+        </h2>
+<p>
+          A robot that was used until summer 2026. Many new and radical ideas were prototyped on it. This robot directly led to the success of the legendary unnamed robot v3.5.
+        </p>
+</div>
+</section>
+<!-- SURF 1.0 -->
+<section class="section">
+<div class="container">
+<h2 class="section-title-sm">
+          SURF 1.0
+        </h2>
+<p>
+          Built from a semi-custom drivetrain, this robot paved the way for future innovations.
+        </p>
+</div>
+</section>
+<!-- SURF 1.1 -->
+<section class="section section-sand">
+<div class="container">
+<h2 class="section-title-sm">
+          Starter Bot (Little Surf)
+        </h2>
+<p>
+          Our first go at building our robot, this robot served us well
+          and received numerous upgrades. The robot was torn down in
+          summer 2026.
+        </p>
+<figure style="
+            margin: 35px 0 0;
+            max-width: 550px;
+          ">
+<img alt="Surf Robotics Starter Bot" src="/starter.jpeg" style="
+              width: 100%;
+              height: auto;
+              max-height: 500px;
+              object-fit: contain;
+              border-radius: 18px;
+              display: block;
+            "/>
+<figcaption style="
+              margin-top: 12px;
+              font-family: 'Space Mono', monospace;
+              font-size: 0.8rem;
+              opacity: 0.7;
+            ">
+            Pictured with expansion hub.
+          </figcaption>
+</figure>
+</div>
+</section>
+<!-- DYNAMIC_ROBOTS_END -->
+</main>
+<!-- FOOTER -->
+
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{
+  "page_title": "About Us | Surf Robotics",
+  "hero_eyebrow": "Who We Are",
+  "hero_title": "About Us",
+  "story_eyebrow": "Our Story",
+  "story_title": "Born From the Coast",
+  "story_text": "Surf Robotics was founded in 2026 by a group of six students. (to be continued later).\n\nWe believe robotics is a vehicle for creativity, teamwork, and problem-solving.",
+  "story_facts": [
+    {"text": "Est. 2026"},
+    {"text": "Coastal CA"},
+    {"text": "FTC #37182"}
+  ],
+  "socials_title": "Our Socials",
+  "socials": [
+    {"label": "Youtube channel", "url": "https://www.youtube.com/@FTCTeamSurf"}
+  ],
+  "mission_quote": "We build robots and a sense of community.",
+  "mission_subtitle": "Our mission is to learn and pay that success forward.",
+  "team_eyebrow": "The People",
+  "team_title": "Meet the Team",
+  "team_members": [
+    {"initials": "BH", "name": "Bryan Hu", "role": "software", "bio": "Bryan enjoys coding in mainly Python or C++ and also enjoys using tools like Blender/Onshape for CAD.", "hue": "195"},
+    {"initials": "IJ", "name": "Isaac Jin", "role": "CAD/hardware", "bio": "Isaac is a seventh grader at Miller Middle School that is excited to dive into the world of robotics. Since this is his first year participating in the FTC competition, he is excited to learn more about Java and CAD modeling. He joined SURF Robotics due to his interest in mechanical parts, programming, and technology. He has experience in Python and LEGO robotics.", "hue": "30"},
+    {"initials": "VL", "name": "Victor Lai", "role": "CAD/hardware", "bio": "Victor is a seventh grader in Queen Of Apostles School that is excited to do robotics. He is excited to join and learn about Java. He joined SURF because he loves robotics.", "hue": "160"},
+    {"initials": "RL", "name": "Robinson Li", "role": "software", "bio": "Robinson Li is a seventh grader at Sam H. Lawson Middle School who has three years of Python coding experience to the team. He is attending FTC to transition his advanced software skills into the world of robotics.", "hue": "270"},
+    {"initials": "LW", "name": "Lucas Wang", "role": "CAD/hardware", "bio": "Lucas Pan Wang is a 7th grader at Joaquin Miller Middle School. He enjoys building robots and using Onshape (CAD).", "hue": "340"},
+    {"initials": "JW", "name": "Jason Wang", "role": "CAD/hardware", "bio": "Jason enjoys making hardware and building the robot. He has experience coding with languages like C and is learning Java.", "hue": "50"}
+  ],
+  "mentors_eyebrow": "Guidance",
+  "mentors_title": "Our Mentors",
+  "mentors": [
+    {"initials": "S", "name": "Mr. Steven", "role": "Lead Mentor · Engineering Teacher", "bio": "Mr. Steven has mentored FTC teams for 9+ years and guides our mechanical and design process.", "hue": "220"},
+    {"initials": "OP", "name": "Our Parents", "role": "", "bio": "Our parents teach us about everything from engineering to coding our robot. They also help us with other tasks like building the hardware and providing us support and materials.", "hue": "170"},
+    {"initials": "LH", "name": "Lucas Huang", "role": "Mentor", "bio": "Lucas is a passionate robotics mentor with five years of experience in FRC and VEX robotics. With a strong background in mechanical design, fabrication, and engineering, he enjoys helping students develop their technical skills and confidence through hands-on robotics. He is passionate about sharing his experience, encouraging creativity, and inspiring the next generation of engineers and innovators.", "hue": "220"}
+  ],
+  "values_eyebrow": "What Drives Us",
+  "values_title": "Our Values",
+  "values": [
+    {"title": "Gracious Professionalism", "description": "FIRST's core principle is woven into everything we do."},
+    {"title": "Iterate Relentlessly", "description": "Our first idea is never our best. We prototype, test, break, and rebuild until it works."},
+    {"title": "Give It Your All", "description": "Participate in team discussion and activities and do your best to contribute to the team in any way possible."}
+  ]
+}

@@ -1,0 +1,14 @@
+services:
+  website:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      SURF_DATA_DIR: /app/data
+      SURF_TRUST_PROXY: "1"
+      SURF_COOKIE_SECURE: "1"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+    volumes:
+      - /opt/surfbots:/app/data

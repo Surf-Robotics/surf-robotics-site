@@ -1,0 +1,16 @@
+.git
+legacy
+.private
+data
+uploads
+.venv
+.pytest_cache
+__pycache__
+**/__pycache__
+backups
+.env
+.env.*
+*.sqlite3*
+tests
+*.tar.gz
+*.zip

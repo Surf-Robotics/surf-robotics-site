@@ -1,0 +1,251 @@
+"""Public pages and member workflows."""
+import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session, send_from_directory
+from . import auth, materials, rendering as r, store
+from .db import get_db
+from .media import serve_asset
+
+bp = Blueprint('site', __name__)
+
+
+@bp.get('/health')
+def health():
+    get_db().execute('SELECT 1')
+    return {'status': 'ok'}
+
+
+@bp.get('/')
+@bp.get('/index.html')
+def home():
+    if not store.page('home'):
+        return render_template('error.html', title='Website setup', message='The website content has not been imported yet.'), 503
+    return r._render_home_page()
+
+
+@bp.get('/about')
+@bp.get('/about.html')
+def about(): return r._render_about_page()
+
+
+@bp.get('/robot')
+@bp.get('/robot.html')
+def robots(): return r._render_robot_page()
+
+
+@bp.get('/season')
+@bp.get('/season.html')
+def season():
+    if request.args.get('season') and not store.season(request.args['season'], False): abort(404)
+    return r._render_season_page()
+
+
+@bp.get('/blog')
+@bp.get('/blog.html')
+def blog():
+    if request.host.split(':')[0].lower() == 'team.surfbots.org':
+        return blog_editor()
+    return r._render_blog()
+
+
+@bp.get('/blog/edit')
+@bp.get('/blog/edit.html')
+@auth.member_required
+def blog_editor():
+    return r._render_editor(request.args.get('edit', ''), message='Post saved.' if request.args.get('status') else '')
+
+
+@bp.get('/home/edit')
+@auth.member_required
+def home_editor():
+    return draft_controls(r._render_home_editor(message='Changes saved.' if request.args.get('status') else ''), 'home')
+
+
+@bp.get('/about/edit')
+@auth.member_required
+def about_editor():
+    return draft_controls(r._render_about_editor(message='Changes saved.' if request.args.get('status') else ''), 'about')
+
+
+def draft_controls(html, slug):
+    controls = f'<div class="cms-actions"><button type="submit" name="intent" value="draft">Save draft</button><a class="editor-button" href="/preview/{slug}" target="_blank">Preview saved draft</a></div>'
+    return re.sub(r'(<form\b[^>]*action="/save-[^"]+"[^>]*>)([\s\S]*?)(</form>)', lambda m:m[1]+m[2]+controls+m[3], html, count=1)
+
+
+@bp.get('/preview/<slug>')
+@auth.member_required
+def preview(slug):
+    renderers={'home':r._render_home_page,'about':r._render_about_page,'season':r._render_season_page,'blog':r._render_blog,'robot':r._render_robot_page}
+    if slug in renderers: return renderers[slug]()
+    if slug=='ai': return render_template('AI.html',ai=store.page('ai',True))
+    if slug not in {'outreach','team','ai','blog','robot'}: abort(404)
+    return render_template('content-page.html', page=store.page(slug, True), member_page=slug=='team')
+
+
+@bp.get('/robot/edit')
+@bp.get('/robot/add')
+@auth.member_required
+def robot_editor():
+    return r._render_robot_editor(request.args.get('edit',''), message='Robot saved.' if request.args.get('status') else '')
+
+
+@bp.get('/season/edit')
+@auth.member_required
+def season_editor():
+    seasons = [dict(row) for row in get_db().execute('SELECT id,label FROM seasons ORDER BY label DESC')]
+    ident = request.args.get('season_id') or store.setting('active_season')
+    if not store.season(ident): abort(404)
+    controls = render_template('season-controls.html', seasons=seasons, selected=ident, active=store.setting('active_season'))
+    html = r._render_season_editor(message='Changes saved.' if request.args.get('status') else '')
+    html = re.sub(r'(<form\b[^>]*action="/save-season"[^>]*>)', lambda m:controls+m[0]+f'<input type="hidden" name="season_id" value="{r._escape(ident)}">', html, count=1)
+    return draft_controls(html,'season?season_id='+ident)
+
+
+@bp.post('/seasons/manage')
+@auth.member_required
+def manage_seasons():
+    if request.form.get('action') == 'activate':
+        ident = request.form.get('id')
+        if not store.season(ident, False): abort(404)
+        store.set_setting('active_season',ident)
+    elif request.form.get('action') == 'create':
+        label=request.form.get('label','').strip()
+        if not label or len(label)>24: raise ValueError('Enter a season label of up to 24 characters.')
+        value=store.season(draft=False) if request.form.get('copy') else {'process_entries':[],'competition_records':[]}
+        value.update(season_short=label, season_full=label, hero_title=label+' Season')
+        ident=store.save_season(value,uuid.uuid4().hex)
+    else: abort(400)
+    return redirect('/season/edit?season_id='+ident)
+
+
+@bp.get('/outreach')
+@bp.get('/outreach.html')
+def outreach(): return render_template('content-page.html', page=store.page('outreach'))
+
+
+@bp.get('/team')
+@bp.get('/team.html')
+@bp.get('/members')
+@bp.get('/members.html')
+def members():
+    if not g.user: return login_page()
+    return render_template('content-page.html', page=store.page('team'), member_page=True)
+
+
+def login_page(error=''):
+    return render_template('members-login.html').replace('<!-- LOGIN_ERROR -->', '<p class="member-login-error" role="alert">'+r._escape(error)+'</p>' if error else '')
+
+
+@bp.post('/login')
+def login():
+    if auth.login_member(request.form.get('email',''), request.form.get('password','')):
+        return redirect('/team')
+    return login_page('Email or password was incorrect. Please try again.'), 401
+
+
+@bp.post('/logout')
+def logout():
+    session.clear()
+    return redirect('/team')
+
+
+@bp.get('/outreach/<kind>')
+def outreach_form(kind):
+    if kind not in r.FORMS: abort(404)
+    return r._render_outreach_form(kind, success=request.args.get('sent')=='1')
+
+
+@bp.post('/submit-outreach')
+def submit_outreach():
+    if request.content_length and request.content_length>32000: abort(413)
+    values=request.form.to_dict(flat=False)
+    kind=request.form.get('kind','')
+    if kind not in r.FORMS: abort(400)
+    if request.form.get('website'): return redirect('/outreach/'+kind+'?sent=1')
+    try: answers=r._validate_outreach_response(kind,values)
+    except ValueError as exc: return r._render_outreach_form(kind,values,error=str(exc)),400
+    values=store.records('outreach_responses')
+    values.insert(0,dict(id=uuid.uuid4().hex,kind=kind,submitted_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),answers=answers,questions=r.FORMS[kind]['questions']))
+    store.save_records('outreach_responses',values)
+    return redirect('/outreach/'+kind+'?sent=1')
+
+
+@bp.get('/outreach-responses')
+@bp.get('/outreach-responses.html')
+@auth.member_required
+def responses(): return r._render_outreach_responses(request.args.get('form','all'), request.args.get('deleted')=='1')
+
+
+@bp.post('/delete-outreach-response')
+@auth.member_required
+def delete_response():
+    ident=request.form.get('id','')
+    if not store.record('outreach_responses',ident): abort(404)
+    store.save_records('outreach_responses',[row for row in store.records('outreach_responses') if row['id']!=ident])
+    return redirect('/outreach-responses?deleted=1')
+
+
+@bp.get('/materials')
+@bp.get('/materials.html')
+@auth.member_required
+def spreadsheet(): return materials.render_sheet('Spreadsheet updated.' if request.args.get('status') else '')
+
+
+@bp.get('/materials/request')
+@auth.member_required
+def material_request(): return materials.render_form(success=request.args.get('sent')=='1',editing=False)
+
+
+@bp.get('/materials/edit')
+@auth.member_required
+def material_edit():
+    value=store.record('materials',request.args.get('id',''))
+    if not value: abort(404)
+    return materials.render_form(row=value,editing=True)
+
+
+@bp.get('/materials/export')
+@auth.member_required
+def material_export():
+    return Response(materials.export_csv(),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename=surf-robotics-parts.csv'})
+
+
+@bp.post('/submit-material')
+@bp.post('/update-material')
+@bp.post('/update-material-status')
+@bp.post('/delete-material')
+@auth.member_required
+def material_save():
+    values=store.records('materials')
+    ident=request.form.get('id','')
+    target=next((row for row in values if row['id']==ident),None)
+    new=request.path=='/submit-material'
+    if not new and not target: abort(404)
+    if request.path=='/delete-material': values.remove(target)
+    elif request.path=='/update-material-status':
+        status=request.form.get('ordered')
+        if status not in materials.ORDER_STATUS_OPTIONS: raise ValueError('Choose a valid order status.')
+        target['ordered']=status
+    else:
+        data,error=materials.validate_fields(request.form)
+        if error: return materials.render_form(dict(request.form),error=error,editing=not new),400
+        if new:
+            data.update(id=uuid.uuid4().hex,created_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),ordered='No')
+            values.insert(0,data)
+        else:
+            status=request.form.get('ordered','No')
+            if status not in materials.ORDER_STATUS_OPTIONS: raise ValueError('Choose a valid order status.')
+            target.update(data,ordered=status)
+    store.save_records('materials',values)
+    return redirect('/materials/request?sent=1' if new else '/materials?status=saved')
+
+
+@bp.get('/<path:legacy_path>')
+def legacy_asset(legacy_path):
+    if any(part.startswith('.') or '\\' in part for part in legacy_path.split('/')): abort(404)
+    if '/' not in legacy_path and legacy_path.endswith(('.js','.css')):
+        return send_from_directory(current_app.static_folder,legacy_path)
+    row=get_db().execute('SELECT assets.* FROM asset_aliases JOIN assets ON assets.id=asset_aliases.asset_id WHERE url=?',('/'+legacy_path,)).fetchone()
+    return serve_asset(row)

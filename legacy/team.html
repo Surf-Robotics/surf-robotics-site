@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Member Space</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="SURF_Logo.png">
+  <link rel="apple-touch-icon" href="SURF_Logo.png">
+  <link rel="stylesheet" href="/style.css">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body.page-inner {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+
+    /* ================================
+       PASSWORD GATE
+       ================================ */
+
+    #password-overlay {
+      position: fixed;
+      inset: 0;
+
+      width: 100%;
+
+      min-height: 100vh;
+      min-height: 100dvh;
+
+      background: #0f172a;
+      color: #ffffff;
+
+      display: flex;
+
+      justify-content: center;
+      align-items: center;
+
+      padding: 20px;
+
+      overflow-y: auto;
+
+      z-index: 99999;
+    }
+
+
+    .password-card {
+      background: #1e293b;
+
+      width: min(400px, 100%);
+      max-width: 400px;
+
+      padding: 2.5rem;
+
+      border-radius: 12px;
+
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.3);
+
+      text-align: center;
+
+      font-family: 'DM Sans', sans-serif;
+    }
+
+
+    .password-heading {
+      font-family: 'Bebas Neue', sans-serif;
+
+      font-size: 3rem;
+
+      letter-spacing: 3px;
+
+      margin: 0 0 0.25rem;
+
+      color: #ffffff;
+    }
+
+
+    .password-card h2 {
+      font-family: 'DM Sans', sans-serif;
+
+      font-size: 1.25rem;
+
+      margin: 0 0 0.75rem;
+
+      color: #94a3b8;
+
+      font-weight: 500;
+    }
+
+
+    .password-card p {
+      font-size: 0.9rem;
+
+      color: #94a3b8;
+
+      margin-bottom: 1.5rem;
+    }
+
+
+    .password-card input {
+      width: 100%;
+
+      padding: 0.75rem 1rem;
+
+      margin-bottom: 1rem;
+
+      border: 1px solid #334155;
+
+      border-radius: 6px;
+
+      background: #0f172a;
+
+      color: #ffffff;
+
+      font-size: 1rem;
+
+      outline: none;
+    }
+
+
+    .password-card input:focus {
+      border-color: #38bdf8;
+    }
+
+
+    .password-card button {
+      width: 100%;
+
+      padding: 0.75rem;
+
+      background: #0284c7;
+
+      color: #ffffff;
+
+      border: none;
+
+      border-radius: 6px;
+
+      font-size: 1rem;
+
+      font-weight: bold;
+
+      cursor: pointer;
+
+      transition: background 0.2s;
+    }
+
+
+    .password-card button:hover {
+      background: #0369a1;
+    }
+
+
+    .password-card .back-button {
+      margin-top: 12px;
+
+      background: transparent;
+
+      color: #94a3b8;
+
+      border: 1px solid #334155;
+    }
+
+
+    .password-card .back-button:hover {
+      background: #334155;
+
+      color: #ffffff;
+    }
+
+
+    .error-msg {
+      color: #ef4444 !important;
+
+      font-size: 0.85rem !important;
+
+      font-weight: 700;
+
+      margin-top: 0.75rem !important;
+
+      margin-bottom: 0 !important;
+
+      display: none;
+    }
+
+
+    /* ================================
+       MOBILE PASSWORD GATE
+       ================================ */
+
+    @media (max-width: 600px) {
+
+      #password-overlay {
+        min-height: 100vh;
+        min-height: 100dvh;
+
+        align-items: center;
+      }
+
+
+      .password-card {
+        width: 100%;
+
+        max-width: none;
+
+        padding: 1.5rem;
+      }
+
+
+      .password-heading {
+        font-size: 2.2rem;
+      }
+
+
+      .password-card h2 {
+        font-size: 1.1rem;
+      }
+
+
+      .password-card input,
+      .password-card button {
+        font-size: 16px;
+      }
+
+    }
+
+
+    /* ================================
+   NAVIGATION
+   ================================ */
+
+.nav {
+  position: relative;
+  top: 0;
+
+  width: 100%;
+
+  margin: 0;
+  padding: 0 24px;
+
+  display: flex;
+  align-items: center;
+
+  min-height: 72px;
+
+  box-sizing: border-box;
+
+  z-index: 5000;
+}
+
+
+/* LOGO */
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+
+  flex-shrink: 1;
+}
+
+.nav-logo-image {
+  flex-shrink: 0;
+}
+
+
+/* DESKTOP LINKS */
+
+.nav-links {
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+
+  margin: 0 0 0 auto;
+  padding: 0;
+
+  list-style: none;
+}
+
+.nav-links li {
+  margin: 0;
+}
+
+.nav-links a {
+  white-space: nowrap;
+}
+
+
+/* HAMBURGER BUTTON */
+
+.nav-toggle {
+  display: none;
+
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: 5px;
+
+  width: 44px;
+  height: 44px;
+
+  margin-left: auto;
+  padding: 8px;
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+
+  flex-shrink: 0;
+
+  position: relative;
+
+  z-index: 10002;
+}
+
+.nav-toggle span {
+  display: block;
+
+  width: 28px;
+  height: 3px;
+
+  background: #ffffff;
+
+  border-radius: 2px;
+}
+
+
+/* =====================================================
+   TABLETS + SMALL LAPTOPS
+   iPad Pro / Air / Mini / Android tablets
+   ===================================================== */
+
+@media (max-width: 1400px) {
+
+  .nav {
+    padding-left: 20px;
+    padding-right: 20px;
+
+    overflow: visible !important;
+
+    z-index: 10000;
+  }
+
+
+  .nav-toggle {
+    display: flex;
+  }
+
+
+  .nav-links {
+    display: none !important;
+
+    position: absolute;
+
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+
+    margin: 0;
+    padding: 12px 20px 20px;
+
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 0;
+
+    background: #0f172a;
+
+    box-sizing: border-box;
+
+    max-height: calc(100dvh - 72px);
+
+    overflow-y: auto;
+
+    -webkit-overflow-scrolling: touch;
+
+    z-index: 10001;
+
+    box-shadow:
+      0 12px 25px rgba(0, 0, 0, 0.25);
+  }
+
+
+  .nav-links.active {
+    display: flex !important;
+  }
+
+
+  .nav-links li {
+    display: block;
+
+    width: 100%;
+  }
+
+
+  .nav-links a {
+    display: block;
+
+    width: 100%;
+
+    padding: 14px 16px;
+
+    box-sizing: border-box;
+
+    white-space: normal;
+  }
+
+}
+
+
+/* =====================================================
+   SMALL TABLETS
+   iPad Mini portrait and similar devices
+   ===================================================== */
+
+@media (max-width: 900px) {
+
+  .nav {
+    min-height: 68px;
+
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+
+  .nav-logo {
+    max-width: calc(100% - 60px);
+  }
+
+
+  .nav-logo-image {
+    max-height: 42px;
+    width: auto;
+  }
+
+
+  .nav-links {
+    max-height: calc(100dvh - 68px);
+
+    padding: 10px 16px 18px;
+  }
+
+
+  .nav-links a {
+    padding: 14px 14px;
+  }
+
+}
+
+
+/* =====================================================
+   PHONES
+   ===================================================== */
+
+@media (max-width: 600px) {
+
+  .nav {
+    min-height: 64px;
+
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+
+  .nav-logo {
+    max-width: calc(100% - 56px);
+  }
+
+
+  .nav-logo-image {
+    max-height: 38px;
+  }
+
+
+  .nav-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+
+  .nav-toggle span {
+    width: 26px;
+  }
+
+
+  .nav-links {
+    max-height: calc(100dvh - 64px);
+
+    padding: 8px 12px 16px;
+  }
+
+
+  .nav-links a {
+    padding: 13px 12px;
+  }
+
+}
+
+
+/* =====================================================
+   VERY SMALL PHONES
+   ===================================================== */
+
+@media (max-width: 380px) {
+
+  .nav {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+
+  .nav-logo {
+    font-size: 0.9rem;
+  }
+
+
+  .nav-logo-image {
+    max-height: 34px;
+  }
+
+
+  .nav-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+
+  .nav-toggle span {
+    width: 24px;
+  }
+
+}
+
+
+/* =====================================================
+   LANDSCAPE PHONES / SHORT SCREENS
+   ===================================================== */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+  .nav-links {
+    max-height: calc(100dvh - 60px);
+  }
+
+
+  .nav-links a {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+}
+
+    /* FINAL FIX — place at the bottom of team.html's <style> block */
+
+.nav .nav-logo > img.nav-logo-image {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex: 0 0 34px !important;
+}
+
+/* Make the existing Member Space external links into buttons */
+.section .container > a[href^="https://forms.gle/"],
+.section .container > a[href*="docs.google.com/spreadsheets/"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 24px;
+  margin-top: 8px;
+  border: 2px solid #e8c87a;
+  border-radius: 6px;
+  background: #e8c87a;
+  color: #0a4a5e !important;
+  font-family: "Space Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-decoration: none !important;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.section .container > a[href^="https://forms.gle/"]:hover,
+.section .container > a[href*="docs.google.com/spreadsheets/"]:hover {
+  background: #c4a24a;
+  border-color: #c4a24a;
+  color: #0a4a5e !important;
+  transform: translateY(-2px);
+}
+
+/* Match the standalone member sign-in page when team.html is opened directly. */
+body.login-locked #password-overlay {
+  top: var(--nav-h);
+  min-height: calc(100dvh - var(--nav-h));
+  padding: 24px;
+  background: linear-gradient(160deg, #e8f6fa, #f7f4ee);
+  color: var(--text);
+  z-index: 1000;
+}
+body.login-locked .password-card {
+  width: min(100%, 1120px);
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr);
+  column-gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  text-align: left;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+body.login-locked .password-card > :not(form) { grid-column: 1; }
+body.login-locked .password-card form { grid-column: 2; grid-row: 1 / span 3; }
+@media (max-width: 700px) {
+  body.login-locked .password-card { grid-template-columns: minmax(0, 1fr); }
+  body.login-locked .password-card > :not(form),
+  body.login-locked .password-card form { grid-column: 1; grid-row: auto; }
+}
+body.login-locked .password-heading,
+body.login-locked .password-card h2 { color: var(--teal); }
+body.login-locked .password-card p { color: var(--text-mid); }
+body.login-locked .password-card input {
+  min-width: 0;
+  min-height: 50px;
+  background: var(--white);
+  color: var(--text);
+  border-color: var(--border);
+}
+body.login-locked .password-card input:focus { border-color: var(--teal-light); }
+body.login-locked .password-card button { background: var(--sand); color: var(--teal); }
+body.login-locked .password-card button:hover { background: var(--sand-dark); }
+body.login-locked .password-card .back-button {
+  background: transparent;
+  border-color: var(--teal);
+  color: var(--teal);
+}
+body.login-locked .password-card .back-button:hover { background: var(--teal-pale); }
+
+.member-space-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.member-space-title-row .page-hero-title { margin: 8px 0 0; }
+.member-space-logout { flex: 0 0 auto; margin: 8px 0 0; }
+.member-space-logout .btn { white-space: nowrap; }
+@media (max-width: 600px) {
+  .member-space-title-row { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .member-space-logout { margin-top: 0; }
+}
+  </style>
+
+</head>
+
+
+<body class="page-inner login-locked">
+
+
+  <!-- =========================================
+       PASSWORD PROTECTED OVERLAY
+       ========================================= -->
+
+  <div id="password-overlay">
+
+    <div class="password-card">
+
+      <h1 class="password-heading">
+        SURF ROBOTICS
+      </h1>
+
+      <h2>
+        Member Space
+      </h2>
+
+      <p>
+        Please login to continue.
+      </p>
+
+
+      <form
+        id="password-form"
+        onsubmit="checkPassword(event)"
+      >
+
+        <input
+          type="email"
+          id="username-input"
+          placeholder="Email"
+          required
+          autocomplete="username"
+        >
+
+
+        <input
+          type="password"
+          id="password-input"
+          placeholder="Password"
+          required
+          autocomplete="current-password"
+        >
+
+
+        <button type="submit">
+          Login
+        </button>
+
+
+        <button
+          type="button"
+          class="back-button"
+          onclick="goBack()"
+        >
+          Go Back
+        </button>
+
+
+        <p
+          id="error-msg"
+          class="error-msg"
+        >
+          You shall not pass! Your authentication details are invalid.
+        </p>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       NAVIGATION
+       ========================================= -->
+
+  <nav class="nav">
+
+    <a href="/" class="nav-logo">
+
+      <img
+        src="SURF_Logo.png"
+        alt="Surf Robotics logo"
+        class="nav-logo-image"
+      >
+
+      SURF ROBOTICS
+
+    </a>
+
+
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Toggle menu"
+    >
+
+      <span></span>
+      <span></span>
+      <span></span>
+
+    </button>
+
+
+    <ul
+      class="nav-links"
+      id="navLinks"
+    >
+
+      <li>
+        <a href="/">
+          Home
+        </a>
+      </li>
+
+
+      <li>
+        <a href="about">
+          About Us
+        </a>
+      </li>
+
+
+      <li>
+        <a href="season">
+          2026–27 Season
+        </a>
+      </li>
+
+
+      <li>
+        <a href="outreach">
+          Outreach & Sponsors
+        </a>
+      </li>
+
+
+      <li>
+        <a href="robot">
+          Robot
+        </a>
+      </li>
+
+
+      <li>
+        <a href="blog">
+          Blog
+        </a>
+      </li>
+
+
+      <li>
+        <a href="team" class="active">
+          Members only
+        </a>
+      </li>
+
+    </ul>
+
+  </nav>
+
+
+  <!-- =========================================
+       HERO
+       ========================================= -->
+
+  <header class="page-hero">
+
+    <div class="page-hero-bg"></div>
+
+    <div class="container">
+
+      <div class="member-space-title-row">
+        <h1 class="page-hero-title">Member Space</h1>
+        <form class="member-space-logout" action="/logout" method="post">
+          <button class="btn btn-primary" type="submit">Log out</button>
+        </form>
+      </div>
+      <p>Surf Robotics, a surf® corporation</p>
+
+    </div>
+
+  </header>
+
+
+  <!-- =========================================
+       MAIN CONTENT
+       ========================================= -->
+
+  <main>
+
+
+    <!-- MATERIALS REQUEST FORM -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <h2 class="section-title-sm">Materials Request Form</h2>
+        <p>Submit a request for parts or other robot materials.</p>
+        <a class="btn btn-primary" href="/materials/request">Open request form</a>
+
+      </div>
+
+    </section>
+
+
+    <!-- STARTER BOT -->
+
+    <section class="section section-sand">
+
+      <div class="container">
+
+        <h2 class="section-title-sm">Parts spreadsheet</h2>
+        <p>Search, update, and manage legacy and new materials requests.</p>
+        <a class="btn btn-primary" href="/materials">Open parts spreadsheet</a>
+
+      </div>
+
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title-sm">Home page editor</h2>
+        <p>Update the homepage text, links, statistics, photos, and videos.</p>
+        <a class="btn btn-primary" href="/home/edit">Edit home page</a>
+      </div>
+    </section>
+
+    <section class="section section-sand">
+      <div class="container">
+        <h2 class="section-title-sm">About page editor</h2>
+        <p>Update the team story, social links, profiles, mission, and values.</p>
+        <a class="btn btn-primary" href="/about/edit">Edit About page</a>
+      </div>
+    </section>
+
+    <!-- BLOG EDITOR -->
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title-sm">Blog editor</h2>
+        <p>Publish updates and manage previous posts.</p>
+        <a class="btn btn-primary" href="/blog/edit">Edit blog posts</a>
+      </div>
+    </section>
+
+    <section class="section section-sand">
+      <div class="container">
+        <h2 class="section-title-sm">Robot editor</h2>
+        <p>Add a robot or update the team's robot history.</p>
+        <a class="btn btn-primary" href="/robot/add">Add or edit robots</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title-sm">Season editor</h2>
+        <p>Update the current FTC season, game, design process, and competition results.</p>
+        <a class="btn btn-primary" href="/season/edit">Edit season page</a>
+      </div>
+    </section>
+
+    <!-- WHITEBOARD -->
+
+    <section class="section section-sand">
+      <div class="container">
+        <h2 class="section-title-sm">Outreach responses</h2>
+        <p>Read contact messages, team applications, and address requests.</p>
+        <a class="btn btn-primary" href="/outreach-responses">View responses</a>
+      </div>
+    </section>
+
+    <section class="section">
+
+      <div class="container">
+
+        <h2 class="section-title-sm">
+          Whiteboard
+        </h2>
+
+
+        <a class="btn btn-primary" href="https://www.surfbots.org/whiteboard">
+          Open whiteboard
+        </a>
+
+      </div>
+
+    </section>
+
+
+  </main>
+
+
+  <!-- =========================================
+       FOOTER
+       ========================================= -->
+
+  <footer class="footer">
+
+    <div class="container footer-inner">
+
+
+      <div class="footer-brand">
+
+        <span class="logo-wave">
+          ~
+        </span>
+
+        SURF ROBOTICS
+
+        <p>
+          FTC Team · Coastal California
+        </p>
+
+      </div>
+
+
+      <nav class="footer-nav">
+
+        <a href="/">
+          Home
+        </a>
+
+        <a href="about">
+          About
+        </a>
+
+        <a href="season">
+          Season
+        </a>
+
+        <a href="outreach">
+          Outreach
+        </a>
+
+        <a href="robot">
+          Robot
+        </a>
+
+        <a href="blog">
+          Blog
+        </a>
+
+      </nav>
+
+
+      <img
+        src="FIRSTTech_iconHorz_RGB_reverse.png.webp"
+        alt="FIRST® Tech Challenge Logo"
+        width="200"
+      >
+
+
+      <p class="footer-copy">
+        © 2026 Surf Robotics.
+        The FIRST® Tech Challenge Logo is a trademark of FIRST®
+      </p>
+
+
+    </div>
+
+  </footer>
+
+
+  <!-- =========================================
+       EXISTING SITE SCRIPTS
+       ========================================= -->
+
+  <script src="main.js"></script>
+
+  <script src="blog.js"></script>
+
+
+  <!-- =========================================
+       PASSWORD PROTECTION
+       ========================================= -->
+
+  <script>
+
+    /*
+     * GO BACK
+     *
+     * Use browser history if there is a previous page.
+     * Otherwise send the user back to the home page.
+     */
+
+    function goBack() {
+
+      if (window.history.length > 1) {
+
+        window.history.back();
+
+      } else {
+
+        window.location.href = "/";
+
+      }
+
+    }
+
+
+    /*
+     * SHA-256 hashing
+     */
+
+    async function generateSha256(text) {
+
+      const encoder = new TextEncoder();
+
+      const data = encoder.encode(text);
+
+      const hashBuffer =
+        await crypto.subtle.digest(
+          'SHA-256',
+          data
+        );
+
+      const hashArray =
+        Array.from(
+          new Uint8Array(hashBuffer)
+        );
+
+      return hashArray
+        .map(
+          b => b.toString(16).padStart(2, '0')
+        )
+        .join('');
+
+    }
+
+
+    /*
+     * Approved member email hashes
+     */
+
+    const ALLOWED_EMAIL_HASHES = [];
+
+
+    /*
+     * Password hash
+     */
+
+    const TARGET_PASS = "";
+
+    const PASSWORD_BY_EMAIL_HASH = {};
+
+
+    /*
+     * Check whether user already authenticated
+     * during this browser tab/session.
+     */
+
+    window.addEventListener(
+      'DOMContentLoaded',
+      () => {
+
+        if (
+          sessionStorage.getItem('memberAuth') === 'true'
+        ) {
+
+          document
+            .getElementById('password-overlay')
+            .style
+            .display = 'none';
+
+
+          document
+            .body
+            .classList
+            .remove('login-locked');
+
+        }
+
+      }
+    );
+
+
+    /*
+     * LOGIN
+     */
+
+    async function checkPassword(event) {
+
+      event.preventDefault();
+
+
+      const emailInput =
+        document.getElementById(
+          'username-input'
+        );
+
+
+      const passwordInput =
+        document.getElementById(
+          'password-input'
+        );
+
+
+      const errorMsg =
+        document.getElementById(
+          'error-msg'
+        );
+
+
+      /*
+       * Get email.
+       *
+       * trim() removes spaces.
+       * toLowerCase() makes matching
+       * case-insensitive.
+       */
+
+      const emailText =
+        emailInput
+          .value
+          .trim()
+          .toLowerCase();
+
+
+      /*
+       * Get password
+       */
+
+      const passwordText =
+        passwordInput.value;
+
+
+      /*
+       * Hash email
+       */
+
+      const emailHash =
+        await generateSha256(
+          emailText
+        );
+
+
+      /*
+       * Hash password
+       */
+
+      const passwordHash =
+        await generateSha256(
+          passwordText
+        );
+
+
+      /*
+       * Validate email
+       */
+
+      const validEmail =
+        ALLOWED_EMAIL_HASHES.includes(
+          emailHash
+        );
+
+
+      /*
+       * Validate password
+       */
+
+      const validPassword =
+        passwordHash === (PASSWORD_BY_EMAIL_HASH[emailHash] || TARGET_PASS);
+
+
+      /*
+       * Both email AND password
+       * must be correct.
+       */
+
+      if (
+        validEmail &&
+        validPassword
+      ) {
+
+        sessionStorage.setItem(
+          'memberAuth',
+          'true'
+        );
+
+
+        document
+          .getElementById('password-overlay')
+          .style
+          .display = 'none';
+
+
+        document
+          .body
+          .classList
+          .remove('login-locked');
+
+      } else {
+
+        errorMsg.style.display = 'block';
+
+
+        document
+          .getElementById('password-input')
+          .value = '';
+
+      }
+
+    }
+
+  </script>
+
+
+</body>
+
+</html>

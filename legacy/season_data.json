@@ -1,0 +1,58 @@
+{
+  "season_short": "2026–27",
+  "season_full": "2026–2027",
+  "hero_title": "This Season",
+  "hero_subtitle": "Our first year participating!",
+  "game_name": "BIOBUZZ",
+  "game_description": "Update! Go to the robot page to view the new robot!",
+  "design_title": "Design Process",
+  "design_intro": "",
+  "process_entries": [
+    {
+      "title": "We Were Founded",
+      "date": "April 2026",
+      "description": "Our team was founded"
+    },
+    {
+      "title": "Building",
+      "date": "Late April - Early May 2026",
+      "description": "Started building the 2025–2026 GoBuilda Starter Robot"
+    },
+    {
+      "title": "CAD",
+      "date": "May 2026",
+      "description": "We started learning about CAD"
+    },
+    {
+      "title": "Building",
+      "date": "June 2026",
+      "description": "Upgraded robot with mecanum wheels and new advanced driving code. Installed color sensor and began work on advanced line following algorithm with imu assisted steering.\n\nBegan work on surgical tubing intake with complete revamp and tear down of robot."
+    },
+    {
+      "title": "Building",
+      "date": "July 2026",
+      "description": "Finished a reliable pre-season intake with two rows of surgical tubing. Added a transfer mechanism.\n\nBegan testing and rewiring of robot."
+    },
+    {
+      "title": "Building",
+      "date": "August 2026",
+      "description": "Revised drivetrain to include partially direct connection from motor to wheel."
+    },
+    {
+      "title": "Designing",
+      "date": "Early September 2026",
+      "description": "Started designing after BIOBUZZ kickoff."
+    },
+    {
+      "title": "Testing",
+      "date": "November 2026",
+      "description": "Began testing of new robot."
+    }
+  ],
+  "competition_records": [],
+  "competition_note": "Coming soon!",
+  "notebook_title": "Engineering Notebook",
+  "notebook_description": "Notebook is available below. If you have any questions, reach out to us using the form on outreach.",
+  "notebook_url": "https://drive.google.com/drive/u/0/folders/1t9gS-D442OqJb6yKh3MA3G_JPPbCw92c",
+  "notebook_label": "Notebook (ON THIRD PARTY SITE)"
+}

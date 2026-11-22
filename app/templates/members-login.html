@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Members Only | SURF Robotics{% endblock %}
+{% block head %}
+
+
+
+<link href="/SURF_Logo.png" rel="icon" type="image/png"/>
+<link href="/style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
+    .member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
+    .member-login-card > :not(.member-login-form) { grid-column: 1; }
+    .member-login-card .member-login-form { grid-column: 2; grid-row: 1 / span 4; }
+    .member-login-card h2 { font: clamp(2.25rem, 5vw, 3.25rem)/1 'Bebas Neue', sans-serif; color: var(--teal); margin-bottom: 12px; }
+    .member-login-card > p { margin-bottom: 24px; color: var(--text-mid); }
+    .member-login-form { display: grid; gap: 18px; }
+    .member-login-form label { display: grid; gap: 7px; font-weight: 700; }
+    .member-login-form input { width: 100%; min-width: 0; min-height: 50px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .member-login-actions a { color: var(--teal); font-weight: 700; }
+    .member-login-error { width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 12px 14px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
+    @media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-form), .member-login-card .member-login-form { grid-column: 1; grid-row: auto; } }
+  </style>
+{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+{% block content %}
+
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>
+<main class="section section-sand member-login-section">
+<div class="container">
+<div class="member-login-card">
+<p class="section-eyebrow">Members only</p>
+<h2>Welcome back</h2>
+<p>Please login to continue.</p>
+<form action="/login" class="member-login-form" method="post">
+<!-- LOGIN_ERROR -->
+<label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
+<label for="password-input">Password<input autocomplete="current-password" id="password-input" name="password" required="" type="password"/></label>
+<div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="/">Back to home</a></div>
+</form>
+</div>
+</div>
+</main>
+
+
+{% endblock %}

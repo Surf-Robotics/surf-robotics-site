@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Surf Robotics{% endblock %}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="/static/cms.css">
+</head>
+<body class="{% block body_class %}page-inner{% endblock %}">
+{% if not hide_navigation %}
+<nav class="nav" aria-label="SURF Robotics navigation">
+  <a class="nav-logo" href="/"><img src="/SURF_Logo.png" alt="SURF Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="navLinks">{% for item in navigation %}<li><a href="{{ item.url }}"{% if active_nav|lower == item.url|lower %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}</ul>
+</nav>
+{% endif %}
+{% block notices %}{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="cms-flash" role="status">{{ message }}</p>{% endfor %}{% endwith %}{% endblock %}
+{% block content %}{% endblock %}
+{% if not hide_navigation %}
+<footer class="footer"><div class="container footer-inner">
+  <div class="footer-brand">{{ footer.brand }}<p>{{ footer.description }}</p></div>
+  <nav class="footer-nav" aria-label="Footer">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>
+  <p class="footer-copy">{{ footer.copyright }}</p>
+</div></footer>
+{% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}
+{% endif %}
+{% block scripts %}{% endblock %}
+</body></html>

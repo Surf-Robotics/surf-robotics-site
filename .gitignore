@@ -1,2 +1,15 @@
 .private/
+legacy/.private/
 __pycache__/
+.env
+.env.*
+!.env.example
+uploads/
+data/
+.venv/
+.pytest_cache/
+backups/
+*.tar.gz
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

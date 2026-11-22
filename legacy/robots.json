@@ -1,0 +1,53 @@
+[
+  {
+    "id": "surf-4-0",
+    "title": "Introducing SURF 4.0!",
+    "description": "We are excited to introduce a redesigned shooter, transfer, and intake; paired with a state-of-the-art drivetrain featuring MAX™ protection.",
+    "media": [
+      {
+        "url": "/IMG_6177.jpg",
+        "type": "image/jpeg",
+        "name": "SURF 4.0 robot",
+        "caption": "A revolutionary leap forward"
+      }
+    ]
+  },
+  {
+    "id": "unnamed-robot-v3-5",
+    "title": "Unnamed Robot v3.5",
+    "description": "This robot has been discontinued, deprecated, and dismantled. Please check out SURF 4.0.",
+    "media": [
+      {
+        "url": "/robot.mp4",
+        "type": "video/mp4",
+        "name": "Unnamed Robot V3.5",
+        "caption": "Unnamed Robot V3.5 — New intake, chassis, and redesigned components"
+      }
+    ]
+  },
+  {
+    "id": "surf-v1-6",
+    "title": "Surf v1.6",
+    "description": "A robot that was used until summer 2026. Many new and radical ideas were prototyped on it. This robot directly led to the success of the legendary unnamed robot v3.5.",
+    "media": []
+  },
+  {
+    "id": "surf-1-0",
+    "title": "SURF 1.0",
+    "description": "Built from a semi-custom drivetrain, this robot paved the way for future innovations.",
+    "media": []
+  },
+  {
+    "id": "little-surf-starter-bot",
+    "title": "Starter Bot (Little Surf)",
+    "description": "Our first go at building our robot, this robot served us well and received numerous upgrades. The robot was torn down in summer 2026.",
+    "media": [
+      {
+        "url": "/starter.jpeg",
+        "type": "image/jpeg",
+        "name": "Surf Robotics Starter Bot",
+        "caption": "Pictured with expansion hub."
+      }
+    ]
+  }
+]

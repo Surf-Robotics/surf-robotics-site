@@ -1,0 +1,9 @@
+ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0 CHECK(disabled IN (0,1));
+CREATE TABLE admin_events (
+ id INTEGER PRIMARY KEY,
+ action TEXT NOT NULL,
+ target TEXT NOT NULL DEFAULT '',
+ details TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX admin_events_recent ON admin_events(id DESC);

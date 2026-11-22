@@ -1,0 +1,294 @@
+import hashlib
+import io
+import json
+import shutil
+import tarfile
+from pathlib import Path
+import pytest
+from bs4 import BeautifulSoup
+from PIL import Image
+from app import create_app, store
+from app.db import get_db
+from app.migration import import_legacy
+from app.backup import create_backup, restore_backup
+
+ROOT=Path(__file__).resolve().parents[1]
+LEGACY_DIR=ROOT/'legacy'
+PASSWORD='testing-member-password'
+ADMIN='testing-administrator-password'
+
+
+@pytest.fixture
+def website(tmp_path):
+    source=tmp_path/'source';source.mkdir()
+    for name in ('blog_posts.json','robots.json','season_data.json','home_data.json','about_data.json','outreach.html','team.html','AI.html','blog.html','robot.html'):
+        shutil.copy2(LEGACY_DIR/name,source/name)
+    for name in ('SURF_Logo.png','FIRSTTech_iconHorz_RGB_reverse.png.webp'):
+        if (LEGACY_DIR/name).exists(): shutil.copy2(LEGACY_DIR/name,source/name)
+    private=source/'.private';private.mkdir()
+    accounts=[{'email':email,'email_hash':hashlib.sha256(email.encode()).hexdigest(),'password_hash':hashlib.sha256(PASSWORD.encode()).hexdigest(),'session_version':0} for email in ('member@example.com','second@example.com')]
+    (private/'member_accounts.json').write_text(json.dumps(accounts))
+    (private/'site_secrets.json').write_text(json.dumps({'admin_password_hash':hashlib.sha256(ADMIN.encode()).hexdigest()}))
+    (private/'materials_spreadsheet.json').write_text(json.dumps({'rows':[]}))
+    app=create_app({'TESTING':True,'DATA_DIR':tmp_path/'data'})
+    with app.app_context(): report=import_legacy(source)
+    return app,source,report
+
+
+def csrf(client,path='/team'):
+    response=client.get(path)
+    soup=BeautifulSoup(response.data,'html.parser')
+    return soup.select_one('meta[name="csrf-token"]')['content']
+
+
+def login(client,email='member@example.com'):
+    response=client.post('/login',data={'email':email,'password':PASSWORD,'csrf_token':csrf(client)})
+    assert response.status_code==302
+
+
+def post(client,path,data=None,**kwargs):
+    data=dict(data or {});data['csrf_token']=csrf(client)
+    return client.post(path,data=data,**kwargs)
+
+
+def png():
+    stream=io.BytesIO();Image.new('RGB',(4,4),'blue').save(stream,format='PNG');stream.seek(0);return stream
+
+
+def form_data(response,action):
+    soup=BeautifulSoup(response.data,'html.parser')
+    form=soup.find('form',action=action)
+    assert form is not None
+    values={}
+    for item in form.select('input[name],textarea[name],select[name]'):
+        if item.get('type') in ('file','submit'): continue
+        if item.get('type')=='checkbox' and not item.has_attr('checked'): continue
+        if item.name=='textarea': value=item.get_text()
+        elif item.name=='select':
+            option=item.find('option',selected=True) or item.find('option');value=option.get('value',option.get_text())
+        else: value=item.get('value','')
+        values[item['name']]=value
+    return values
+
+
+def test_import_idempotency_and_public_routes(website):
+    app,source,report=website
+    assert report['posts']==20 and report['robots']==5 and report['users']==2
+    with app.app_context():
+        again=import_legacy(source)
+        assert again['already_imported'] and len(store.records('posts'))==20
+        assert get_db().execute('PRAGMA foreign_key_check').fetchall()==[]
+    client=app.test_client()
+    for path in ('/','/about','/about.html','/blog','/blog.html','/robot','/season','/outreach','/AI','/outreach/reach-out','/outreach/join','/outreach/request-address'):
+        response=client.get(path)
+        assert response.status_code==200,path
+        soup=BeautifulSoup(response.data,'html.parser')
+        assert len(soup.select('nav.nav'))==1,path
+        assert len(soup.select('footer.footer'))==1,path
+    for path in ('/data/site.sqlite3','/.private/member_accounts.json','/localhost.py','/app/db.py','/data/secrets.json'):
+        assert client.get(path).status_code==404
+    assert b'GEMINI_API_KEY' not in client.get('/AI').data
+
+
+def test_auth_csrf_and_password_upgrade(website):
+    app,_,_=website;client=app.test_client()
+    assert client.get('/materials').status_code==302
+    assert client.post('/delete-post',data={'id':'anything'}).status_code==400
+    login(client)
+    for path in ('/team','/blog/edit','/home/edit','/about/edit','/robot/edit','/season/edit','/materials','/materials/request','/outreach-responses','/site-editor','/site-editor/settings','/site-editor/forms','/pages/outreach/edit','/pages/ai/edit','/media-library','/whiteboard'):
+        response=client.get(path)
+        assert response.status_code==200,path
+        soup=BeautifulSoup(response.data,'html.parser')
+        assert soup.select_one('nav.nav a.active')['href']=='/team',path
+        for form in soup.select('form[method="post"]'):
+            assert form.find('input',attrs={'name':'csrf_token'}),path
+    with app.app_context():
+        assert store.accounts()[0]['password_hash'].startswith('scrypt:')
+
+
+def test_post_draft_media_publication_and_range(website):
+    app,_,_=website;client=app.test_client();login(client)
+    fields={'title':'DraftOnlyTitle','category':'Team News','excerpt':'Summary','body':'Body','date':'2026-11-21','intent':'draft','media':(png(),'photo.png')}
+    response=post(client,'/publish',fields,content_type='multipart/form-data');assert response.status_code==302
+    with app.app_context():
+        draft=store.records('posts')[0];url=draft['media'][0]['url'];ident=draft['id']
+    assert b'DraftOnlyTitle' not in app.test_client().get('/blog').data
+    assert app.test_client().get(url).status_code==404
+    assert client.get(url).status_code==200
+    fields.pop('media');fields.update(id=ident,intent='publish')
+    assert post(client,'/publish',fields).status_code==302
+    public=app.test_client();assert b'DraftOnlyTitle' in public.get('/blog').data
+    assert public.get(url,headers={'Range':'bytes=0-7'}).status_code==206
+    assert post(client,'/media-library/delete',{'id':url.split('/')[-1]}).status_code==400
+    assert post(client,'/delete-post',{'id':ident}).status_code==302
+    assert post(client,'/media-library/delete',{'id':url.split('/')[-1]}).status_code==302
+    assert client.get(url).status_code==404
+
+
+def test_page_draft_publish_and_navigation(website):
+    app,_,_=website;client=app.test_client();login(client)
+    fields={'title':'New Outreach Heading','intro':'New introduction','intent':'draft','block__0__title':'Community','block__0__body':'<p>Welcome</p><script>bad()</script>'}
+    assert post(client,'/pages/outreach/edit',fields).status_code==302
+    assert b'New Outreach Heading' not in app.test_client().get('/outreach').data
+    assert b'New Outreach Heading' in client.get('/preview/outreach').data
+    fields['intent']='publish';assert post(client,'/pages/outreach/edit',fields).status_code==302
+    response=app.test_client().get('/outreach');assert b'New Outreach Heading' in response.data and b'bad()' not in response.data
+    fields={'nav__0__label':'Home label','nav__0__url':'/','nav__0__visible':'1','nav__1__label':'Members Only','nav__1__url':'/team','nav__1__visible':'1','footer_brand':'Surf test'}
+    assert post(client,'/site-editor/settings',fields).status_code==302
+    for path in ('/','/about','/blog','/robot','/season','/outreach','/AI'):
+        response=app.test_client().get(path);assert b'Home label' in response.data and b'Surf test' in response.data
+
+
+def test_home_about_robot_and_season_editors(website):
+    app,_,_=website;client=app.test_client();login(client)
+    for slug in ('home','about'):
+        action='/save-'+slug
+        values=form_data(client.get('/'+slug+'/edit'),action)
+        values['hero_title']='Changed '+slug
+        assert client.post(action,data=values).status_code==302
+        assert ('Changed '+slug).encode() in client.get('/' if slug=='home' else '/about').data
+    assert post(client,'/save-robot',{'title':'New robot','description':'Description'}).status_code==302
+    assert b'New robot' in client.get('/robot').data
+    with app.app_context(): old=store.setting('active_season')
+    response=post(client,'/seasons/manage',{'action':'create','label':'2027-28'})
+    assert response.status_code==302
+    ident=response.location.split('season_id=')[1]
+    editor=client.get(response.location);values=form_data(editor,'/save-season')
+    values['hero_title']='Next year'
+    assert client.post('/save-season',data=values).status_code==302
+    assert post(client,'/seasons/manage',{'action':'activate','id':ident}).status_code==302
+    assert b'Next year' in client.get('/season').data
+    assert client.get('/season?season='+old).status_code==200
+
+
+def test_materials_outreach_and_account_revocation(website):
+    app,_,_=website;client=app.test_client();login(client)
+    fields={'name':'Test Member','email':'member@example.com','vendor':'Test vendor','link':'https://example.com/item','quantity':'2','urgency':'Urgent','usage':'Robot'}
+    assert post(client,'/submit-material',fields).status_code==302
+    with app.app_context(): row=store.records('materials')[0];assert row['ordered']=='No'
+    assert post(client,'/update-material-status',{'id':row['id'],'ordered':'Declined'}).status_code==302
+    assert b'materials-status-badge declined' in client.get('/materials').data
+    public=app.test_client();token=csrf(public,'/outreach/reach-out')
+    response=public.post('/submit-outreach',data={'csrf_token':token,'kind':'reach-out','email':'contact@example.com','purpose':'Question','message':'Hello'})
+    assert response.status_code==302
+    with app.app_context(): response_id=store.records('outreach_responses')[0]['id']
+    assert post(client,'/delete-outreach-response',{'id':response_id}).status_code==302
+    admin=app.test_client()
+    assert post(admin,'/admin-password-setter',{'action':'admin_login','admin_password':ADMIN}).status_code==302
+    member_hash=hashlib.sha256(b'member@example.com').hexdigest()
+    assert post(admin,'/admin-password-setter',{'action':'remove_password','account_id':member_hash}).status_code==302
+    assert client.get('/materials').status_code==302
+    assert b'nav-logo' not in admin.get('/admin-password-setter').data
+
+
+def test_whiteboards_isolation_and_conflicts(website):
+    app,_,_=website;first=app.test_client();second=app.test_client();login(first);login(second,'second@example.com')
+    board={'version':1,'width':1600,'height':1000,'objects':[{'id':'text1','type':'text','color':'#123456','text':'My drawing','x':1,'y':2,'fontSize':20,'font':'sans','bold':False}]}
+    headers={'X-CSRF-Token':csrf(first)}
+    assert first.put('/api/whiteboard',json={'revision':0,'board':board},headers=headers).status_code==200
+    assert first.put('/api/whiteboard',json={'revision':0,'board':board},headers=headers).status_code==409
+    assert second.get('/api/whiteboard').json['board']['objects']==[]
+    assert first.get('/api/whiteboard').json['board']['objects'][0]['text']=='My drawing'
+
+
+def test_consistent_backup_restore_and_restart(website,tmp_path):
+    app,_,_=website;client=app.test_client();login(client)
+    assert post(client,'/media-library',{'media':(png(),'backup.png')},content_type='multipart/form-data').status_code==302
+    archive=create_backup(app.config['DATA_DIR'],tmp_path/'backup.tar.gz')
+    restored=restore_backup(archive,tmp_path/'restored')
+    with pytest.raises(ValueError): restore_backup(archive,app.config['DATA_DIR'])
+    restored_app=create_app({'TESTING':True,'DATA_DIR':restored})
+    with restored_app.app_context():
+        assert len(store.records('posts'))==20
+        assert get_db().execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+        for row in get_db().execute('SELECT path FROM assets'): assert (restored/row[0]).is_file()
+    assert restored_app.test_client().get('/blog').status_code==200
+    unsafe=tmp_path/'unsafe.tar.gz'
+    with tarfile.open(unsafe,'w:gz') as tar:
+        info=tarfile.TarInfo('data/../../escape');info.size=1;tar.addfile(info,io.BytesIO(b'x'))
+    with pytest.raises(ValueError): restore_backup(unsafe,tmp_path/'unsafe-destination')
+
+
+def test_published_post_keeps_its_public_version_until_republished(website):
+    app,_,_=website;client=app.test_client();login(client)
+    fields={'title':'First public version','category':'Team News','excerpt':'Summary','body':'Public body','date':'2026-11-21'}
+    assert post(client,'/publish',fields).status_code==302
+    with app.app_context(): ident=store.records('posts')[0]['id']
+    fields.update(id=ident,title='Private edited version',body='Private draft body',intent='draft',media=(png(),'private-draft.png'))
+    assert post(client,'/publish',fields,content_type='multipart/form-data').status_code==302
+    with app.app_context():
+        private=store.record('posts',ident);url=private['media'][0]['url']
+    public=app.test_client()
+    assert b'First public version' in public.get('/blog').data
+    assert b'Private edited version' not in public.get('/blog').data
+    assert public.get(url).status_code==404
+    assert b'Private edited version' in client.get('/blog/edit?edit='+ident).data
+    fields.pop('media');fields['intent']='publish'
+    assert post(client,'/publish',fields).status_code==302
+    assert b'Private edited version' in public.get('/blog').data
+    assert b'First public version' not in public.get('/blog').data
+    assert public.get(url).status_code==200
+
+
+def test_page_and_season_drafts_preserve_published_content(website):
+    app,_,_=website;client=app.test_client();login(client)
+    values=form_data(client.get('/home/edit'),'/save-home')
+    with app.app_context(): original=store.page('home',False)['hero_title']
+    values.update(hero_title='Home draft heading',intent='draft')
+    assert client.post('/save-home',data=values).status_code==302
+    assert b'Home draft heading' not in app.test_client().get('/').data
+    assert b'Home draft heading' in client.get('/preview/home').data
+    with app.app_context(): assert store.page('home',False)['hero_title']==original
+    values['intent']='publish';assert client.post('/save-home',data=values).status_code==302
+    assert b'Home draft heading' in app.test_client().get('/').data
+    values=form_data(client.get('/season/edit'),'/save-season')
+    values.update(hero_title='Season draft heading',intent='draft')
+    assert client.post('/save-season',data=values).status_code==302
+    assert b'Season draft heading' not in app.test_client().get('/season').data
+    assert b'Season draft heading' in client.get('/preview/season?season_id='+values['season_id']).data
+
+
+def test_failed_upload_rolls_back_assets_and_login_survives_restart(website):
+    app,_,_=website;client=app.test_client();login(client)
+    directory=app.config['DATA_DIR']
+    with app.app_context(): count=get_db().execute('SELECT COUNT(*) FROM assets').fetchone()[0]
+    response=post(client,'/media-library',{'media':[(png(),'valid.png'),(io.BytesIO(b'not a real image'),'invalid.png')]},content_type='multipart/form-data')
+    assert response.status_code==400
+    with app.app_context(): assert get_db().execute('SELECT COUNT(*) FROM assets').fetchone()[0]==count
+    assert not list((directory/'assets').glob('*.part'))
+    with app.app_context(): assert sum(1 for path in (directory/'assets').rglob('*') if path.is_file())==count
+    cookie=client.get_cookie('surf_session')
+    restarted=create_app({'TESTING':True,'DATA_DIR':directory})
+    new_client=restarted.test_client();new_client.set_cookie('surf_session',cookie.value)
+    assert b'Website pages and media' in new_client.get('/team').data
+
+
+def test_backup_detects_tampering(website,tmp_path):
+    app,_,_=website
+    archive=create_backup(app.config['DATA_DIR'],tmp_path/'good.tar.gz')
+    bad=tmp_path/'bad.tar.gz'
+    with tarfile.open(archive,'r:gz') as source,tarfile.open(bad,'w:gz') as target:
+        for member in source.getmembers():
+            if member.isfile():
+                data=source.extractfile(member).read()
+                if member.name=='data/secrets.json':
+                    data=json.dumps({'session_secret':'changed'+('x'*40)}).encode()
+                    member.size=len(data)
+                target.addfile(member,io.BytesIO(data))
+            else: target.addfile(member)
+    with pytest.raises(ValueError,match='checksums'):
+        restore_backup(bad,tmp_path/'tampered')
+    assert not (tmp_path/'tampered').exists()
+
+
+def test_member_page_media_stays_private_until_used_on_a_public_page(website):
+    app,_,_=website;client=app.test_client();login(client)
+    assert post(client,'/media-library',{'media':(png(),'members-photo.png')},content_type='multipart/form-data').status_code==302
+    with app.app_context(): ident=get_db().execute("SELECT id FROM assets WHERE name='members-photo.png'").fetchone()[0]
+    fields={'title':'Member space','block__0__title':'Team photo','block__0__body':'Members photo','block__0__asset':ident,'intent':'publish'}
+    assert post(client,'/pages/team/edit',fields).status_code==302
+    assert client.get('/media/'+ident).status_code==200
+    public=app.test_client();assert public.get('/media/'+ident).status_code==404
+    fields.update(title='Outreach photo')
+    assert post(client,'/pages/outreach/edit',fields).status_code==302
+    assert public.get('/media/'+ident).status_code==200
