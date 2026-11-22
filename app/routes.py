@@ -151,6 +151,30 @@ def logout():
     return redirect('/team')
 
 
+@bp.post('/change-password')
+@auth.member_required
+def change_member_password():
+    current_password=request.form.get('current_password','')
+    new_password=request.form.get('new_password','')
+    confirm_password=request.form.get('confirm_password','')
+    if not auth.password_matches(g.user['password_hash'], current_password):
+        flash('Your current password was incorrect. The password was not changed.')
+        return redirect('/team#change-password')
+    if new_password != confirm_password:
+        flash('The new passwords do not match. The password was not changed.')
+        return redirect('/team#change-password')
+    try:
+        password_hash=auth.new_hash(new_password)
+    except ValueError as error:
+        flash(str(error))
+        return redirect('/team#change-password')
+    version=str(int(g.user['session_version'])+1)
+    get_db().execute('UPDATE users SET password_hash=?,session_version=? WHERE id=?', (password_hash,version,g.user['id']))
+    session['user_version']=version
+    flash('Your password was updated. Other signed-in devices have been logged out.')
+    return redirect('/team#change-password')
+
+
 @bp.get('/outreach/<kind>')
 def outreach_form(kind):
     if kind not in r.FORMS: abort(404)
