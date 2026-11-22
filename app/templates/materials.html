@@ -6,7 +6,7 @@
 
 <link href="/SURF_Logo.png" rel="icon"/>
 <link href="/style.css" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Roboto:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
     .materials-wrap { max-width: 1680px; margin: 0 auto; padding: 28px 20px 64px; }
     .materials-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) auto auto auto; align-items: end; gap: 9px; margin-bottom: 10px; }
@@ -14,17 +14,18 @@
     .materials-toolbar input, .materials-toolbar select, .materials-status-form select { min-width: 0; padding: 7px 9px; border: 1px solid #c8d0d5; border-radius: 3px; background: white; color: var(--text); font: 400 .88rem 'DM Sans', sans-serif; }
     .materials-button, .materials-toolbar a, .materials-toolbar button, .materials-bulk button, .materials-actions button, .materials-status-form button { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 9px; border: 1px solid #aab7bf; border-radius: 3px; background: #f8fafb; color: var(--teal); text-decoration: none; font: 700 .74rem 'Space Mono', monospace; cursor: pointer; white-space: nowrap; }
     .materials-table-shell { overflow: auto; border: 1px solid #b8c2c8; border-radius: 3px; background: white; }
-    .materials-table { width: 100%; min-width: 1350px; border-collapse: collapse; font-size: .82rem; line-height: 1.3; }
-    .materials-table th, .materials-table td { padding: 5px 8px; border-right: 1px solid #e1e5e8; border-bottom: 1px solid #d8dee2; text-align: left; vertical-align: middle; }
-    .materials-table th { position: sticky; top: 0; z-index: 1; background: #eaf0f3; color: #18313b; font: 700 .73rem 'DM Sans', sans-serif; white-space: nowrap; }
-    .materials-table tbody tr:nth-child(even) { background: var(--sand-pale); }
+    .materials-table { width: 100%; min-width: 1350px; border-collapse: collapse; font: 10px/1.25 Roboto, Arial, sans-serif; color: #434343; }
+    .materials-table th, .materials-table td { height: 22px; padding: 2px 8px; border: 1px solid white; text-align: left; vertical-align: middle; }
+    .materials-table th { position: sticky; top: 0; z-index: 1; background: #356854; color: white; font: 700 10px/1.2 Roboto, Arial, sans-serif; white-space: nowrap; }
+    .materials-table tbody tr:nth-child(even) { background: #f8f9fa; }
     .materials-table tbody tr[data-ordered="declined"] { background: var(--coral-pale); }
     .materials-table tbody tr[data-ordered="declined"] td:nth-child(2) { border-left: 5px solid var(--coral); }
     .materials-table tbody tr:hover { background: #edf6fb; }
     .materials-status-badge { display: inline-block; padding: 2px 6px; border-radius: 2px; background: var(--teal-pale); color: var(--teal); font-size: .76rem; font-weight: 700; white-space: nowrap; }
     .materials-status-badge.declined { background: #f8d8d4; color: #8a2424; }
-    .materials-table td { max-width: 220px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .materials-table td { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .materials-table td:nth-child(2) { min-width: 145px; white-space: nowrap; }
+    .materials-table td:nth-child(7), .materials-table td:nth-child(10), .materials-table td:nth-child(11) { white-space: pre-wrap; overflow-wrap: anywhere; }
     .materials-table .materials-link { white-space: nowrap; }
     .materials-actions { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; min-width: 205px; }
     .materials-status-form { display: flex; align-items: center; gap: 4px; }
@@ -70,7 +71,7 @@
 </div>
 <p class="materials-count"><span id="materials-visible-count"><!-- MATERIALS_COUNT --></span> requests</p>
 <div class="materials-table-shell"><table class="materials-table">
-<thead><tr><th class="materials-select-cell"><span class="visually-hidden">Select</span></th><th>Timestamp</th><th>Email</th><th>Name</th><th>Vendor</th><th>Item link</th><th>Specifications</th><th>Qty.</th><th>Urgency</th><th>Usage</th><th>Comments</th><th>Ordered?</th><th>Actions</th></tr></thead>
+<thead><tr><th class="materials-select-cell"><span class="visually-hidden">Select</span></th><th>Timestamp</th><th>Email</th><th>Name</th><th>Vendor</th><th>Link</th><th>Specifications</th><th>Qty.</th><th>Urgency</th><th>Usage</th><th>Comments</th><th>Ordered?</th><th>Actions</th></tr></thead>
 <tbody id="materials-rows"><!-- MATERIALS_ROWS --></tbody>
 </table></div>
 <p class="materials-notice" hidden="" id="materials-empty">No requests match your search.</p>
