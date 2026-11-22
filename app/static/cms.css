@@ -15,3 +15,4 @@
   .hero-actions { flex-wrap: wrap; }
   .hero-actions > a { min-width: 0; max-width: 100%; white-space: normal; }
 }
+.member-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.member-header-actions form{margin:0}
