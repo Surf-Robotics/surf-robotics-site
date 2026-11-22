@@ -54,9 +54,11 @@ The administrator console is `/admin`, with no link from the public or members
 pages. It uses the existing administrator password. The old
 `/admin-password-setter` address opens the console's member management section.
 Member passwords use salted scrypt hashes. Imported SHA-256
-passwords are upgraded after a successful login; resetting/removing a password
-or deleting an account revokes that member's sessions. Administrator password
-changes through the command revoke administrator sessions.
+passwords are upgraded after a successful login; resetting a password or
+deleting an account revokes that member's sessions. Administrators can only
+reset member passwords to the fixed temporary password; members can change
+their own password after signing in. Administrator password changes through
+the command revoke administrator sessions.
 
 ## Administrator console
 
@@ -65,7 +67,8 @@ Only the separate administrator login grants access to these tools; member
 sign-in does not grant administrator access.
 
 - **Overview:** member and content totals, backup totals, and recent actions.
-- **Members:** create accounts, update emails, set/reset/remove passwords,
+- **Members:** create accounts, update emails, reset passwords to the fixed
+  temporary password,
   disable/enable accounts, revoke sessions, and delete accounts.
 - **Backups:** create and download a standalone SQLite snapshot or a full
   website archive, and remove old server backups.

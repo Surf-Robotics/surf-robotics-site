@@ -19,10 +19,11 @@ from .db import get_db, storage_lock
 
 bp = Blueprint('admin_panel', __name__)
 BACKUP_NAME = re.compile(r'surfbots-(full|database)-\d{8}T\d{6}Z-[a-f0-9]{12}\.(?:tar\.gz|sqlite3)')
+MEMBER_RESET_PASSWORD = 'abcd1234!'
 EVENT_LABELS = {
     'admin_login': 'Administrator signed in', 'admin_logout': 'Administrator signed out',
     'create_account': 'Account created', 'change_email': 'Member email updated',
-    'set_password': 'Member password reset', 'remove_password': 'Member password removed',
+    'reset_password': 'Member password reset',
     'delete_account': 'Account deleted', 'disable_account': 'Account disabled',
     'enable_account': 'Account enabled', 'revoke_sessions': 'Member sessions revoked',
     'revoke_all_sessions': 'All member sessions revoked', 'admin_password_changed': 'Administrator password changed',
@@ -151,21 +152,16 @@ def manage_user(form):
         if duplicate and (target is None or duplicate['id'] != target['id']):
             raise ValueError('An account with that email already exists.')
         if action == 'create_account':
-            password = form.get('new_password', '')
-            password_hash = auth.new_hash(password) if password else None
-            db.execute('INSERT INTO users(id,email,email_hash,password_hash) VALUES(?,?,?,?)', (uuid.uuid4().hex, email, email_hash, password_hash))
+            db.execute('INSERT INTO users(id,email,email_hash,password_hash) VALUES(?,?,?,NULL)', (uuid.uuid4().hex, email, email_hash))
             audit(action, email)
             return 'Member account created.'
         db.execute('UPDATE users SET email=?,email_hash=?,session_version=? WHERE id=?', (email, email_hash, str(int(target['session_version']) + 1), target['id']))
         audit(action, email, 'Previous email: ' + target['email'])
         return 'Member email updated. Existing sessions were revoked.'
     version = str(int(target['session_version']) + 1)
-    if action == 'set_password':
-        db.execute('UPDATE users SET password_hash=?,session_version=? WHERE id=?', (auth.new_hash(form.get('new_password', '')), version, target['id']))
-        message = 'Member password saved. Existing sessions were revoked.'
-    elif action == 'remove_password':
-        db.execute('UPDATE users SET password_hash=NULL,session_version=? WHERE id=?', (version, target['id']))
-        message = 'Password removed. This account cannot sign in until a password is set.'
+    if action == 'reset_password':
+        db.execute('UPDATE users SET password_hash=?,session_version=? WHERE id=?', (auth.new_hash(MEMBER_RESET_PASSWORD), version, target['id']))
+        message = 'Member password reset to the temporary password. Existing sessions were revoked.'
     elif action in {'disable_account', 'enable_account'}:
         db.execute('UPDATE users SET disabled=?,session_version=? WHERE id=?', (int(action == 'disable_account'), version, target['id']))
         message = 'Account disabled and sessions revoked.' if action == 'disable_account' else 'Account enabled. A password must be set before the member can sign in.'
