@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .db import connect, storage_lock
 
+#For the parts ordering sheet, autofill the email and make sure it cannot be changed manually by typing in the form. Use the email used when logging in.
 
 def digest(path):
     result=hashlib.sha256()

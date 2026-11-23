@@ -1,11 +1,14 @@
 """Public pages and member workflows."""
+import hashlib
+import hmac
 import re
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session, send_from_directory
 from . import auth, materials, rendering as r, store
-from .db import get_db
+from .db import get_db, storage_lock
 from .media import serve_asset
 
 bp = Blueprint('site', __name__)
@@ -48,6 +51,71 @@ def blog():
     if request.host.split(':')[0].lower() == 'team.surfbots.org':
         return blog_editor()
     return r._render_blog()
+
+
+def _comment_rate_key():
+    address = request.remote_addr or 'unknown'
+    secret = str(current_app.config['SECRET_KEY']).encode('utf-8')
+    return hmac.new(secret, address.encode('utf-8'), hashlib.sha256).hexdigest()
+
+
+def _reserve_comment_slot():
+    now = int(time.time())
+    key = _comment_rate_key()
+    with storage_lock():
+        db = get_db()
+        db.execute('BEGIN IMMEDIATE')
+        row = db.execute('SELECT window_started,attempts,last_attempt FROM blog_comment_limits WHERE ip_hash=?', (key,)).fetchone()
+        if row and now - row['window_started'] < 3600:
+            if row['attempts'] >= 5 or now - row['last_attempt'] < 20:
+                db.rollback()
+                return False
+            db.execute('UPDATE blog_comment_limits SET attempts=attempts+1,last_attempt=? WHERE ip_hash=?', (now, key))
+        else:
+            db.execute('INSERT INTO blog_comment_limits(ip_hash,window_started,attempts,last_attempt) VALUES(?,?,1,?) ON CONFLICT(ip_hash) DO UPDATE SET window_started=excluded.window_started,attempts=1,last_attempt=excluded.last_attempt', (key, now, now))
+        db.commit()
+    return True
+
+
+@bp.post('/blog/comment')
+def submit_blog_comment():
+    post_id = request.form.get('post_id', '').strip()
+    display_name = re.sub(r'\s+', ' ', request.form.get('name', '').strip())
+    body = re.sub(r'\r\n?', '\n', request.form.get('comment', '')).strip()
+    if request.form.get('website', '').strip():
+        return redirect('/blog')
+    if len(display_name) > 60 or len(body) < 2 or len(body) > 1200:
+        flash('Enter a name up to 60 characters and a comment between 2 and 1,200 characters.')
+        return redirect('/blog')
+    post = get_db().execute("SELECT id FROM posts WHERE id=? AND status='published'", (post_id,)).fetchone()
+    if not post:
+        abort(404)
+    if not _reserve_comment_slot():
+        flash('Please wait before submitting another comment. The per-address limit is five attempts per hour.')
+        return redirect('/blog#post-' + re.sub(r'[^a-zA-Z0-9_-]', '', post_id))
+    if not display_name:
+        display_name = 'Anonymous'
+    with storage_lock():
+        get_db().execute('INSERT INTO blog_comments(id,post_id,display_name,body,created_at,status) VALUES(?,?,?,?,?,?)',
+                         (uuid.uuid4().hex, post_id, display_name, body, datetime.now(timezone.utc).isoformat(timespec='seconds'), 'approved'))
+    flash('Your comment is now posted.')
+    return redirect('/blog#post-' + re.sub(r'[^a-zA-Z0-9_-]', '', post_id))
+
+
+@bp.post('/manage-blog-comment')
+@auth.member_required
+def manage_blog_comment():
+    comment_id = request.form.get('id', '')
+    action = request.form.get('action', '')
+    row = get_db().execute('SELECT post_id,status FROM blog_comments WHERE id=?', (comment_id,)).fetchone()
+    if not row:
+        abort(404)
+    if action == 'delete':
+        get_db().execute('DELETE FROM blog_comments WHERE id=?', (comment_id,))
+        flash('Comment deleted.')
+    else:
+        abort(400)
+    return redirect('/blog/edit#blog-comments')
 
 
 @bp.get('/blog/edit')

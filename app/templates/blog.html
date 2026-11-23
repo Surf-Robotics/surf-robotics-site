@@ -121,6 +121,73 @@
       margin-top: 16px;
     }
 
+    .blog-comments {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .blog-comments h4 {
+      margin: 0 0 12px;
+      color: var(--text);
+      font: 700 .9rem "Space Mono", monospace;
+    }
+
+    .blog-comment-list {
+      display: grid;
+      gap: 10px;
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .blog-comment {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+    }
+
+    .blog-comment-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      color: var(--text-mid);
+      font-size: .82rem;
+    }
+
+    .blog-comment-meta strong { color: var(--text); }
+    .blog-comment-meta time { font-size: .72rem; }
+    .blog-comment > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .blog-no-comments { color: var(--text-mid); font-size: .78rem; }
+
+    .blog-comment-form {
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--sand-pale);
+    }
+
+    .blog-comment-form label { display: grid; gap: 3px; color: var(--text); font-weight: 700; font-size: .72rem; }
+    .blog-comment-name { width: min(100%, 240px); }
+    .blog-comment-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px; }
+    .blog-comment-form input:not([type="hidden"]), .blog-comment-form textarea {
+      width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); background: var(--white); color: var(--text);
+      font: 400 .84rem "DM Sans", sans-serif;
+    }
+    .blog-comment-form input:not([type="hidden"]) { height: 26px; }
+    .blog-comment-compose textarea { height: 34px; min-height: 34px; resize: vertical; }
+    .blog-comment-compose button {
+      justify-self: start; min-height: 34px; padding: 6px 10px; border: 1px solid var(--teal);
+      border-radius: var(--radius-sm); background: var(--teal); color: var(--white);
+      font: 700 .72rem "Space Mono", monospace; cursor: pointer;
+    }
+    .blog-comment-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    .blog-comment-form :is(input, textarea, button):focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+
     /* Search and filtering controls */
     .blog-filters {
       display: grid;

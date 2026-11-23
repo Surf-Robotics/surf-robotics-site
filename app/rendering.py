@@ -5,12 +5,14 @@ import re
 import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from urllib.parse import quote, unquote, urlsplit
 from flask import render_template, request
 from werkzeug.local import LocalProxy
 from outreach_forms import FORMS as DEFAULT_FORMS, RESPONSE_NOTE
 from . import store
 from .media import valid_media as _valid_site_media, ALLOWED_UPLOAD_TYPES
+from .db import get_db
 from .services import (_load_posts, _load_robots, _load_season_data, _load_home_data,
                        _load_about_data, _load_member_accounts, _load_outreach_responses)
 FORMS = LocalProxy(lambda: store.setting('forms', DEFAULT_FORMS))
@@ -420,7 +422,7 @@ def _render_about_editor(message: str = "", error: str = "") -> str:
     template = template.replace("<!-- SITE_EDITOR_SUBTITLE -->", "Update the team story, profiles, mission, and values.", 1)
     return template.replace("<!-- SITE_EDITOR_CONTENT -->", content, 1)
 
-def _render_post(post: dict) -> str:
+def _render_post(post: dict, comments=()) -> str:
     title = _escape(str(post.get("title", "")))
     category = _escape(str(post.get("category", "Team News")))
     category_value = category.lower()
@@ -477,6 +479,32 @@ def _render_post(post: dict) -> str:
     if links_html:
         links_html = f'<div class="blog-actions">{links_html}</div>'
 
+    comment_rows = []
+    for comment in comments:
+        created_at = str(comment.get('created_at', ''))
+        try:
+            parsed = datetime.fromisoformat(created_at.replace('Z', '+00:00'))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            comment_date = parsed.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%b %d, %Y · %I:%M %p PT')
+        except (ValueError, OverflowError):
+            comment_date = ''
+        comment_rows.append(
+            f'<li class="blog-comment"><div class="blog-comment-meta"><strong>{_escape(str(comment.get("display_name", "Anonymous")))}</strong>'
+            f'<time datetime="{_escape(created_at)}">{_escape(comment_date)}</time></div>'
+            f'<p>{_escape(str(comment.get("body", ""))).replace(chr(10), "<br>")}</p></li>'
+        )
+    comments_html = f'''<section class="blog-comments" aria-labelledby="comments-{heading_id}">
+      <h4 id="comments-{heading_id}">Comments ({len(comment_rows)})</h4>
+      {('<ol class="blog-comment-list">' + ''.join(comment_rows) + '</ol>') if comment_rows else '<p class="blog-no-comments">No comments yet.</p>'}
+      <form action="/blog/comment" method="post" class="blog-comment-form">
+        <input type="hidden" name="post_id" value="{_escape(post_id)}">
+        <div class="blog-comment-honeypot" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="blog-comment-name">Name (optional)<input name="name" maxlength="60" autocomplete="name"></label>
+        <div class="blog-comment-compose"><label>Comment<textarea name="comment" minlength="2" maxlength="1200" rows="1" required></textarea></label><button type="submit">Submit</button></div>
+      </form>
+    </section>'''
+
     return f"""
           <article class="card {theme} blog-card" aria-labelledby="{heading_id}">
             <div class="blog-meta">
@@ -488,6 +516,7 @@ def _render_post(post: dict) -> str:
             {media_html}
             {details}
             {links_html}
+            {comments_html}
           </article>
 """
 
@@ -498,7 +527,16 @@ def _render_blog() -> bytes:
         raise RuntimeError("The dynamic post marker is missing from blog.html")
 
     posts = store.records('posts', published=True)
-    new_cards = "".join(_render_post(post) for post in posts)
+    comments_by_post = {}
+    post_ids = [str(post.get('id', '')) for post in posts if post.get('id')]
+    if post_ids:
+        placeholders = ','.join('?' for _ in post_ids)
+        for row in get_db().execute(
+            f"SELECT id,post_id,display_name,body,created_at FROM blog_comments WHERE status='approved' AND post_id IN ({placeholders}) ORDER BY created_at,id",
+            post_ids,
+        ):
+            comments_by_post.setdefault(row['post_id'], []).append(dict(row))
+    new_cards = "".join(_render_post(post, comments_by_post.get(str(post.get('id', '')), ())) for post in posts)
     page = template.replace(marker, new_cards, 1)
 
     known_options = set(
@@ -856,6 +894,24 @@ def _render_season_editor(message: str = "", error: str = "") -> str:
 def _render_editor(selected_id: str = "", message: str = "", error: str = "") -> str:
     posts = _load_posts()
     selected = next((post for post in posts if post.get("id") == selected_id), None)
+    moderation_comments = [dict(row) for row in get_db().execute(
+        'SELECT c.id,c.post_id,c.display_name,c.body,c.created_at,c.status,p.title AS post_title '
+        'FROM blog_comments c LEFT JOIN posts p ON p.id=c.post_id '
+        "ORDER BY CASE c.status WHEN 'pending' THEN 0 ELSE 1 END,c.created_at DESC"
+    )]
+    moderation_rows_list = []
+    for comment in moderation_comments:
+        post_anchor = re.sub(r'[^a-zA-Z0-9_-]', '', comment['post_id'])
+        moderation_rows_list.append(
+            f'<article class="editor-comment-row"><div class="editor-comment-heading">'
+            f'<strong>{_escape(comment["display_name"])}</strong><span class="editor-comment-status approved">Published</span></div>'
+            f'<p class="editor-comment-context">On <a href="/blog#post-{_escape(post_anchor)}">{_escape(comment.get("post_title") or "Deleted post")}</a> · {_escape(comment["created_at"])}</p>'
+            f'<p class="editor-comment-body">{_escape(comment["body"]).replace(chr(10), "<br>")}</p>'
+            f'<form action="/manage-blog-comment" method="post" class="editor-comment-actions">'
+            f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
+            f'<button type="submit" name="action" value="delete" data-confirm="Delete this comment permanently?">Delete</button></form></article>'
+        )
+    moderation_rows = ''.join(moderation_rows_list) or '<p>No comments to review.</p>'
     def value(key: str, default: str = "") -> str:
         return _escape(str(selected.get(key, default) if selected else default))
 
@@ -902,6 +958,11 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
         f'<p class="editor-notice" role="status">{_escape(message)}</p>' if message else ""
     )
     content = f"""{notice}
+      <section class="editor-panel editor-comment-moderation" id="blog-comments" aria-label="Comment moderation">
+        <h2>Comment management</h2>
+        <p>Comments appear on the public blog as soon as they are submitted. Delete any comment you want removed.</p>
+        <div class="editor-comment-list">{moderation_rows}</div>
+      </section>
       <section class="editor-panel" aria-label="Post form">
       <h2>{'Edit post' if selected else 'Publish a post'}</h2>
       <form class="editor-form" action="/publish" method="post" enctype="multipart/form-data">

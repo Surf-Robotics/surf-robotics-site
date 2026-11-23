@@ -25,6 +25,17 @@
     .editor button:hover, .editor .editor-button:hover { background: var(--sand-dark); }
     .editor-post { justify-content: space-between; border-top: 1px solid var(--border); padding: 16px 0; }
     .editor-panel { padding: clamp(20px, 4vw, 36px); border: 1px solid var(--border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+    .editor-comment-moderation { margin-bottom: 32px; }
+    .editor-comment-moderation > p { color: var(--text-mid); }
+    .editor-comment-row { padding: 14px 0; border-top: 1px solid var(--border); }
+    .editor-comment-heading, .editor-comment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .editor-comment-status { padding: 3px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+    .editor-comment-status.pending { background: #fff0cc; color: #73510b; }
+    .editor-comment-status.approved { background: var(--teal-pale); color: var(--teal); }
+    .editor-comment-context { margin: 5px 0; color: var(--text-mid); font-size: .82rem; }
+    .editor-comment-body { margin: 8px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .editor-comment-actions { margin: 0; }
+    .editor-comment-actions button { min-height: 34px; padding: 6px 10px; font-size: .72rem; }
     .editor-preview { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); }
     .editor-preview[hidden] { display: none; }
     .editor-preview-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }

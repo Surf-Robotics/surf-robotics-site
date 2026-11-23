@@ -54,7 +54,7 @@ def create_app(config=None):
             token = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token', '')
             if not token or not hmac.compare_digest(str(token), str(session.get('csrf', ''))):
                 abort(400, 'Your form expired. Reload the page and try again.')
-            if request.endpoint in {'content.ai_request', 'admin_panel.create_archive'}:
+            if request.endpoint in {'content.ai_request', 'admin_panel.create_archive', 'site.submit_blog_comment'}:
                 return
             g.write_lock = db.storage_lock()
             g.write_lock.acquire()

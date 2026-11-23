@@ -141,6 +141,9 @@ AI is not available. Configured AI requests require member sign-in and go
 through Flask; no API key is sent to the browser. Retain these external service
 settings separately from the website data backup.
 
+Public blog comments appear immediately after submission. Signed-in members can
+remove comments from the blog editor.
+
 GitHub push and Coolify deployment are separate actions; this restructuring
 does not perform either action.
 
