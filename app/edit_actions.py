@@ -204,13 +204,15 @@ def publish():
     body = form.get('body', '').replace('\r\n', '\n').replace('\r', '\n').strip()
     link_label = form.get('link_label', '').strip()
     link_url = form.get('link_url', '').strip()
+    link_label_2 = form.get('link_label_2', '').strip()
+    link_url_2 = form.get('link_url_2', '').strip()
     theme = form.get('theme', 'card-sand')
     raw_date = form.get('date', '').strip() or datetime.now(ZoneInfo('America/Los_Angeles')).date().isoformat()
     if not title or not category or (not excerpt):
         return html_response(_render_editor(selected_id=post_id, error='Add a title, topic, and summary before publishing.'), 400)
     if len(title) > 120 or len(category) > 40 or len(excerpt) > 1200 or (len(body) > 12000):
         return html_response(_render_editor(selected_id=post_id, error='One or more fields are longer than the allowed limit.'), 400)
-    if len(link_label) > 120 or len(link_url) > 2000 or (link_url and (not link_url.startswith('https://'))):
+    if any(len(label) > 120 for label in (link_label, link_label_2)) or any(len(url) > 2000 or (url and not url.startswith('https://')) for url in (link_url, link_url_2)):
         return html_response(_render_editor(selected_id=post_id, error='Use an HTTPS link and a label under 120 characters.'), 400)
     try:
         parsed_date = date.fromisoformat(raw_date).isoformat()
@@ -219,7 +221,8 @@ def publish():
     if theme not in {'card-sand', 'card-teal'}:
         theme = 'card-sand'
     media = []
-    new_post = {'id': post_id or uuid.uuid4().hex, 'status': 'draft' if form.get('intent') == 'draft' else 'published', 'title': title, 'category': category, 'theme': theme, 'date': parsed_date, 'excerpt': excerpt, 'body': body, 'media': media, 'links': [{'label': link_label or link_url, 'url': link_url}] if link_url else []}
+    links = [{'label': label or url, 'url': url} for label, url in ((link_label, link_url), (link_label_2, link_url_2)) if url]
+    new_post = {'id': post_id or uuid.uuid4().hex, 'status': 'draft' if form.get('intent') == 'draft' else 'published', 'title': title, 'category': category, 'theme': theme, 'date': parsed_date, 'excerpt': excerpt, 'body': body, 'media': media, 'links': links}
     try:
         posts = _load_posts()
         existing = next((post for post in posts if post.get('id') == post_id), None) if post_id else None

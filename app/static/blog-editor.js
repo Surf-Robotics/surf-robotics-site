@@ -232,25 +232,25 @@
       article.append(details);
     }
 
-    const linkUrl = fieldValue("link_url");
-    if (linkUrl) {
+    const actions = document.createElement("div");
+    actions.className = "blog-actions";
+    for (const [labelField, urlField] of [["link_label", "link_url"], ["link_label_2", "link_url_2"]]) {
+      const linkUrl = fieldValue(urlField);
+      if (!linkUrl) continue;
       try {
         const parsedUrl = new URL(linkUrl);
-        if (parsedUrl.protocol === "https:") {
-          const actions = document.createElement("div");
-          actions.className = "blog-actions";
-          const link = document.createElement("a");
-          link.href = parsedUrl.href;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = fieldValue("link_label") || linkUrl;
-          actions.append(link);
-          article.append(actions);
-        }
+        if (parsedUrl.protocol !== "https:") continue;
+        const link = document.createElement("a");
+        link.href = parsedUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = fieldValue(labelField) || linkUrl;
+        actions.append(link);
       } catch {
         // An invalid or non-HTTPS URL will be rejected by the publish handler.
       }
     }
+    if (actions.childElementCount) article.append(actions);
 
     previewCard.append(article);
   }

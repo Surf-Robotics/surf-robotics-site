@@ -909,7 +909,7 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
         moderation_rows_list.append(
             f'<article class="editor-comment-row"><div class="editor-comment-heading">'
             f'<strong>{_escape(comment["display_name"])}</strong><span class="editor-comment-status approved">Published</span></div>'
-            f'<p class="editor-comment-context">On <a href="/blog#post-{_escape(post_anchor)}">{_escape(comment.get("post_title") or "Deleted post")}</a> · {_escape(comment["created_at"])}</p>'
+            f'<p class="editor-comment-context">On <a href="/blog#post-{_escape(post_anchor)}">{_escape(comment.get("post_title") or "Deleted post")}</a> · {_escape(comment["created_at"].replace("T", " ", 1))}</p>'
             f'<p class="editor-comment-body">{_escape(comment["body"]).replace(chr(10), "<br>")}</p>'
             f'<form action="/manage-blog-comment" method="post" class="editor-comment-actions">'
             f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
@@ -941,7 +941,9 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
                     f'<input type="checkbox" name="remove_media" value="{_escape(media_url)}"> '
                     f'Remove {_escape(media_name)}</label>'
                 )
-    existing_link = (selected.get("links", []) or [{}])[0] if selected else {}
+    existing_links = selected.get("links", []) if selected and isinstance(selected.get("links", []), list) else []
+    existing_link = existing_links[0] if existing_links else {}
+    existing_link_2 = existing_links[1] if len(existing_links) > 1 else {}
     search_topics = sorted(
         {str(post.get("category", "")).strip() for post in posts if str(post.get("category", "")).strip()},
         key=str.casefold,
@@ -980,8 +982,10 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
         <label>Summary<textarea name="excerpt" maxlength="1200" rows="3" required>{value('excerpt')}</textarea></label>
         <label>Full post<textarea name="body" maxlength="12000" rows="8">{value('body')}</textarea></label>
         <div class="editor-grid">
-          <label>Related link label (optional)<input name="link_label" maxlength="120" value="{_escape(str(existing_link.get('label', '')))}"></label>
-          <label>Related HTTPS link (optional)<input name="link_url" type="url" value="{_escape(str(existing_link.get('url', '')))}"></label>
+          <label>Related link 1 label (optional)<input name="link_label" maxlength="120" value="{_escape(str(existing_link.get('label', '')))}"></label>
+          <label>Related link 1 HTTPS URL (optional)<input name="link_url" type="url" maxlength="2000" value="{_escape(str(existing_link.get('url', '')))}"></label>
+          <label>Related link 2 label (optional)<input name="link_label_2" maxlength="120" value="{_escape(str(existing_link_2.get('label', '')))}"></label>
+          <label>Related link 2 HTTPS URL (optional)<input name="link_url_2" type="url" maxlength="2000" value="{_escape(str(existing_link_2.get('url', '')))}"></label>
         </div>
         {'<div class="editor-media"><p>Attached media:</p>' + media_rows + '</div>' if media_rows else ''}
         <label>Add photos or videos<input name="media" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime" multiple></label>
