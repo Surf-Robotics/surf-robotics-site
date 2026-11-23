@@ -494,8 +494,11 @@ def _render_post(post: dict, comments=()) -> str:
             f'<time datetime="{_escape(created_at)}">{_escape(comment_date)}</time></div>'
             f'<p>{_escape(str(comment.get("body", ""))).replace(chr(10), "<br>")}</p></li>'
         )
-    comments_html = f'''<section class="blog-comments" aria-labelledby="comments-{heading_id}">
-      <h4 id="comments-{heading_id}">Comments ({len(comment_rows)})</h4>
+    comment_count = len(comment_rows)
+    comments_label = f'{comment_count} comment' + ('' if comment_count == 1 else 's')
+    comments_html = f'''<details class="blog-comments">
+      <summary><span class="blog-comments-show">Show more</span><span class="blog-comments-hide">Show less</span><small>{comments_label}</small></summary>
+      <div class="blog-comments-content">
       {('<ol class="blog-comment-list">' + ''.join(comment_rows) + '</ol>') if comment_rows else '<p class="blog-no-comments">No comments yet.</p>'}
       <form action="/blog/comment" method="post" class="blog-comment-form">
         <input type="hidden" name="post_id" value="{_escape(post_id)}">
@@ -503,7 +506,8 @@ def _render_post(post: dict, comments=()) -> str:
         <label class="blog-comment-name">Name (optional)<input name="name" maxlength="60" autocomplete="name"></label>
         <div class="blog-comment-compose"><label>Comment<textarea name="comment" minlength="2" maxlength="1200" rows="1" required></textarea></label><button type="submit">Submit</button></div>
       </form>
-    </section>'''
+      </div>
+    </details>'''
 
     return f"""
           <article class="card {theme} blog-card" aria-labelledby="{heading_id}">

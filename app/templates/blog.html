@@ -127,11 +127,24 @@
       border-top: 1px solid var(--border);
     }
 
-    .blog-comments h4 {
-      margin: 0 0 12px;
-      color: var(--text);
-      font: 700 .9rem "Space Mono", monospace;
+    .blog-comments > summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      color: var(--teal-mid);
+      font: 700 .72rem "Space Mono", monospace;
+      cursor: pointer;
+      list-style: none;
     }
+
+    .blog-comments > summary::-webkit-details-marker { display: none; }
+    .blog-comments > summary::after { content: "+"; font-size: 1rem; }
+    .blog-comments[open] > summary::after { content: "−"; }
+    .blog-comments-hide, .blog-comments[open] .blog-comments-show { display: none; }
+    .blog-comments[open] .blog-comments-hide { display: inline; }
+    .blog-comments > summary small { color: var(--text-mid); font: 400 .68rem "DM Sans", sans-serif; }
+    .blog-comments-content { padding-top: 12px; }
 
     .blog-comment-list {
       display: grid;
