@@ -20,11 +20,6 @@ def load_rows():
 save_rows = lambda rows: store.save_records("materials", rows)
 get_row = lambda ident: store.record("materials", ident)
 
-URGENCY_OPTIONS = (
-    "Very Urgent (Order ASAP)", "Urgent (Try to order ASAP)", "Urgent",
-    "Not Very Urgent", "Can Wait", "Can Wait For Next Batch", "Not Urgent", "Unsure",
-)
-
 ORDER_STATUS_OPTIONS = ("Yes", "No", "Out of stock", "Declined")
 
 HEADERS = (
@@ -56,39 +51,31 @@ def render_sheet(notice: str = "") -> str:
         status = str(row.get("ordered", "No"))
         if status not in ORDER_STATUS_OPTIONS:
             status = "No"
-        status_options = "".join(
-            f'<option value="{_escape(option)}" {"selected" if option == status else ""}>{_escape(option)}</option>'
-            for option in ORDER_STATUS_OPTIONS
-        )
-        cells = [f'<td><time>{_escape(_display_time(row.get("created_at", "")))}</time></td>']
+        cells = [f'<td class="materials-readonly"><time>{_escape(_display_time(row.get("created_at", "")))}</time></td>']
         for key in ("email", "name", "vendor"):
-            cells.append(f'<td>{_escape(row.get(key, ""))}</td>')
+            value = str(row.get(key, ""))
+            cells.append(f'<td class="materials-editable" data-field="{key}" data-value="{_escape(value)}" title="Double-click to edit">{_escape(value)}</td>')
         link = str(row.get("link", ""))
         parsed_link = urlsplit(link)
         link_cell = (
-            f'<a href="{_escape(link)}" target="_blank" rel="noopener noreferrer">Open item</a>'
+            f'<a class="materials-button" href="{_escape(link)}" target="_blank" rel="noopener noreferrer">Open item</a>'
             if parsed_link.scheme == "https" and parsed_link.netloc else _escape(link)
         )
-        cells.append(f'<td class="materials-link">{link_cell}</td>')
+        cells.append(f'<td class="materials-link materials-editable" data-field="link" data-value="{_escape(link)}" title="Double-click to edit">{link_cell}</td>')
         for key in ("specifications", "quantity", "urgency", "usage", "comments"):
-            cells.append(f'<td>{_escape(row.get(key, ""))}</td>')
+            value = str(row.get(key, ""))
+            cells.append(f'<td class="materials-editable" data-field="{key}" data-value="{_escape(value)}" title="Double-click to edit">{_escape(value)}</td>')
         actions = f'''<td class="materials-actions">
-          <form action="/update-material-status" method="post" class="materials-status-form">
-            <input type="hidden" name="id" value="{_escape(row_id)}">
-            <label class="visually-hidden" for="status-{_escape(row_id)}">Order status</label>
-            <select id="status-{_escape(row_id)}" name="ordered">{status_options}</select>
-            <button type="submit">Save</button>
-          </form>
           <a class="materials-button" href="/materials/edit?id={_escape(row_id)}">Edit response</a>
           <form action="/delete-material" method="post" onsubmit="return confirm('Delete this materials row?')">
             <input type="hidden" name="id" value="{_escape(row_id)}"><button class="materials-delete" type="submit">Delete</button>
           </form>
         </td>'''
         status_class = "declined" if status == "Declined" else ""
-        cells.append(f'<td><span class="materials-status-badge {status_class}">{_escape(status)}</span></td>')
+        cells.append(f'<td class="materials-editable materials-status-cell" data-field="ordered" data-value="{_escape(status)}" title="Double-click to change status"><span class="materials-status-badge {status_class}">{_escape(status)}</span></td>')
         cells.append(actions)
-        selected = f'<td><input class="materials-select-row" type="checkbox" name="ids" value="{_escape(row_id)}" form="materials-bulk-form" aria-label="Select request from {_escape(row.get("name", ""))}"></td>'
-        rendered.append(f'<tr data-search="{search}" data-ordered="{_escape(status.lower())}">{selected}{"".join(cells)}</tr>')
+        row_number = len(rendered) + 1
+        rendered.append(f'<tr data-id="{_escape(row_id)}" data-search="{search}" data-ordered="{_escape(status.lower())}"><td class="materials-row-number" title="Select row">{row_number}</td>{"".join(cells)}</tr>')
 
     body = "\n".join(rendered) or '<tr><td colspan="13" class="materials-empty">No parts requests have been added.</td></tr>'
     page = render_template("materials.html")
@@ -110,10 +97,6 @@ def render_form(row: dict | None = None, error: str = "", success: bool = False,
         f'<option value="{_escape(option)}" {"selected" if option == status else ""}>{_escape(option)}</option>'
         for option in ORDER_STATUS_OPTIONS
     )
-    urgency_options = "".join(
-        f'<option value="{_escape(option)}" {"selected" if option == record.get("urgency") else ""}>{_escape(option)}</option>'
-        for option in URGENCY_OPTIONS
-    )
     error_html = f'<p class="materials-form-alert" role="alert">{_escape(error)}</p>' if error else ""
     success_html = '<p class="materials-form-success" role="status">Your parts request has been saved.</p>' if success else ""
     id_input = f'<input type="hidden" name="id" value="{_escape(record.get("id", ""))}">' if editing else ""
@@ -132,12 +115,12 @@ def render_form(row: dict | None = None, error: str = "", success: bool = False,
     <label>Item link<input type="url" name="link" maxlength="2000" value="{values["link"]}" placeholder="https://" required></label>
     <label>Specifications<textarea name="specifications" maxlength="1200" rows="3">{values["specifications"]}</textarea></label>
     <div class="materials-form-grid-two"><label>Quantity<input type="number" name="quantity" min="1" max="99999" value="{values["quantity"]}" required></label>
-      <label>Urgency<select name="urgency" required><option value="">Choose urgency</option>{urgency_options}</select></label></div>
+      <label>Urgency<input name="urgency" maxlength="80" value="{values["urgency"]}" placeholder="Enter urgency" required></label></div>
     <label>What will you use this for?<input name="usage" maxlength="240" value="{values["usage"]}" required></label>
     <label>Comments<textarea name="comments" maxlength="2000" rows="4">{values["comments"]}</textarea></label>
     {edit_status}
   </div>
-  <div class="materials-form-actions"><button type="submit">{submit_label}</button><a class="materials-button" href="/materials">Back to spreadsheet</a></div>
+  <div class="materials-form-actions"><button type="submit">{submit_label}</button><a class="materials-button" href="/materials">Back to spreadsheet</a><a class="materials-button" href="/team">Back to members</a></div>
 </form>'''
     return (
         template.replace("<!-- MATERIALS_FORM_TITLE -->", page_title)
@@ -170,8 +153,6 @@ def validate_fields(form: dict[str, str], require_email: bool = True) -> tuple[d
         return None, "Enter a whole-number quantity from 1 to 99,999."
     if not data["name"] or not data["vendor"] or not data["usage"]:
         return None, "Complete the name, vendor, and intended-use fields."
-    if data["urgency"] not in URGENCY_OPTIONS:
-        return None, "Choose an urgency from the list."
     data["quantity"] = str(quantity)
     return data, ""
 

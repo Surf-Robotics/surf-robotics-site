@@ -1,5 +1,5 @@
 {% extends 'admin/base.html' %}
-{% block title %}Backups | Surf Robotics Administration{% endblock %}
+{% block title %}Backups{% endblock %}
 {% block admin_content %}
 <div class="admin-page-heading"><div><p class="admin-eyebrow">Recovery</p><h1>Backups</h1><p>Create a consistent snapshot, then download a copy to your computer.</p></div></div>
 <div class="admin-two-column"><section class="admin-panel"><h2>Full website backup</h2><p>Includes the database, photos, videos, documents, and application signing secret. Use this option to recover the whole website with its application code.</p><form action="/admin/backups/create" method="post" data-busy-message="Creating full backup…"><input type="hidden" name="kind" value="full"><button class="admin-button" type="submit">Create full backup</button></form></section>

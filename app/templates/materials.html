@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Parts Spreadsheet | SURF Robotics{% endblock %}
+{% block title %}Parts Spreadsheet{% endblock %}
 {% block head %}
 
 
@@ -9,40 +9,54 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Roboto:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
     .materials-wrap { max-width: 1680px; margin: 0 auto; padding: 28px 20px 64px; }
-    .materials-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) auto auto auto; align-items: end; gap: 9px; margin-bottom: 10px; }
+    .materials-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) auto auto auto auto; align-items: end; gap: 9px; margin-bottom: 10px; }
     .materials-toolbar label { display: grid; gap: 4px; font-size: .82rem; font-weight: 700; }
-    .materials-toolbar input, .materials-toolbar select, .materials-status-form select { min-width: 0; padding: 7px 9px; border: 1px solid #c8d0d5; border-radius: 3px; background: white; color: var(--text); font: 400 .88rem 'DM Sans', sans-serif; }
-    .materials-button, .materials-toolbar a, .materials-toolbar button, .materials-bulk button, .materials-actions button, .materials-status-form button { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 9px; border: 1px solid #aab7bf; border-radius: 3px; background: #f8fafb; color: var(--teal); text-decoration: none; font: 700 .74rem 'Space Mono', monospace; cursor: pointer; white-space: nowrap; }
+    .materials-toolbar input, .materials-toolbar select, .materials-bulk select { min-width: 0; padding: 7px 9px; border: 1px solid #c8d0d5; border-radius: 3px; background: white; color: var(--text); font: 400 .88rem 'DM Sans', sans-serif; }
+    .materials-button, .materials-toolbar a, .materials-toolbar button, .materials-bulk button, .materials-actions button { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 9px; border: 1px solid #aab7bf; border-radius: 3px; background: #f8fafb; color: var(--teal); text-decoration: none; font: 700 .74rem 'Space Mono', monospace; cursor: pointer; white-space: nowrap; }
     .materials-table-shell { overflow: auto; border: 1px solid #b8c2c8; border-radius: 3px; background: white; }
-    .materials-table { width: 100%; min-width: 1350px; border-collapse: collapse; font: 10px/1.25 Roboto, Arial, sans-serif; color: #434343; }
-    .materials-table th, .materials-table td { height: 22px; padding: 2px 8px; border: 1px solid white; text-align: left; vertical-align: middle; }
-    .materials-table th { position: sticky; top: 0; z-index: 1; background: #356854; color: white; font: 700 10px/1.2 Roboto, Arial, sans-serif; white-space: nowrap; }
+    .materials-table { width: max-content; min-width: 1350px; table-layout: fixed; border-collapse: collapse; font: 10px/1.25 Roboto, Arial, sans-serif; color: #434343; }
+    .materials-table th, .materials-table td { height: auto; padding: 4px 8px; border: 1px solid white; text-align: left; vertical-align: top; }
+    .materials-table tbody td:not(.materials-row-number):not(.materials-actions) { font: 700 16px/1.25 Roboto, Arial, sans-serif; white-space: normal; overflow-wrap: anywhere; }
+    .materials-column-resize { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; width: 8px; cursor: col-resize; touch-action: none; }
+    .materials-column-resize:hover, .materials-column-resize:focus-visible { background: rgb(255 255 255 / 45%); outline: none; }
+    .materials-table tbody td[data-field="ordered"] .materials-status-badge { font: inherit; white-space: normal; }
+    .materials-table tbody td.materials-link .materials-button { font: 700 16px/1.25 Roboto, Arial, sans-serif; white-space: normal; }
+    .materials-table th { position: sticky; top: 0; z-index: 2; background: #356854; color: white; font: 700 10px/1.2 Roboto, Arial, sans-serif; white-space: nowrap; }
+    .materials-table th[data-field], .materials-row-number { cursor: pointer; }
+    .materials-table th[data-field]:hover, .materials-row-number:hover { background: #438065; }
+    .materials-row-number { position: sticky; left: 0; z-index: 1; width: 34px; min-width: 34px; padding: 2px 5px !important; background: #f1f3f4; color: #666; text-align: center !important; font: 10px Roboto, Arial, sans-serif; user-select: none; }
+    .materials-table thead .materials-row-number { z-index: 3; background: #356854; color: white; }
     .materials-table tbody tr:nth-child(even) { background: #f8f9fa; }
     .materials-table tbody tr[data-ordered="declined"] { background: var(--coral-pale); }
     .materials-table tbody tr[data-ordered="declined"] td:nth-child(2) { border-left: 5px solid var(--coral); }
     .materials-table tbody tr:hover { background: #edf6fb; }
+    .materials-table td.materials-selected-cell { background: #d9eaf7 !important; box-shadow: inset 0 0 0 1px #78a9d1; }
+    .materials-row-number.materials-row-selected { background: #d9eaf7; color: #174f7b; }
+    .materials-table td.materials-editable { cursor: cell; }
+    .materials-table td[data-field="ordered"] { cursor: pointer; }
+    .materials-table-shell { user-select: none; }
+    .materials-table td.materials-editable:hover { box-shadow: inset 0 0 0 1px #9bb7c9; }
+    .materials-table td.materials-cell-editing { padding: 0; background: white; box-shadow: inset 0 0 0 2px #188038; }
+    .materials-cell-editor { box-sizing: border-box; display: block; width: 100%; min-width: 100px; height: 27px; padding: 3px 5px; border: 0; outline: 0; background: white; color: #222; font: 12px Roboto, Arial, sans-serif; }
+    .materials-cell-editor.materials-cell-multiline { min-width: 180px; min-height: 52px; resize: both; }
     .materials-status-badge { display: inline-block; padding: 2px 6px; border-radius: 2px; background: var(--teal-pale); color: var(--teal); font-size: .76rem; font-weight: 700; white-space: nowrap; }
+    .materials-status-badge::after { content: "▾"; margin-left: 5px; font-size: .65rem; }
     .materials-status-badge.declined { background: #f8d8d4; color: #8a2424; }
-    .materials-table td { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .materials-table td:nth-child(2) { min-width: 145px; white-space: nowrap; }
+    .materials-table td { overflow: visible; text-overflow: clip; }
     .materials-table td:nth-child(7), .materials-table td:nth-child(10), .materials-table td:nth-child(11) { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .materials-table .materials-link { white-space: nowrap; }
-    .materials-actions { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; min-width: 205px; }
-    .materials-status-form { display: flex; align-items: center; gap: 4px; }
-    .materials-status-form select { max-width: 130px; padding: 4px 5px; font-size: .78rem; }
+    .materials-table .materials-link { white-space: normal; }
+    .materials-actions { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; min-width: 175px; }
     .materials-actions .materials-delete { border-color: #a33434; background: white; color: #8a2424; }
     .materials-notice { margin: 0 0 16px; padding: 12px 16px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
     .materials-count { color: var(--text-mid); }
-    .materials-empty { padding: 28px !important; text-align: center !important; }
     .materials-export { align-self: end; }
-    .materials-bulk { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 9px; border: 1px solid #cbd3d8; border-radius: 3px; background: white; }
-    .materials-bulk form { display: flex; align-items: end; flex-wrap: wrap; gap: 7px; margin: 0; }
+    .materials-bulk { position: sticky; top: calc(var(--nav-h, 0px) + 8px); z-index: 6; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 8px; border: 1px solid #cbd3d8; border-radius: 3px; background: white; box-shadow: 0 3px 10px rgb(20 40 50 / 12%); }
+    .materials-bulk form { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0; }
     .materials-bulk label { display: grid; gap: 3px; font-size: .8rem; font-weight: 700; }
-    .materials-bulk select { min-width: 135px; min-height: 32px; padding: 5px 7px; border: 1px solid #c8d0d5; border-radius: 3px; background: white; color: var(--text); font: .85rem 'DM Sans', sans-serif; }
-    .materials-bulk input[type=checkbox], .materials-select-row { width: 14px; height: 14px; accent-color: var(--teal); cursor: pointer; }
-    .materials-select-visible { display: flex !important; align-items: center; gap: 6px !important; min-height: 32px; font-size: .8rem; }
+    .materials-bulk select { min-width: 135px; min-height: 32px; padding: 5px 7px; }
     .materials-bulk-hint { flex-basis: 100%; margin: 0; color: var(--text-mid); font-size: .78rem; }
-    .materials-select-cell { width: 30px; min-width: 30px !important; padding: 4px !important; text-align: center !important; }
+    .materials-selection-summary { flex-basis: 100%; margin: 0; color: var(--teal); font-size: .85rem; font-weight: 700; }
+    .materials-empty { padding: 28px !important; text-align: center !important; }
     @media (max-width: 850px) { .materials-toolbar { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 560px) { .materials-wrap { padding: 30px 12px 56px; } .materials-toolbar { grid-template-columns: 1fr; } .materials-toolbar > * { width: 100%; } }
   </style>
@@ -56,22 +70,23 @@
 <div class="materials-toolbar">
 <label for="materials-search">Search requests<input autocomplete="off" id="materials-search" placeholder="Search parts, people, vendors…" type="search"/></label>
 <label for="materials-status-filter">Order status<select id="materials-status-filter"><option value="all">All statuses</option><option value="yes">Yes</option><option value="no">No</option><option value="out of stock">Out of stock</option><option value="declined">Declined</option></select></label>
+<a class="materials-button" href="/team">Back to members</a>
 <a class="materials-button" href="/materials/request">New parts request</a>
 <a class="materials-button materials-export" href="/materials/export">Download CSV</a>
 </div>
 <div class="materials-bulk">
-<label class="materials-select-visible"><input id="materials-select-visible" type="checkbox"> Select visible</label>
 <form id="materials-bulk-form" action="/update-materials-bulk" method="post">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>Apply status to selected<select name="ordered" required><option value="">Choose status</option><option>Yes</option><option>No</option><option>Out of stock</option><option>Declined</option></select></label>
-<button type="submit">Apply status</button>
+<label>Set selected rows to<select name="ordered" required><option value="">Choose status</option><option>Yes</option><option>No</option><option>Out of stock</option><option>Declined</option></select></label>
+<button type="submit" disabled>Apply</button>
 </form>
-<button id="materials-edit-selected" type="button">Edit selected response</button>
-<p class="materials-bulk-hint" id="materials-bulk-hint" role="status">Select one or more requests to apply a status. Select one request to edit its response.</p>
+<button id="materials-edit-selected" type="button" disabled>Edit response</button>
+<button id="materials-clear-selection" type="button">Clear selection</button>
+<p class="materials-selection-summary" id="materials-selection-summary" aria-live="polite">Select quantity cells to see their sum.</p>
+<p class="materials-bulk-hint" id="materials-bulk-hint" role="status">Drag across cells to select a range. Double-click text cells; click an Ordered? cell once.</p>
 </div>
 <p class="materials-count"><span id="materials-visible-count"><!-- MATERIALS_COUNT --></span> requests</p>
 <div class="materials-table-shell"><table class="materials-table">
-<thead><tr><th class="materials-select-cell"><span class="visually-hidden">Select</span></th><th>Timestamp</th><th>Email</th><th>Name</th><th>Vendor</th><th>Link</th><th>Specifications</th><th>Qty.</th><th>Urgency</th><th>Usage</th><th>Comments</th><th>Ordered?</th><th>Actions</th></tr></thead>
+<thead><tr><th class="materials-row-number" title="Select all visible rows">#</th><th>Timestamp</th><th data-field="email" title="Select column">Email</th><th data-field="name" title="Select column">Name</th><th data-field="vendor" title="Select column">Vendor</th><th data-field="link" title="Select column">Link</th><th data-field="specifications" title="Select column">Specifications</th><th data-field="quantity" title="Select column">Qty.</th><th data-field="urgency" title="Select column">Urgency</th><th data-field="usage" title="Select column">Usage</th><th data-field="comments" title="Select column">Comments</th><th data-field="ordered" title="Select column">Ordered?</th><th>Actions</th></tr></thead>
 <tbody id="materials-rows"><!-- MATERIALS_ROWS --></tbody>
 </table></div>
 <p class="materials-notice" hidden="" id="materials-empty">No requests match your search.</p>
@@ -79,51 +94,362 @@
 
 
 <script>
-    const rows = Array.from(document.querySelectorAll('#materials-rows tr[data-search]'));
-    const search = document.getElementById('materials-search');
-    const statusFilter = document.getElementById('materials-status-filter');
-    const count = document.getElementById('materials-visible-count');
-    const empty = document.getElementById('materials-empty');
-    const selectVisible = document.getElementById('materials-select-visible');
-    const bulkHint = document.getElementById('materials-bulk-hint');
-    const checkboxes = () => Array.from(document.querySelectorAll('.materials-select-row'));
-    function updateBulkHint() {
-      const selected = checkboxes().filter(box => box.checked);
-      bulkHint.textContent = `${selected.length} request${selected.length === 1 ? '' : 's'} selected. Select one to edit its response.`;
-      const visibleRows = rows.filter(row => !row.hidden);
-      selectVisible.checked = visibleRows.length > 0 && visibleRows.every(row => row.querySelector('.materials-select-row')?.checked);
-    }
-    function filterMaterials() {
-      const term = search.value.trim().toLowerCase();
-      const status = statusFilter.value;
-      let visible = 0;
-      for (const row of rows) {
-        const matches = row.dataset.search.toLowerCase().includes(term) && (status === 'all' || row.dataset.ordered === status);
-        row.hidden = !matches;
-        if (!matches) {
-          const box = row.querySelector('.materials-select-row');
-          if (box) box.checked = false;
+    (() => {
+      const shell = document.querySelector('.materials-table-shell');
+      const table = document.querySelector('.materials-table');
+      const rows = Array.from(document.querySelectorAll('#materials-rows tr[data-search]'));
+      const search = document.getElementById('materials-search');
+      const statusFilter = document.getElementById('materials-status-filter');
+      const count = document.getElementById('materials-visible-count');
+      const empty = document.getElementById('materials-empty');
+      const bulkForm = document.getElementById('materials-bulk-form');
+      const bulkButton = bulkForm.querySelector('button[type="submit"]');
+      const bulkHint = document.getElementById('materials-bulk-hint');
+      const selectionSummary = document.getElementById('materials-selection-summary');
+      const editSelected = document.getElementById('materials-edit-selected');
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+      const statusOptions = ['Yes', 'No', 'Out of stock', 'Declined'];
+      const widthStorageKey = 'surf-materials-column-widths-v1';
+      const headers = Array.from(table.querySelectorAll('thead th'));
+      const colgroup = document.createElement('colgroup');
+      const columns = headers.map(() => colgroup.appendChild(document.createElement('col')));
+      table.insertBefore(colgroup, table.tHead);
+      let anchor = null;
+      let focus = null;
+      let dragging = false;
+      let dragOrigin = null;
+      let dragMoved = false;
+      let linkClickTimer = null;
+
+      const visibleRows = () => rows.filter(row => !row.hidden);
+      const editableCells = row => Array.from(row.querySelectorAll('td[data-field]'));
+      const selectedCells = () => Array.from(table.querySelectorAll('td.materials-selected-cell[data-field]'));
+      const selectedRows = () => [...new Set(selectedCells().map(cell => cell.closest('tr')))];
+      function setColumnWidth(index, width) {
+        const min = index === 0 ? 34 : index === 1 ? 145 : 72;
+        const max = index === 0 ? 34 : index === 12 ? 260 : 560;
+        columns[index].style.width = `${Math.max(min, Math.min(max, Math.round(width)))}px`;
+      }
+      function saveColumnWidths() {
+        try { localStorage.setItem(widthStorageKey, JSON.stringify(columns.map(column => parseFloat(column.style.width) || 0))); } catch { /* Keep current widths for this view if browser storage is unavailable. */ }
+      }
+      function autoSizeColumns() {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        headers.forEach((header, index) => {
+          if (index === 0) { setColumnWidth(index, 34); return; }
+          context.font = index === 12 ? '700 10px Roboto, Arial, sans-serif' : '700 16px Roboto, Arial, sans-serif';
+          let width = context.measureText(header.textContent.trim()).width;
+          rows.forEach(row => {
+            const cell = row.cells[index];
+            if (!cell) return;
+            const text = (cell.innerText || cell.textContent || '').trim();
+            text.split(/\r?\n/).forEach(line => { width = Math.max(width, context.measureText(line).width); });
+          });
+          setColumnWidth(index, width + 24);
+        });
+      }
+      let savedWidths = null;
+      try { savedWidths = JSON.parse(localStorage.getItem(widthStorageKey) || 'null'); } catch { savedWidths = null; }
+      if (Array.isArray(savedWidths) && savedWidths.length === columns.length && savedWidths.every(width => Number.isFinite(width) && width > 0)) {
+        savedWidths.forEach((width, index) => setColumnWidth(index, width));
+      } else autoSizeColumns();
+      headers.forEach((header, index) => {
+        const handle = document.createElement('span');
+        handle.className = 'materials-column-resize';
+        handle.tabIndex = 0;
+        handle.setAttribute('role', 'separator');
+        handle.setAttribute('aria-orientation', 'vertical');
+        handle.setAttribute('aria-label', `Resize ${header.textContent.trim()} column`);
+        handle.addEventListener('pointerdown', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const startX = event.clientX;
+          const startWidth = columns[index].getBoundingClientRect().width;
+          handle.setPointerCapture(event.pointerId);
+          const resize = move => setColumnWidth(index, startWidth + move.clientX - startX);
+          const finish = () => {
+            handle.removeEventListener('pointermove', resize);
+            handle.removeEventListener('pointerup', finish);
+            handle.removeEventListener('pointercancel', finish);
+            saveColumnWidths();
+          };
+          handle.addEventListener('pointermove', resize);
+          handle.addEventListener('pointerup', finish);
+          handle.addEventListener('pointercancel', finish);
+        });
+        handle.addEventListener('click', event => event.stopPropagation());
+        handle.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          const width = columns[index].getBoundingClientRect().width + (event.key === 'ArrowRight' ? 10 : -10);
+          setColumnWidth(index, width);
+          saveColumnWidths();
+        });
+        header.append(handle);
+      });
+      function paintSelection() {
+        table.querySelectorAll('.materials-selected-cell, .materials-row-selected').forEach(cell => cell.classList.remove('materials-selected-cell', 'materials-row-selected'));
+        if (anchor && focus) {
+          const visible = visibleRows();
+          const firstRow = Math.min(anchor.row, focus.row), lastRow = Math.max(anchor.row, focus.row);
+          const firstCol = Math.min(anchor.col, focus.col), lastCol = Math.max(anchor.col, focus.col);
+          visible.slice(firstRow, lastRow + 1).forEach(row => {
+            row.querySelectorAll('td[data-field]').forEach(cell => {
+              if (cell.cellIndex >= firstCol && cell.cellIndex <= lastCol) cell.classList.add('materials-selected-cell');
+            });
+            row.querySelector('.materials-row-number')?.classList.add('materials-row-selected');
+          });
         }
-        if (matches) visible++;
+        const ids = selectedRows().map(row => row.dataset.id);
+        const quantityCells = selectedCells().filter(cell => cell.dataset.field === 'quantity');
+        const sum = quantityCells.reduce((total, cell) => total + (Number(cell.dataset.value) || 0), 0);
+        selectionSummary.textContent = quantityCells.length
+          ? `${quantityCells.length} quantity cell${quantityCells.length === 1 ? '' : 's'} selected · Sum: ${new Intl.NumberFormat().format(sum)}`
+          : 'Select quantity cells to see their sum.';
+        bulkButton.disabled = ids.length === 0;
+        editSelected.disabled = ids.length !== 1;
+        bulkHint.textContent = ids.length
+          ? `${ids.length} row${ids.length === 1 ? '' : 's'} selected. Drag-select Ordered? cells, then click one to change those statuses together.`
+          : 'Drag across cells to select a range. Double-click text cells; click an Ordered? cell once.';
       }
-      count.textContent = visible;
-      empty.hidden = visible > 0;
-      updateBulkHint();
-    }
-    selectVisible.addEventListener('change', () => {
-      for (const row of rows) if (!row.hidden) row.querySelector('.materials-select-row').checked = selectVisible.checked;
-      updateBulkHint();
-    });
-    checkboxes().forEach(box => box.addEventListener('change', updateBulkHint));
-    document.getElementById('materials-edit-selected').addEventListener('click', () => {
-      const selected = checkboxes().filter(box => box.checked);
-      if (selected.length !== 1) {
-        bulkHint.textContent = 'Select exactly one request to edit its response.';
-        return;
+      function selectRange(start, end = start) {
+        anchor = start;
+        focus = end;
+        paintSelection();
       }
-      window.location.href = `/materials/edit?id=${encodeURIComponent(selected[0].value)}`;
-    });
-    search.addEventListener('input', filterMaterials);
-    statusFilter.addEventListener('change', filterMaterials);
+      function clearSelection() {
+        anchor = focus = null;
+        paintSelection();
+      }
+      function filterMaterials() {
+        const term = search.value.trim().toLowerCase();
+        const status = statusFilter.value;
+        let visible = 0;
+        rows.forEach(row => {
+          const matches = row.dataset.search.toLowerCase().includes(term) && (status === 'all' || row.dataset.ordered === status);
+          row.hidden = !matches;
+          if (matches) visible++;
+        });
+        count.textContent = visible;
+        empty.hidden = visible > 0;
+        clearSelection();
+      }
+      function updateSearch(row) {
+        row.dataset.search = [row.querySelector('time')?.textContent || '', ...editableCells(row).map(cell => cell.dataset.value || '')].join(' ');
+      }
+      function renderCell(cell, value) {
+        const field = cell.dataset.field;
+        cell.dataset.value = value;
+        cell.replaceChildren();
+        if (field === 'link') {
+          try {
+            const parsed = new URL(value);
+            if (parsed.protocol === 'https:') {
+              const link = document.createElement('a');
+              link.className = 'materials-button';
+              link.href = parsed.href;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = 'Open item';
+              cell.append(link);
+            } else cell.textContent = value;
+          } catch { cell.textContent = value; }
+        } else if (field === 'ordered') {
+          const badge = document.createElement('span');
+          badge.className = `materials-status-badge${value === 'Declined' ? ' declined' : ''}`;
+          badge.textContent = value;
+          cell.append(badge);
+          cell.closest('tr').dataset.ordered = value.toLowerCase();
+        } else {
+          cell.textContent = value;
+        }
+      }
+      async function saveCell(cell, value, original, batchCells = [], keepEditor = false) {
+        const row = cell.closest('tr');
+        const targetCells = batchCells.length > 1 ? batchCells : [cell];
+        const ids = [...new Set(targetCells.map(target => target.closest('tr').dataset.id))];
+        try {
+          const response = await fetch('/api/materials/cell', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf},
+            body: JSON.stringify({id: row.dataset.id, field: cell.dataset.field, value, ...(ids.length > 1 ? {ids} : {})})
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not save this cell.');
+          targetCells.forEach(target => {
+            if (keepEditor && target === cell) target.dataset.value = result.value;
+            else renderCell(target, result.value);
+          });
+          [...new Set(targetCells.map(target => target.closest('tr')))].forEach(updateSearch);
+          if (!keepEditor) filterMaterials();
+          bulkHint.textContent = keepEditor ? 'Saved automatically.' : 'Cell saved.';
+          return true;
+        } catch (error) {
+          if (!keepEditor) renderCell(cell, original);
+          bulkHint.textContent = error.message || 'Could not save this cell.';
+          return false;
+        }
+      }
+      function beginEdit(cell, openDropdown = false) {
+        if (!cell?.matches('td[data-field]') || cell.classList.contains('materials-cell-editing')) return;
+        const field = cell.dataset.field;
+        const original = cell.dataset.value || '';
+        let input;
+        if (field === 'ordered') {
+          input = document.createElement('select');
+          input.className = 'materials-cell-editor';
+          statusOptions.forEach(value => {
+            const option = document.createElement('option');
+            option.value = option.textContent = value;
+            input.append(option);
+          });
+          input.value = original;
+        } else if (['specifications', 'usage', 'comments'].includes(field)) {
+          input = document.createElement('textarea');
+          input.className = 'materials-cell-editor materials-cell-multiline';
+          input.value = original;
+        } else {
+          input = document.createElement('input');
+          input.className = 'materials-cell-editor';
+          input.type = field === 'email' ? 'email' : field === 'link' ? 'url' : field === 'quantity' ? 'number' : 'text';
+          if (field === 'quantity') { input.min = '1'; input.max = '99999'; }
+          input.value = original;
+        }
+        cell.classList.add('materials-cell-editing');
+        cell.replaceChildren(input);
+        let finished = false;
+        let savedValue = original;
+        let saveTimer = null;
+        let saveChain = Promise.resolve(true);
+        const queueSave = value => {
+          saveChain = saveChain.catch(() => false).then(async () => {
+            if (value === savedValue) return true;
+            const success = await saveCell(cell, value, savedValue, [], true);
+            if (success) savedValue = value;
+            return success;
+          });
+          return saveChain;
+        };
+        if (input.tagName !== 'SELECT') input.addEventListener('input', () => {
+          clearTimeout(saveTimer);
+          bulkHint.textContent = 'Unsaved changes — saving automatically…';
+          saveTimer = setTimeout(() => { queueSave(input.value.trim()); }, 700);
+        });
+        const finish = async save => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(saveTimer);
+          const value = input.value.trim();
+          cell.classList.remove('materials-cell-editing');
+          const batchCells = field === 'ordered' ? selectedCells().filter(target => target.dataset.field === 'ordered') : [];
+          const batchChanged = batchCells.some(target => target.dataset.value !== value);
+          if (field === 'ordered') {
+            if (save && (value !== original || batchCells.length > 1 && batchChanged)) await saveCell(cell, value, original, batchCells);
+            else renderCell(cell, original);
+            return;
+          }
+          if (!save) {
+            await saveChain;
+            renderCell(cell, savedValue);
+            return;
+          }
+          if (value !== savedValue) await queueSave(value);
+          const saved = await saveChain;
+          if (saved) {
+            renderCell(cell, savedValue);
+            filterMaterials();
+          } else {
+            cell.classList.add('materials-cell-editing');
+            finished = false;
+          }
+        };
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+          else if (event.key === 'Enter' && (input.tagName !== 'TEXTAREA' || event.ctrlKey || event.metaKey)) { event.preventDefault(); finish(true); }
+        });
+        input.addEventListener('change', () => { if (input.tagName === 'SELECT') finish(true); });
+        input.addEventListener('blur', () => finish(true));
+        input.focus();
+        if (input.select) input.select();
+        if (openDropdown && input.tagName === 'SELECT' && input.showPicker) {
+          try { input.showPicker(); } catch { /* Focus still leaves the options ready for keyboard selection. */ }
+        }
+      }
+
+      shell.addEventListener('pointerdown', event => {
+        const cell = event.target.closest('td[data-field]');
+        if (!cell || cell.classList.contains('materials-cell-editing')) return;
+        const visible = visibleRows();
+        const row = cell.closest('tr');
+        dragOrigin = {row: visible.indexOf(row), col: cell.cellIndex};
+        dragMoved = false;
+        if (!cell.classList.contains('materials-selected-cell')) selectRange(dragOrigin);
+        dragging = true;
+      });
+      shell.addEventListener('pointerover', event => {
+        if (!dragging) return;
+        const cell = event.target.closest('td[data-field]');
+        if (!cell) return;
+        const visible = visibleRows();
+        const point = {row: visible.indexOf(cell.closest('tr')), col: cell.cellIndex};
+        if (point.row === dragOrigin.row && point.col === dragOrigin.col) return;
+        dragMoved = true;
+        anchor = dragOrigin;
+        focus = point;
+        paintSelection();
+      });
+      document.addEventListener('pointerup', () => { dragging = false; });
+      shell.addEventListener('click', event => {
+        const link = event.target.closest('td[data-field="link"] a');
+        if (link) {
+          event.preventDefault();
+          clearTimeout(linkClickTimer);
+          if (event.detail > 1) { linkClickTimer = null; return; }
+          const href = link.href;
+          linkClickTimer = setTimeout(() => window.open(href, '_blank', 'noopener,noreferrer'), 240);
+          return;
+        }
+        const statusCell = event.target.closest('td[data-field="ordered"]');
+        if (statusCell && !dragMoved) beginEdit(statusCell, true);
+        dragMoved = false;
+      });
+      shell.addEventListener('dblclick', event => {
+        const cell = event.target.closest('td[data-field]');
+        if (!cell) return;
+        event.preventDefault();
+        beginEdit(cell, cell.dataset.field === 'ordered');
+      });
+      table.querySelectorAll('thead th[data-field]').forEach(header => header.addEventListener('click', () => {
+        const visible = visibleRows();
+        if (visible.length) selectRange({row: 0, col: header.cellIndex}, {row: visible.length - 1, col: header.cellIndex});
+      }));
+      table.querySelector('thead .materials-row-number').addEventListener('click', () => {
+        const visible = visibleRows();
+        if (visible.length) selectRange({row: 0, col: 1}, {row: visible.length - 1, col: table.rows[0].cells.length - 2});
+      });
+      rows.forEach(row => row.querySelector('.materials-row-number').addEventListener('click', () => {
+        const cells = editableCells(row);
+        const rowIndex = visibleRows().indexOf(row);
+        if (cells.length && rowIndex >= 0) selectRange({row: rowIndex, col: cells[0].cellIndex}, {row: rowIndex, col: cells[cells.length - 1].cellIndex});
+      }));
+      document.getElementById('materials-clear-selection').addEventListener('click', clearSelection);
+      editSelected.addEventListener('click', () => {
+        const selected = selectedRows();
+        if (selected.length === 1) window.location.href = `/materials/edit?id=${encodeURIComponent(selected[0].dataset.id)}`;
+      });
+      bulkForm.addEventListener('submit', event => {
+        const selected = selectedRows();
+        if (!selected.length) { event.preventDefault(); return; }
+        bulkForm.querySelectorAll('.materials-range-id').forEach(input => input.remove());
+        selected.forEach(row => {
+          const input = document.createElement('input');
+          input.type = 'hidden'; input.name = 'ids'; input.value = row.dataset.id; input.className = 'materials-range-id';
+          bulkForm.append(input);
+        });
+      });
+      search.addEventListener('input', filterMaterials);
+      statusFilter.addEventListener('change', filterMaterials);
+    })();
   </script>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Edit {{ name }} | Surf Robotics{% endblock %}
+{% block title %}Edit {{ name }}{% endblock %}
 {% macro section(index, block) %}
 <section class="cms-panel" data-entry-index="{{ index }}"><div class="cms-actions"><strong>Page section</strong><button type="button" data-move="up">Move up</button><button type="button" data-move="down">Move down</button><button type="button" data-remove-entry>Remove section</button></div>
 <label>Heading<input name="block__{{ index }}__title" value="{{ block.title }}" maxlength="200"></label>

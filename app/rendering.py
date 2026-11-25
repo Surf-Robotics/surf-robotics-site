@@ -21,6 +21,11 @@ SITE_DIR = Path(__file__).resolve().parent.parent
 def _escape(value: str) -> str:
     return html.escape(value, quote=True)
 
+def _document_title(value: object, default: str) -> str:
+    title = str(value or default).strip()
+    title = re.sub(r'(?:\s*\|\s*(?:Surf Robotics|FTC Team))+$', '', title, flags=re.IGNORECASE).strip()
+    return default if not title or title.casefold() == 'surf robotics' else title
+
 def _display_date(iso_date: str) -> str:
     parsed = date.fromisoformat(iso_date)
     return parsed.strftime("%A, %B %d, %Y").replace(" 0", " ")
@@ -66,7 +71,7 @@ def _safe_page_url(value: str) -> str:
 def _render_home_page() -> bytes:
     page = render_template("index.html")
     data = _load_home_data()
-    page = page.replace("<!-- HOME_PAGE_TITLE -->", _escape(str(data.get("page_title", "Surf Robotics | FTC Team"))), 1)
+    page = page.replace("<!-- HOME_PAGE_TITLE -->", _escape(_document_title(data.get("page_title"), "Home")), 1)
 
     if data.get("donation_banner_enabled"):
         donation_url = _safe_page_url(str(data.get("donation_url", "")))
@@ -175,7 +180,7 @@ def _render_home_page() -> bytes:
 def _render_about_page() -> bytes:
     page = render_template("about.html")
     data = _load_about_data()
-    page = page.replace("<!-- ABOUT_PAGE_TITLE -->", _escape(str(data.get("page_title", "About Us | Surf Robotics"))), 1)
+    page = page.replace("<!-- ABOUT_PAGE_TITLE -->", _escape(_document_title(data.get("page_title"), "About Us")), 1)
     page = page.replace("<!-- ABOUT_HERO_EYEBROW -->", _escape(str(data.get("hero_eyebrow", "Who We Are"))), 1)
     page = page.replace("<!-- ABOUT_HERO_TITLE -->", _escape(str(data.get("hero_title", "About Us"))), 1)
 
@@ -489,10 +494,16 @@ def _render_post(post: dict, comments=()) -> str:
             comment_date = parsed.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%b %d, %Y · %I:%M %p PT')
         except (ValueError, OverflowError):
             comment_date = ''
+        replies_html = ''.join(
+            f'<div class="blog-comment-reply"><div class="blog-comment-meta"><strong>SURF Robotics Team</strong>'
+            f'<time>{_escape(str(reply.get("created_at", "")).replace("T", " ", 1))}</time></div>'
+            f'<p>{_escape(str(reply.get("body", ""))).replace(chr(10), "<br>")}</p></div>'
+            for reply in comment.get('replies', [])
+        )
         comment_rows.append(
             f'<li class="blog-comment"><div class="blog-comment-meta"><strong>{_escape(str(comment.get("display_name", "Anonymous")))}</strong>'
             f'<time datetime="{_escape(created_at)}">{_escape(comment_date)}</time></div>'
-            f'<p>{_escape(str(comment.get("body", ""))).replace(chr(10), "<br>")}</p></li>'
+            f'<p>{_escape(str(comment.get("body", ""))).replace(chr(10), "<br>")}</p>{replies_html}</li>'
         )
     comment_count = len(comment_rows)
     comments_label = f'{comment_count} comment' + ('' if comment_count == 1 else 's')
@@ -540,6 +551,18 @@ def _render_blog() -> bytes:
             post_ids,
         ):
             comments_by_post.setdefault(row['post_id'], []).append(dict(row))
+    comment_ids = [comment['id'] for group in comments_by_post.values() for comment in group]
+    if comment_ids:
+        placeholders = ','.join('?' for _ in comment_ids)
+        replies_by_comment = {}
+        for row in get_db().execute(
+            f'SELECT id,comment_id,body,created_at FROM blog_comment_replies WHERE comment_id IN ({placeholders}) ORDER BY created_at,id',
+            comment_ids,
+        ):
+            replies_by_comment.setdefault(row['comment_id'], []).append(dict(row))
+        for group in comments_by_post.values():
+            for comment in group:
+                comment['replies'] = replies_by_comment.get(comment['id'], [])
     new_cards = "".join(_render_post(post, comments_by_post.get(str(post.get('id', '')), ())) for post in posts)
     page = template.replace(marker, new_cards, 1)
 
@@ -730,7 +753,7 @@ def _render_season_page() -> bytes:
 </section>'''
 
     replacements = {
-        "<!-- CURRENT_SEASON_TITLE -->": f"{_escape(short)} Season",
+        "<!-- CURRENT_SEASON_TITLE -->": _escape(_document_title(f"{short} Season", "Season")),
         "<!-- CURRENT_SEASON_NAV -->": f"{_escape(short)} Season",
         "<!-- CURRENT_SEASON_FULL -->": _escape(full),
         "<!-- CURRENT_SEASON_HERO_TITLE -->": _escape(hero_title),
@@ -903,14 +926,33 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
         'FROM blog_comments c LEFT JOIN posts p ON p.id=c.post_id '
         "ORDER BY CASE c.status WHEN 'pending' THEN 0 ELSE 1 END,c.created_at DESC"
     )]
+    replies_by_comment = {}
+    if moderation_comments:
+        comment_ids = [comment['id'] for comment in moderation_comments]
+        placeholders = ','.join('?' for _ in comment_ids)
+        for reply in get_db().execute(
+            f'SELECT comment_id,body,created_by,created_at FROM blog_comment_replies WHERE comment_id IN ({placeholders}) ORDER BY created_at,id',
+            comment_ids,
+        ):
+            replies_by_comment.setdefault(reply['comment_id'], []).append(dict(reply))
     moderation_rows_list = []
     for comment in moderation_comments:
         post_anchor = re.sub(r'[^a-zA-Z0-9_-]', '', comment['post_id'])
+        reply_rows = ''.join(
+            f'<div class="editor-comment-reply"><strong>SURF Robotics Team</strong> · {_escape(reply["created_at"].replace("T", " ", 1))}'
+            f'<p class="editor-comment-body">{_escape(reply["body"]).replace(chr(10), "<br>")}</p></div>'
+            for reply in replies_by_comment.get(comment['id'], [])
+        ) or '<p class="editor-comment-context">No team replies yet.</p>'
         moderation_rows_list.append(
             f'<article class="editor-comment-row"><div class="editor-comment-heading">'
             f'<strong>{_escape(comment["display_name"])}</strong><span class="editor-comment-status approved">Published</span></div>'
             f'<p class="editor-comment-context">On <a href="/blog#post-{_escape(post_anchor)}">{_escape(comment.get("post_title") or "Deleted post")}</a> · {_escape(comment["created_at"].replace("T", " ", 1))}</p>'
             f'<p class="editor-comment-body">{_escape(comment["body"]).replace(chr(10), "<br>")}</p>'
+            f'{reply_rows}'
+            f'<form action="/manage-blog-comment" method="post" class="editor-comment-reply-form">'
+            f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
+            f'<label>Reply as SURF Robotics Team<textarea name="reply" maxlength="1200" rows="2" placeholder="Write a reply to this comment" required></textarea></label>'
+            f'<button type="submit" name="action" value="reply">Post reply</button></form>'
             f'<form action="/manage-blog-comment" method="post" class="editor-comment-actions">'
             f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
             f'<button type="submit" name="action" value="delete" data-confirm="Delete this comment permanently?">Delete</button></form></article>'
@@ -966,7 +1008,7 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
     content = f"""{notice}
       <section class="editor-panel editor-comment-moderation" id="blog-comments" aria-label="Comment moderation">
         <h2>Comment management</h2>
-        <p>Comments appear on the public blog as soon as they are submitted. Delete any comment you want removed.</p>
+        <p>Comments appear on the public blog as soon as they are submitted. Reply as SURF Robotics Team or delete comments.</p>
         <div class="editor-comment-list">{moderation_rows}</div>
       </section>
       <section class="editor-panel" aria-label="Post form">
@@ -1068,7 +1110,7 @@ def _render_outreach_form(kind: str, values: dict[str, list[str]] | None = None,
           <p class="outreach-note">{_escape(store.setting('response_note', RESPONSE_NOTE))}</p>
         </form>'''
     return (render_template("outreach-form.html")
-            .replace("<!-- PAGE_TITLE -->", _escape(config["title"]))
+            .replace("<!-- PAGE_TITLE -->", _escape(_document_title(config["title"], "Outreach form")))
             .replace("<!-- PAGE_SUBTITLE -->", _escape(config["subtitle"]))
             .replace("<!-- FORM_CONTENT -->", content))
 

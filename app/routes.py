@@ -110,7 +110,17 @@ def manage_blog_comment():
     row = get_db().execute('SELECT post_id,status FROM blog_comments WHERE id=?', (comment_id,)).fetchone()
     if not row:
         abort(404)
-    if action == 'delete':
+    if action == 'reply':
+        body = re.sub(r'\r\n?', '\n', request.form.get('reply', '')).strip()
+        if len(body) < 2 or len(body) > 1200:
+            flash('Replies must be between 2 and 1,200 characters.')
+            return redirect('/blog/edit#blog-comments')
+        get_db().execute(
+            'INSERT INTO blog_comment_replies(id,comment_id,body,created_by,created_at) VALUES(?,?,?,?,?)',
+            (uuid.uuid4().hex, comment_id, body, str(g.user.get('email', 'member')), datetime.now(timezone.utc).isoformat(timespec='seconds')),
+        )
+        flash('Your reply was posted to the blog.')
+    elif action == 'delete':
         get_db().execute('DELETE FROM blog_comments WHERE id=?', (comment_id,))
         flash('Comment deleted.')
     else:
@@ -307,6 +317,62 @@ def material_bulk_status():
     for row in matches: row['ordered']=status
     store.save_records('materials',values)
     return redirect(f'/materials?updated={len(matches)}')
+
+
+@bp.post('/api/materials/cell')
+@auth.member_required
+def material_cell_update():
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        abort(400, 'Invalid cell update.')
+    ident = str(payload.get('id', '')).strip()
+    field = str(payload.get('field', '')).strip()
+    value = str(payload.get('value', '')).replace('\r\n', '\n').replace('\r', '\n').strip()
+    limits = {'email': 254, 'name': 120, 'vendor': 120, 'link': 2000, 'specifications': 1200,
+              'quantity': 5, 'urgency': 80, 'usage': 240, 'comments': 2000, 'ordered': 20}
+    if field not in limits:
+        abort(400, 'This cell cannot be edited.')
+    if len(value) > limits[field]:
+        abort(400, 'This value is longer than the allowed limit.')
+    if field in {'email', 'name', 'vendor', 'link', 'quantity', 'urgency', 'usage'} and not value:
+        abort(400, 'This cell cannot be empty.')
+    if field == 'email':
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', value):
+            abort(400, 'Enter a valid email address.')
+    elif field == 'link':
+        from urllib.parse import urlsplit
+        parsed = urlsplit(value)
+        if parsed.scheme != 'https' or not parsed.netloc:
+            abort(400, 'Enter a valid HTTPS item link.')
+    elif field == 'quantity':
+        try:
+            quantity = int(value)
+        except ValueError:
+            abort(400, 'Enter a whole-number quantity from 1 to 99,999.')
+        if quantity < 1 or quantity > 99999:
+            abort(400, 'Enter a whole-number quantity from 1 to 99,999.')
+        value = str(quantity)
+    elif field == 'ordered' and value not in materials.ORDER_STATUS_OPTIONS:
+        abort(400, 'Choose a valid order status.')
+    values = store.records('materials')
+    selected_ids = payload.get('ids')
+    if selected_ids is not None:
+        if field != 'ordered' or not isinstance(selected_ids, list) or not selected_ids or len(selected_ids) > 500 or not all(isinstance(item, str) for item in selected_ids):
+            abort(400, 'Select order-status cells to update together.')
+        selected_ids = set(selected_ids)
+        matches = [row for row in values if str(row.get('id', '')) in selected_ids]
+        if len(matches) != len(selected_ids):
+            abort(404, 'One or more materials requests no longer exist.')
+        for row in matches:
+            row['ordered'] = value
+        store.save_records('materials', values)
+        return {'ok': True, 'value': value, 'ids': list(selected_ids)}
+    target = next((row for row in values if str(row.get('id', '')) == ident), None)
+    if not target:
+        abort(404, 'Materials request not found.')
+    target[field] = value
+    store.save_records('materials', values)
+    return {'ok': True, 'value': value}
 
 
 @bp.get('/materials/request')

@@ -1,5 +1,5 @@
 {% extends 'admin/base.html' %}
-{% block title %}System | Surf Robotics Administration{% endblock %}
+{% block title %}System{% endblock %}
 {% block admin_content %}
 <p class="admin-eyebrow">Storage & integrity</p><h1>System</h1><p>Review storage use and check that your database and media files are healthy.</p>
 <section class="admin-stats">{% for label,value in [('Database and journals',info.database_bytes|file_size),('Managed media',info.assets.bytes|file_size),('Server backups',info.backup_bytes|file_size),('Free disk space',info.disk_free|file_size)] %}<article class="admin-stat"><span>{{ label }}</span><strong class="admin-stat-size">{{ value }}</strong></article>{% endfor %}</section>

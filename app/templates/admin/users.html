@@ -1,5 +1,5 @@
 {% extends 'admin/base.html' %}
-{% block title %}Members | Surf Robotics Administration{% endblock %}
+{% block title %}Members{% endblock %}
 {% block admin_content %}
 <div class="admin-page-heading"><div><p class="admin-eyebrow">Access control</p><h1>Members</h1><p>{{ accounts.total }} accounts · {{ accounts.active }} active · {{ accounts.disabled }} disabled · {{ accounts.without_password }} without a password</p></div></div>
 <section class="admin-panel"><h2>Create an account</h2><form method="post" action="/admin/users" class="admin-form admin-create-form"><input type="hidden" name="action" value="create_account"><label>Email<input type="email" name="email" maxlength="254" autocomplete="off" required></label><button class="admin-button" type="submit">Create account</button></form><p class="admin-help">New accounts cannot sign in until an administrator resets the password to the temporary password. The member can then change it from their account.</p></section>

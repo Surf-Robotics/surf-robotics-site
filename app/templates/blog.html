@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Blog | Surf Robotics{% endblock %}
+{% block title %}Blog{% endblock %}
 {% block head %}
 
 
@@ -173,6 +173,8 @@
     .blog-comment-meta strong { color: var(--text); }
     .blog-comment-meta time { font-size: .72rem; }
     .blog-comment > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .blog-comment-reply { margin: 12px 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--teal-light); border-radius: 0 6px 6px 0; background: var(--teal-pale); }
+    .blog-comment-reply > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .blog-no-comments { color: var(--text-mid); font-size: .78rem; }
 
     .blog-comment-form {

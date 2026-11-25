@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Blog Editor | SURF Robotics{% endblock %}
+{% block title %}Blog Editor{% endblock %}
 {% block head %}
 
 
@@ -34,6 +34,10 @@
     .editor-comment-status.approved { background: var(--teal-pale); color: var(--teal); }
     .editor-comment-context { margin: 5px 0; color: var(--text-mid); font-size: .82rem; }
     .editor-comment-body { margin: 8px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .editor-comment-reply { margin: 10px 0 10px 14px; padding: 10px 12px; border-left: 3px solid var(--teal-light); background: var(--teal-pale); }
+    .editor-comment-reply-form { display: grid; gap: 8px; max-width: 700px; margin: 12px 0; }
+    .editor-comment-reply-form label { display: grid; gap: 5px; font-weight: 700; font-size: .85rem; }
+    .editor-comment-reply-form textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
     .editor-comment-actions { margin: 0; }
     .editor-comment-actions button { min-height: 34px; padding: 6px 10px; font-size: .72rem; }
     .editor-preview { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); }
