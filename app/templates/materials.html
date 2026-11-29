@@ -110,7 +110,7 @@
       const editSelected = document.getElementById('materials-edit-selected');
       const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
       const statusOptions = ['Yes', 'No', 'Out of stock', 'Declined'];
-      const canEdit = shell.dataset.canEdit === 'true';
+      const canEdit = document.querySelector('.materials-bulk').dataset.canEdit === 'true';
       const widthStorageKey = 'surf-materials-column-widths-v1';
       const headers = Array.from(table.querySelectorAll('thead th'));
       const colgroup = document.createElement('colgroup');
