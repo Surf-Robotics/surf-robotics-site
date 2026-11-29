@@ -47,8 +47,8 @@ uses the existing database in `data/`.
 ## Google member sign-in
 
 Configure a Google OAuth web client and set `GOOGLE_CLIENT_ID` in Coolify.
-Set `GOOGLE_REDIRECT_URI` to `https://surfbots.org/auth/google/callback` (this
-is also the default). In Google Cloud, add `https://surfbots.org` as an
+Set `GOOGLE_REDIRECT_URI` to `https://www.surfbots.org/auth/google/callback` (this
+is also the default). In Google Cloud, add `https://www.surfbots.org` as an
 authorized JavaScript origin and the callback URL as an authorized redirect
 URI. The member page uses Google's Identity Services rendered button and
 verifies its ID token on the server; a client secret is not required. Google
