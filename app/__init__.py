@@ -125,6 +125,12 @@ def create_app(config=None):
                     entry['label'] = active_season.get('season_short', 'Current') + ' Season'
                 items.append(entry)
         member_page = '/edit' in path or path.startswith(('/materials','/preview','/outreach-responses','/whiteboard','/media-library','/site-editor','/member-activity'))
+        terms_prompt = bool(g.get('user')) and (
+            path in {'/team', '/team.html', '/publish', '/delete-post', '/manage-blog-comment'}
+            or path.startswith(('/materials', '/preview', '/outreach-responses', '/whiteboard',
+                                '/media-library', '/site-editor', '/member-activity', '/edit',
+                                '/blog/edit', '/pages/', '/team/edit', '/outreach/edit', '/ai/edit'))
+        )
         active = '/team' if member_page else path.removesuffix('.html')
         return dict(navigation=items, active_nav=active, csrf_token=auth.csrf_token,
             google_login_enabled=bool(current_app.config.get('GOOGLE_CLIENT_ID')),
@@ -132,6 +138,7 @@ def create_app(config=None):
             google_redirect_uri=current_app.config.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback'),
             footer=store.setting('footer', {'brand':'SURF ROBOTICS','description':'FTC Team · Coastal California','copyright':'© Surf Robotics. The FIRST® Tech Challenge Logo is a trademark of FIRST®'}),
             hide_navigation=path == '/admin-password-setter' or path == '/admin' or path.startswith('/admin/'), whiteboard_page=path.removesuffix('.html') == '/whiteboard',
+            terms_prompt=terms_prompt, terms_user_id=g.user.get('id') if terms_prompt else None,
             page_meta=store.page(path.strip('/').removesuffix('.html') or 'home'))
 
     @app.errorhandler(HTTPException)

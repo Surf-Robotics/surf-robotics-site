@@ -10,8 +10,22 @@
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/cms.css">
   <link rel="stylesheet" href="/static/comment-toast.css">
+  {% if terms_prompt %}<link rel="stylesheet" href="/static/editor-terms.css">{% endif %}
 </head>
 <body class="{% block body_class %}page-inner{% endblock %}">
+{% if terms_prompt %}
+<dialog class="editor-terms-dialog" data-editor-terms data-user-id="{{ terms_user_id }}" aria-labelledby="editorTermsTitle">
+  <div class="editor-terms-shell">
+    <header class="editor-terms-header"><p class="section-eyebrow">SURF Robotics</p><h1 id="editorTermsTitle">Website Editor Terms of Service</h1><p>Review these terms before using the team editor.</p></header>
+    <section class="editor-terms-scroll" tabindex="0" aria-label="Terms of Service document">{% include "terms-document.html" %}</section>
+    <form class="editor-terms-actions" data-editor-terms-form>
+      <label><input type="checkbox" name="understood" required> I have read and understand the Terms of Service.</label>
+      <label><input type="checkbox" name="suppress"> Don’t show this again for 30 days on this device.</label>
+      <button type="submit" disabled>Continue to the editor</button>
+    </form>
+  </div>
+</dialog>
+{% endif %}
 {% if not hide_navigation %}
 <nav class="nav" aria-label="SURF Robotics navigation">
   <a class="nav-logo" href="/"><img src="/SURF_Logo.png" alt="SURF Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
@@ -28,6 +42,7 @@
   <p class="footer-copy">{{ footer.copyright }}</p>
 </div></footer>
 {% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}
+{% if terms_prompt %}<script src="/static/editor-terms.js" defer></script>{% endif %}
 {% endif %}
 {% block scripts %}{% endblock %}
 <script>

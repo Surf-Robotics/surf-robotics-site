@@ -2,9 +2,11 @@
 import csv
 import io
 import html
+import json
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from flask import render_template
+from zoneinfo import ZoneInfo
 from . import store
 def load_rows():
     def request_time(row):
@@ -21,6 +23,13 @@ save_rows = lambda rows: store.save_records("materials", rows)
 get_row = lambda ident: store.record("materials", ident)
 
 ORDER_STATUS_OPTIONS = ("Yes", "No", "Out of stock", "Declined")
+URGENCY_OPTIONS = (
+    "Very Urgent (Order ASAP)",
+    "Urgent (Try to order ASAP)",
+    "Can Wait For Next Batch",
+    "Not Urgent",
+    "Unsure",
+)
 
 HEADERS = (
     ("created_at", "Timestamp"), ("email", "Email"), ("name", "Name"),
@@ -36,8 +45,13 @@ def _display_time(value: object) -> str:
     raw = str(value or "").strip()
     try:
         parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        hour = parsed.hour % 12 or 12
-        return f"{parsed.strftime('%b %d, %Y')} {hour}:{parsed.minute:02d} {'AM' if parsed.hour < 12 else 'PM'}"
+        pacific = ZoneInfo("America/Los_Angeles")
+        if parsed.tzinfo is None:
+            # Older imported rows store local wall time without an offset.
+            parsed = parsed.replace(tzinfo=pacific)
+        else:
+            parsed = parsed.astimezone(pacific)
+        return parsed.strftime("%b %d, %Y %I:%M %p %Z")
     except ValueError:
         return raw
 
@@ -84,6 +98,7 @@ def render_sheet(notice: str = "", can_edit: bool = True) -> str:
     page = page.replace("<!-- MATERIALS_ROWS -->", body, 1)
     page = page.replace('<!-- MATERIALS_CAN_EDIT -->', 'true' if can_edit else 'false', 1)
     page = page.replace('<!-- MATERIALS_EDIT_HIDDEN -->', '' if can_edit else 'hidden')
+    page = page.replace('<!-- MATERIALS_URGENCY_OPTIONS -->', json.dumps(list(URGENCY_OPTIONS)))
     return page
 
 def render_form(row: dict | None = None, error: str = "", success: bool = False,
@@ -101,6 +116,16 @@ def render_form(row: dict | None = None, error: str = "", success: bool = False,
         f'<option value="{_escape(option)}" {"selected" if option == status else ""}>{_escape(option)}</option>'
         for option in ORDER_STATUS_OPTIONS
     )
+    urgency = str(record.get("urgency", ""))
+    urgency_values = list(URGENCY_OPTIONS)
+    if editing and urgency and urgency not in urgency_values:
+        urgency_values.insert(0, urgency)
+    urgency_options = "".join(
+        f'<option value="{_escape(option)}" {"selected" if option == urgency else ""}>{_escape(option)}</option>'
+        for option in urgency_values
+    )
+    if not urgency:
+        urgency_options = '<option value="" selected disabled>Choose urgency</option>' + urgency_options
     error_html = f'<p class="materials-form-alert" role="alert">{_escape(error)}</p>' if error else ""
     success_html = '<p class="materials-form-success" role="status">Your parts request has been saved.</p>' if success else ""
     id_input = f'<input type="hidden" name="id" value="{_escape(record.get("id", ""))}">' if editing else ""
@@ -119,7 +144,7 @@ def render_form(row: dict | None = None, error: str = "", success: bool = False,
     <label>Item link<input type="url" name="link" maxlength="2000" value="{values["link"]}" placeholder="https://" required></label>
     <label>Specifications<textarea name="specifications" maxlength="1200" rows="3">{values["specifications"]}</textarea></label>
     <div class="materials-form-grid-two"><label>Quantity<input type="number" name="quantity" min="1" max="99999" value="{values["quantity"]}" required></label>
-      <label>Urgency<input name="urgency" maxlength="80" value="{values["urgency"]}" placeholder="Enter urgency" required></label></div>
+      <label>Urgency<select name="urgency" required>{urgency_options}</select></label></div>
     <label>What will you use this for?<input name="usage" maxlength="240" value="{values["usage"]}" required></label>
     <label>Comments<textarea name="comments" maxlength="2000" rows="4">{values["comments"]}</textarea></label>
     {edit_status}

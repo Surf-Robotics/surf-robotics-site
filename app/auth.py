@@ -9,14 +9,11 @@ from flask import abort, g, redirect, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 from .db import get_db
 
-FULL_ACCESS_EMAILS = frozenset({
-    'attygt520@gmail.com', 'isaacjinxi@gmail.com', 'jason38180202@gmail.com',
-    'robinsonlbz2014@gmail.com', 'lucas.pan.w@gmail.com',
-})
 def has_full_member_access(user=None):
     user = user if user is not None else g.get('user')
-    email = str(user.get('email', '')).strip().lower() if user else ''
-    return email in FULL_ACCESS_EMAILS
+    # All enabled accounts created or enabled by an administrator are authorized
+    # team members. Authentication and the active-account check happen separately.
+    return bool(user)
 
 
 def basic_member_path_allowed(path, method, user):
@@ -74,7 +71,7 @@ def member_required(function):
                 abort(401, 'Please sign in again.')
             return redirect('/team')
         if not has_full_member_access(g.user) and not basic_member_path_allowed(request.path.rstrip('/') or '/', request.method, g.user):
-            abort(403, 'This feature is limited to the five designated website editors.')
+            abort(403, 'This feature is limited to authorized member accounts.')
         return function(*args, **kwargs)
     return wrapped
 

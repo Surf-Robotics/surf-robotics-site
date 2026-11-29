@@ -108,6 +108,7 @@
       const bulkHint = document.getElementById('materials-bulk-hint');
       const selectionSummary = document.getElementById('materials-selection-summary');
       const editSelected = document.getElementById('materials-edit-selected');
+      const urgencyOptions = <!-- MATERIALS_URGENCY_OPTIONS -->;
       const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
       const statusOptions = ['Yes', 'No', 'Out of stock', 'Declined'];
       const canEdit = document.querySelector('.materials-bulk').dataset.canEdit === 'true';
@@ -302,6 +303,17 @@
           input = document.createElement('select');
           input.className = 'materials-cell-editor';
           statusOptions.forEach(value => {
+            const option = document.createElement('option');
+            option.value = option.textContent = value;
+            input.append(option);
+          });
+          input.value = original;
+        } else if (field === 'urgency') {
+          input = document.createElement('select');
+          input.className = 'materials-cell-editor';
+          const values = [...urgencyOptions];
+          if (original && !values.includes(original)) values.unshift(original);
+          values.forEach(value => {
             const option = document.createElement('option');
             option.value = option.textContent = value;
             input.append(option);
