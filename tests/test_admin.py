@@ -17,7 +17,7 @@ def admin_login(client):
     assert response.status_code == 302
 
 
-def member_id(app, email='member@example.com'):
+def member_id(app, email='attygt520@gmail.com'):
     with app.app_context():
         return get_db().execute('SELECT id FROM users WHERE email=?', (email,)).fetchone()[0]
 
@@ -53,21 +53,23 @@ def test_manage_member_lifecycle_and_passwords(website):
     app, _, _ = website
     administrator = app.test_client()
     admin_login(administrator)
-    assert post(administrator, '/admin/users', {'action': 'create_account', 'email': 'new@example.com', 'new_password': 'new-password-123'}).status_code == 302
+    assert post(administrator, '/admin/users', {'action': 'create_account', 'email': 'new@example.com'}).status_code == 302
     ident = member_id(app, 'new@example.com')
     account = app.test_client()
-    assert post(account, '/login', {'email': 'new@example.com', 'password': 'new-password-123'}).status_code == 302
+    with app.app_context():
+        assert get_db().execute('SELECT password_hash FROM users WHERE id=?', (ident,)).fetchone()[0] is None
+    assert post(account, '/login', {'email': 'new@example.com', 'password': 'abcd1234!'}).status_code == 401
+    assert post(administrator, '/admin/users', {'action': 'reset_password', 'user_id': ident}).status_code == 302
+    assert post(account, '/login', {'email': 'new@example.com', 'password': 'abcd1234!'}).status_code == 302
     assert post(administrator, '/admin/users', {'action': 'disable_account', 'user_id': ident}).status_code == 302
     assert account.get('/materials').status_code == 302
-    assert post(account, '/login', {'email': 'new@example.com', 'password': 'new-password-123'}).status_code == 401
-    assert post(administrator, '/admin/users', {'action': 'set_password', 'user_id': ident, 'new_password': 'reset-password-456'}).status_code == 302
-    assert post(account, '/login', {'email': 'new@example.com', 'password': 'reset-password-456'}).status_code == 401
+    assert post(account, '/login', {'email': 'new@example.com', 'password': 'abcd1234!'}).status_code == 401
     assert post(administrator, '/admin/users', {'action': 'enable_account', 'user_id': ident}).status_code == 302
-    assert post(account, '/login', {'email': 'new@example.com', 'password': 'reset-password-456'}).status_code == 302
+    assert post(account, '/login', {'email': 'new@example.com', 'password': 'abcd1234!'}).status_code == 302
     assert account.get('/materials').status_code == 200
     assert post(administrator, '/admin/users', {'action': 'change_email', 'user_id': ident, 'email': 'renamed@example.com'}).status_code == 302
     assert account.get('/materials').status_code == 302
-    assert post(account, '/login', {'email': 'renamed@example.com', 'password': 'reset-password-456'}).status_code == 302
+    assert post(account, '/login', {'email': 'renamed@example.com', 'password': 'abcd1234!'}).status_code == 302
     assert post(administrator, '/admin/users', {'action': 'revoke_sessions', 'user_id': ident}).status_code == 302
     assert account.get('/materials').status_code == 302
     with app.app_context():
@@ -77,7 +79,7 @@ def test_manage_member_lifecycle_and_passwords(website):
         assert not get_db().execute('SELECT 1 FROM users WHERE id=?', (ident,)).fetchone()
         assert not get_db().execute('SELECT 1 FROM whiteboards WHERE user_id=?', (ident,)).fetchone()
         history = '\n'.join(str(tuple(row)) for row in get_db().execute('SELECT action,target,details FROM admin_events'))
-        assert 'new-password-123' not in history and 'reset-password-456' not in history
+        assert 'abcd1234!' not in history
 
 
 def test_user_validation_and_csrf_preserve_accounts(website):
@@ -91,7 +93,7 @@ def test_user_validation_and_csrf_preserve_accounts(website):
     assert post(administrator, '/admin/users', {'action': 'create_account', 'email': 'bad-address'}).status_code == 400
     with app.app_context():
         assert get_db().execute('SELECT COUNT(*) FROM users').fetchone()[0] == 2
-        assert get_db().execute('SELECT email FROM users WHERE id=?', (ident,)).fetchone()[0] == 'member@example.com'
+        assert get_db().execute('SELECT email FROM users WHERE id=?', (ident,)).fetchone()[0] == 'attygt520@gmail.com'
 
 
 @pytest.mark.parametrize('kind', ['full', 'database'])

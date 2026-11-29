@@ -87,11 +87,13 @@ def render_sheet(notice: str = "", can_edit: bool = True) -> str:
     return page
 
 def render_form(row: dict | None = None, error: str = "", success: bool = False,
-                editing: bool | None = None) -> str:
+                editing: bool | None = None, default_email: str = "") -> str:
     record = row or {}
     editing = row is not None if editing is None else editing
     template = render_template("materials-form.html")
     values = {key: _escape(record.get(key, "")) for key, _label in HEADERS}
+    if not editing and not values['email']:
+        values['email'] = _escape(default_email)
     status = str(record.get("ordered", "No"))
     if status not in ORDER_STATUS_OPTIONS:
         status = "No"
@@ -112,7 +114,7 @@ def render_form(row: dict | None = None, error: str = "", success: bool = False,
   {id_input}
   <div class="materials-form-grid">
     <label>Name<input name="name" maxlength="120" value="{values["name"]}" required></label>
-    <label>Email<input type="email" name="email" maxlength="254" value="{values["email"]}" required></label>
+    <label>Email<input type="email" name="email" maxlength="254" value="{values["email"]}" autocomplete="email" required></label>
     <label>Vendor or store<input name="vendor" maxlength="120" value="{values["vendor"]}" list="materials-vendors" required><datalist id="materials-vendors"><option>goBILDA</option><option>REV Robotics</option><option>Amazon</option><option>Other</option></datalist></label>
     <label>Item link<input type="url" name="link" maxlength="2000" value="{values["link"]}" placeholder="https://" required></label>
     <label>Specifications<textarea name="specifications" maxlength="1200" rows="3">{values["specifications"]}</textarea></label>

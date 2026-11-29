@@ -10,7 +10,7 @@ from pathlib import Path
 import bleach
 from bs4 import BeautifulSoup
 from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request
-from . import store
+from . import activity, store
 from .auth import member_required
 from .db import get_db
 from .media import save_upload
@@ -90,7 +90,11 @@ def edit_page(slug):
             prompt=form.get(f'prompt_{index}_text','').strip()
             if len(label)>100 or len(prompt)>1000: raise ValueError('A suggested prompt is too long.')
             if label and prompt: data['prompts'].append({'label':label,'prompt':prompt})
-    store.save_page(slug,data,draft=form.get('intent')=='draft')
+    is_draft=form.get('intent')=='draft'
+    store.save_page(slug,data,draft=is_draft)
+    if slug=='outreach' and not is_draft:
+        store.set_setting('outreach_cms_published',True)
+    activity.record('page_draft_saved' if is_draft else 'page_published', data['title'])
     flash('Draft saved.' if form.get('intent')=='draft' else 'Page published.')
     return redirect('/pages/'+slug+'/edit')
 
@@ -114,6 +118,7 @@ def settings():
     if any(len(value)>1000 for value in footer.values()): raise ValueError('Footer text is too long.')
     store.set_setting('navigation',items)
     store.set_setting('footer',footer)
+    activity.record('navigation_updated', 'Navigation and footer')
     flash('Navigation and footer saved.')
     return redirect('/site-editor/settings')
 
@@ -134,6 +139,7 @@ def forms_settings():
     if not note or len(note)>2000: raise ValueError('Enter a response message of up to 2,000 characters.')
     store.set_setting('forms',forms)
     store.set_setting('response_note',note)
+    activity.record('outreach_forms_updated', 'Outreach forms')
     flash('Form text saved.')
     return redirect('/site-editor/forms')
 
@@ -145,6 +151,7 @@ def media_library():
     files=[file for file in request.files.getlist('media') if file.filename]
     if not files: raise ValueError('Choose a photo, video, or document to upload.')
     for file in files: save_upload(file)
+    activity.record('media_uploaded', f'{len(files)} file(s)')
     flash('Media uploaded. Select it in a page editor to publish it.')
     return redirect('/media-library')
 
@@ -159,6 +166,7 @@ def delete_asset():
     if row['legacy_public'] or db.execute('SELECT 1 FROM asset_links WHERE asset_id=?',(ident,)).fetchone():
         raise ValueError('This media is used by the website. Remove its references before deleting it.')
     db.execute('DELETE FROM assets WHERE id=?',(ident,))
+    activity.record('media_deleted', row['name'])
     g.setdefault('delete_after_commit',[]).append(Path(current_app.config['DATA_DIR'])/row['path'])
     flash('Unused media deleted.')
     return redirect('/media-library')

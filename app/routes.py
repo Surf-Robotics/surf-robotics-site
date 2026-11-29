@@ -1,18 +1,14 @@
 """Public pages and member workflows."""
 import hashlib
 import hmac
-import json
-import os
 import re
 import secrets
 import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlencode
-from urllib.request import Request as UrlRequest, urlopen
 from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session, send_from_directory
-from . import auth, materials, rendering as r, store
+from . import activity, auth, materials, rendering as r, store
 from .db import get_db, storage_lock
 from .media import serve_asset
 
@@ -112,21 +108,47 @@ def submit_blog_comment():
 def manage_blog_comment():
     comment_id = request.form.get('id', '')
     action = request.form.get('action', '')
-    row = get_db().execute('SELECT post_id,status FROM blog_comments WHERE id=?', (comment_id,)).fetchone()
+    if action == 'delete' and not auth.has_full_member_access(g.user):
+        abort(403, 'Only the five designated website editors can delete blog comments.')
+    row = get_db().execute(
+        'SELECT c.post_id,c.status,c.display_name,p.title AS post_title FROM blog_comments c '
+        'LEFT JOIN posts p ON p.id=c.post_id WHERE c.id=?', (comment_id,),
+    ).fetchone()
     if not row:
         abort(404)
-    if action == 'reply':
+    if action in {'reply', 'edit_reply'}:
         body = re.sub(r'\r\n?', '\n', request.form.get('reply', '')).strip()
         if len(body) < 2 or len(body) > 1200:
             flash('Replies must be between 2 and 1,200 characters.')
             return redirect('/blog/edit#blog-comments')
-        get_db().execute(
-            'INSERT INTO blog_comment_replies(id,comment_id,body,created_by,created_at) VALUES(?,?,?,?,?)',
-            (uuid.uuid4().hex, comment_id, body, str(g.user.get('email', 'member')), datetime.now(timezone.utc).isoformat(timespec='seconds')),
-        )
-        flash('Your reply was posted to the blog.', 'blog-comment')
+        if action == 'reply':
+            get_db().execute(
+                'INSERT INTO blog_comment_replies(id,comment_id,body,created_by,created_at) VALUES(?,?,?,?,?)',
+                (uuid.uuid4().hex, comment_id, body, str(g.user.get('email', 'member')), datetime.now(timezone.utc).isoformat(timespec='seconds')),
+            )
+            activity.record('blog_comment_replied', row['post_title'] or 'Blog post',
+                            f'Reply to {row["display_name"]}: {body}')
+            flash('Your reply was posted to the blog.', 'blog-comment')
+        else:
+            reply_id = request.form.get('reply_id', '')
+            existing = get_db().execute(
+                'SELECT id FROM blog_comment_replies WHERE id=? AND comment_id=?',
+                (reply_id, comment_id),
+            ).fetchone()
+            if not existing:
+                abort(404)
+            updated_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
+            get_db().execute(
+                'UPDATE blog_comment_replies SET body=?,updated_at=? WHERE id=?',
+                (body, updated_at, reply_id),
+            )
+            activity.record('blog_comment_reply_edited', row['post_title'] or 'Blog post',
+                            f'Edited reply to {row["display_name"]}: {body}')
+            flash('Your reply was updated.', 'blog-comment')
     elif action == 'delete':
         get_db().execute('DELETE FROM blog_comments WHERE id=?', (comment_id,))
+        activity.record('blog_comment_deleted', row['post_title'] or 'Blog post',
+                        f'Comment by {row["display_name"]}.')
         flash('Comment deleted.', 'blog-comment')
     else:
         abort(400)
@@ -151,7 +173,8 @@ def confirm_blog_comment_delete():
 @bp.get('/blog/edit.html')
 @auth.member_required
 def blog_editor():
-    return r._render_editor(request.args.get('edit', ''), message='Post saved.' if request.args.get('status') else '')
+    return r._render_editor(request.args.get('edit', ''), message='Post saved.' if request.args.get('status') else '',
+                            can_delete_comments=auth.has_full_member_access(g.user))
 
 
 @bp.get('/home/edit')
@@ -207,19 +230,24 @@ def manage_seasons():
         ident = request.form.get('id')
         if not store.season(ident, False): abort(404)
         store.set_setting('active_season',ident)
+        activity.record('season_activated', store.season(ident, False).get('season_full', ident))
     elif request.form.get('action') == 'create':
         label=request.form.get('label','').strip()
         if not label or len(label)>24: raise ValueError('Enter a season label of up to 24 characters.')
         value=store.season(draft=False) if request.form.get('copy') else {'process_entries':[],'competition_records':[]}
         value.update(season_short=label, season_full=label, hero_title=label+' Season')
         ident=store.save_season(value,uuid.uuid4().hex)
+        activity.record('season_created', label)
     else: abort(400)
     return redirect('/season/edit?season_id='+ident)
 
 
 @bp.get('/outreach')
 @bp.get('/outreach.html')
-def outreach(): return render_template('outreach.html')
+def outreach():
+    if store.setting('outreach_cms_published', False):
+        return render_template('content-page.html', page=store.page('outreach', False), member_page=False)
+    return render_template('outreach.html')
 
 
 @bp.get('/team')
@@ -230,14 +258,35 @@ def members():
     if not g.user: return login_page()
     page = store.page('team')
     if not auth.has_full_member_access(g.user):
-        basic_sections = {'materials request form', 'parts spreadsheet', 'outreach responses', 'whiteboard'}
+        basic_sections = {'materials request form', 'parts spreadsheet', 'blog editor', 'edit blog posts', 'outreach responses', 'whiteboard'}
         page = dict(page)
-        page['blocks'] = [block for block in page.get('blocks', []) if str(block.get('title', '')).strip().casefold() in basic_sections]
+        page['blocks'] = [block for block in page.get('blocks', [])
+                          if str(block.get('title', '')).strip().casefold() in basic_sections
+                          or '/blog/edit' in str(block.get('body', ''))]
     return render_template('content-page.html', page=page, member_page=True)
 
 
+@bp.get('/member-activity')
+@auth.member_required
+def member_activity():
+    if not auth.has_full_member_access(g.user):
+        abort(403, 'This activity page is limited to the five designated website editors.')
+    return render_template('member-activity.html', events=activity.recent())
+
+
 def login_page(error=''):
-    return render_template('members-login.html').replace('<!-- LOGIN_ERROR -->', '<p class="member-login-error" role="alert">'+r._escape(error)+'</p>' if error else '')
+    nonce = secrets.token_urlsafe(32)
+    html = render_template('members-login.html', google_nonce=nonce).replace(
+        '<!-- LOGIN_ERROR -->',
+        '<p class="member-login-error" role="alert">'+r._escape(error)+'</p>' if error else '',
+    )
+    response = current_app.make_response(html)
+    if current_app.config.get('GOOGLE_CLIENT_ID'):
+        # GIS submits its credential from accounts.google.com via a cross-site POST.
+        # A short-lived, host-only nonce cookie binds that credential to this login page.
+        response.set_cookie('surf_google_nonce', nonce, max_age=300, secure=True,
+                            httponly=True, samesite='None', path='/auth/google/callback')
+    return response
 
 
 @bp.post('/login')
@@ -247,56 +296,24 @@ def login():
     return login_page('Email or password was incorrect. Please try again.'), 401
 
 
-@bp.get('/auth/google')
-def google_login():
-    client_id = current_app.config.get('GOOGLE_CLIENT_ID') or os.environ.get('GOOGLE_CLIENT_ID')
-    client_secret = current_app.config.get('GOOGLE_CLIENT_SECRET') or os.environ.get('GOOGLE_CLIENT_SECRET')
-    if not client_id or not client_secret:
-        return render_template('error.html', title='Google sign-in unavailable', message='Google sign-in is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server environment.'), 503
-    state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-    session['google_oauth_state'] = state
-    session['google_oauth_nonce'] = nonce
-    redirect_uri = current_app.config.get('GOOGLE_REDIRECT_URI') or os.environ.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback')
-    query = urlencode({
-        'client_id': client_id,
-        'redirect_uri': redirect_uri,
-        'response_type': 'code',
-        'scope': 'openid email profile',
-        'state': state,
-        'nonce': nonce,
-        'prompt': 'select_account',
-    })
-    return redirect('https://accounts.google.com/o/oauth2/v2/auth?' + query)
-
-
-@bp.get('/auth/google/callback')
+@bp.post('/auth/google/callback')
 def google_callback():
-    state = request.args.get('state', '')
-    expected_state = session.pop('google_oauth_state', '')
-    nonce = session.pop('google_oauth_nonce', '')
-    if not expected_state or not hmac.compare_digest(state, expected_state):
-        return render_template('error.html', title='Forbidden', message='The Google sign-in request could not be verified. Please start again.'), 403
-    if request.args.get('error'):
-        return login_page('Google sign-in was canceled. Please try again.'), 401
-    code = request.args.get('code', '')
-    client_id = current_app.config.get('GOOGLE_CLIENT_ID') or os.environ.get('GOOGLE_CLIENT_ID')
-    client_secret = current_app.config.get('GOOGLE_CLIENT_SECRET') or os.environ.get('GOOGLE_CLIENT_SECRET')
-    redirect_uri = current_app.config.get('GOOGLE_REDIRECT_URI') or os.environ.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback')
-    if not code or not client_id or not client_secret:
-        return render_template('error.html', title='Google sign-in unavailable', message='Google sign-in is not configured correctly. Please use password sign-in or contact the website administrator.'), 503
+    csrf_cookie = request.cookies.get('g_csrf_token', '')
+    csrf_form = request.form.get('g_csrf_token', '')
+    if not csrf_cookie or not csrf_form or not hmac.compare_digest(csrf_cookie, csrf_form):
+        abort(400, 'Google sign-in could not verify this request. Please try again.')
+
+    client_id = current_app.config.get('GOOGLE_CLIENT_ID', '')
+    credential = request.form.get('credential', '')
+    nonce = request.cookies.get('surf_google_nonce', '')
+    if not client_id or not credential or not nonce:
+        return render_template('error.html', title='Google sign-in unavailable', message='Google sign-in could not be verified. Please return to the member sign-in page and try again.'), 403
     try:
-        request_body = urlencode({
-            'code': code, 'client_id': client_id, 'client_secret': client_secret,
-            'redirect_uri': redirect_uri, 'grant_type': 'authorization_code',
-        }).encode('utf-8')
-        token_request = UrlRequest('https://oauth2.googleapis.com/token', data=request_body, headers={'Content-Type': 'application/x-www-form-urlencoded'})
-        with urlopen(token_request, timeout=10) as response:
-            token_data = json.loads(response.read(65536))
         from google.auth.transport.requests import Request as GoogleRequest
         from google.oauth2 import id_token
-        claims = id_token.verify_oauth2_token(token_data['id_token'], GoogleRequest(), client_id)
+        claims = id_token.verify_oauth2_token(credential, GoogleRequest(), client_id)
     except Exception:
-        current_app.logger.exception('Google sign-in token exchange or validation failed')
+        current_app.logger.exception('Google sign-in credential validation failed')
         return login_page('Google sign-in could not be verified. Please try again.'), 401
     verified_email = claims.get('email_verified') is True or str(claims.get('email_verified', '')).lower() == 'true'
     email = str(claims.get('email', '')).strip().lower()
@@ -381,8 +398,11 @@ def responses(): return r._render_outreach_responses(request.args.get('form','al
 @auth.member_required
 def delete_response():
     ident=request.form.get('id','')
-    if not store.record('outreach_responses',ident): abort(404)
+    response=store.record('outreach_responses',ident)
+    if not response: abort(404)
+    form_title=r.FORMS.get(response.get('kind'),{}).get('title','Outreach response')
     store.save_records('outreach_responses',[row for row in store.records('outreach_responses') if row['id']!=ident])
+    activity.record('outreach_response_deleted', form_title)
     return redirect('/outreach-responses?deleted=1')
 
 
@@ -407,6 +427,7 @@ def material_bulk_status():
     if len(matches)!=len(selected): abort(404)
     for row in matches: row['ordered']=status
     store.save_records('materials',values)
+    activity.record('materials_bulk_updated', f'{len(matches)} requests', f'Order status set to {status}.')
     return redirect(f'/materials?updated={len(matches)}')
 
 
@@ -457,18 +478,26 @@ def material_cell_update():
         for row in matches:
             row['ordered'] = value
         store.save_records('materials', values)
+        activity.record('materials_bulk_updated', f'{len(matches)} requests', f'Order status set to {value}.')
         return {'ok': True, 'value': value, 'ids': list(selected_ids)}
     target = next((row for row in values if str(row.get('id', '')) == ident), None)
     if not target:
         abort(404, 'Materials request not found.')
     target[field] = value
     store.save_records('materials', values)
+    activity.record(
+        'materials_status_updated' if field == 'ordered' else 'materials_updated',
+        target.get('vendor') or target.get('name') or 'Parts request',
+        f'Order status set to {value}.' if field == 'ordered' else '',
+    )
     return {'ok': True, 'value': value}
 
 
 @bp.get('/materials/request')
 @auth.member_required
-def material_request(): return materials.render_form(success=request.args.get('sent')=='1',editing=False)
+def material_request():
+    return materials.render_form(success=request.args.get('sent')=='1', editing=False,
+                                 default_email=g.user.get('email', ''))
 
 
 @bp.get('/materials/edit')
@@ -503,7 +532,8 @@ def material_save():
         target['ordered']=status
     else:
         data,error=materials.validate_fields(request.form)
-        if error: return materials.render_form(dict(request.form),error=error,editing=not new),400
+        if error: return materials.render_form(dict(request.form), error=error, editing=not new,
+                                              default_email=g.user.get('email', '') if new else ''),400
         if new:
             data.update(id=uuid.uuid4().hex,created_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),ordered='No')
             values.insert(0,data)
@@ -512,6 +542,16 @@ def material_save():
             if status not in materials.ORDER_STATUS_OPTIONS: raise ValueError('Choose a valid order status.')
             target.update(data,ordered=status)
     store.save_records('materials',values)
+    target_name = (target or data).get('vendor') or (target or data).get('name') or 'Parts request'
+    if request.path == '/delete-material':
+        activity.record('materials_deleted', target_name)
+    elif request.path == '/update-material-status':
+        activity.record('materials_status_updated', target_name,
+                        f"Order status set to {target['ordered']}.")
+    elif new:
+        activity.record('materials_requested', target_name)
+    else:
+        activity.record('materials_updated', target_name)
     return redirect('/materials/request?sent=1' if new else '/materials?status=saved')
 
 

@@ -44,6 +44,17 @@ Both import commands default to the project's `legacy/` directory. Import is
 needed only when creating a database from the archived site; normal startup
 uses the existing database in `data/`.
 
+## Google member sign-in
+
+Configure a Google OAuth web client and set `GOOGLE_CLIENT_ID` in Coolify.
+Set `GOOGLE_REDIRECT_URI` to `https://surfbots.org/auth/google/callback` (this
+is also the default). In Google Cloud, add `https://surfbots.org` as an
+authorized JavaScript origin and the callback URL as an authorized redirect
+URI. The member page uses Google's Identity Services rendered button and
+verifies its ID token on the server; a client secret is not required. Google
+sign-in still requires the email to match an enabled member account in the
+site database.
+
 For an empty installation, create an administrator password interactively:
 
 ```powershell

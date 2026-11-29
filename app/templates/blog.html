@@ -118,6 +118,10 @@
     }
 
     .blog-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-top: 16px;
     }
 
@@ -172,6 +176,7 @@
 
     .blog-comment-meta strong { color: var(--text); }
     .blog-comment-meta time { font-size: .72rem; }
+    .blog-comment-edited { font-size: .68rem; font-style: italic; }
     .blog-comment > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .blog-comment-reply { margin: 12px 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--teal-light); border-radius: 0 6px 6px 0; background: var(--teal-pale); }
     .blog-comment-reply > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

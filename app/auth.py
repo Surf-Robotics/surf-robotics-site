@@ -22,6 +22,14 @@ def has_full_member_access(user=None):
 def basic_member_path_allowed(path, method, user):
     if path in {'/team', '/team.html', '/members', '/members.html', '/logout'}:
         return True
+    if path in {'/blog/edit', '/blog/edit.html'}:
+        return method == 'GET'
+    if path in {'/publish', '/delete-post'}:
+        return method == 'POST'
+    if path == '/manage-blog-comment':
+        return method == 'POST' and request.form.get('action') in {'reply', 'edit_reply'}
+    if path in {'/blog', '/blog.html'} and request.host.split(':')[0].lower() == 'team.surfbots.org':
+        return method == 'GET'
     if path in {'/materials', '/materials.html', '/materials/request', '/materials/export'}:
         return method == 'GET'
     if path == '/submit-material':

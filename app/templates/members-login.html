@@ -2,7 +2,7 @@
 {% block title %}Members Only{% endblock %}
 {% block head %}
 
-
+{% if google_login_enabled %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
 
 <link href="/SURF_Logo.png" rel="icon" type="image/png"/>
 <link href="/style.css" rel="stylesheet"/>
@@ -10,24 +10,23 @@
 <style>
     .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
     .member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
-    .member-login-card > :not(.member-login-form) { grid-column: 1; }
-    .member-login-card .member-login-form { grid-column: 2; grid-row: 1 / span 4; }
+    .member-login-card > :not(.member-login-auth) { grid-column: 1; }
+    .member-login-card .member-login-auth { grid-column: 2; grid-row: 1 / span 4; }
     .member-login-card h2 { font: clamp(2.25rem, 5vw, 3.25rem)/1 'Bebas Neue', sans-serif; color: var(--teal); margin-bottom: 12px; }
     .member-login-card > p { margin-bottom: 24px; color: var(--text-mid); }
-    .member-login-form { display: grid; gap: 18px; }
+    .member-login-auth { display: grid; gap: 18px; min-width: 0; align-content: start; }
+    .member-login-form { display: grid; gap: 18px; min-width: 0; }
     .member-login-form label { display: grid; gap: 7px; font-weight: 700; }
     .member-login-form input { width: 100%; min-width: 0; min-height: 50px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 1rem 'DM Sans', sans-serif; }
     .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
     .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
     .member-login-actions a { color: var(--teal); font-weight: 700; }
-    .google-login-button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 11px 16px; border: 1px solid #c6cbd1; border-radius: 6px; background: #fff; color: #202124; font: 600 1rem 'DM Sans', sans-serif; text-decoration: none; }
-    .google-login-button:hover { background: #f8f9fa; border-color: #9aa0a6; }
-    .google-login-google { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #dadce0; border-radius: 50%; color: #4285f4; font-weight: 700; }
+    .member-google-signin { display: flex; justify-content: center; min-width: 0; }
     .member-login-divider { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: .85rem; }
     .member-login-divider::before, .member-login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .member-login-error { width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 12px 14px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
     .member-login-note { width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
-    @media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-form), .member-login-card .member-login-form { grid-column: 1; grid-row: auto; } }
+    @media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-auth), .member-login-card .member-login-auth { grid-column: 1; grid-row: auto; } }
   </style>
 {% endblock %}
 {% block body_class %}page-inner{% endblock %}
@@ -40,16 +39,54 @@
 <p class="section-eyebrow">Members only</p>
 <h2>Welcome back</h2>
 <p>Please login to continue.</p>
+<div class="member-login-auth">
+{% if google_login_enabled %}
+<div id="member-google-signin-button" class="member-google-signin"></div>
+<div class="member-login-divider" aria-hidden="true">or</div>
+{% else %}<p class="member-login-note" role="status">Google sign-in is not configured yet.</p>{% endif %}
 <form action="/login" class="member-login-form" method="post">
 <!-- LOGIN_ERROR -->
-{% if google_login_enabled %}<a class="google-login-button" href="/auth/google"><span aria-hidden="true" class="google-login-google">G</span>Continue with Google</a><div class="member-login-divider" aria-hidden="true">or</div>{% else %}<p class="member-login-note" role="status">Google sign-in is not configured yet.</p>{% endif %}
 <label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
 <label for="password-input">Password<input autocomplete="current-password" id="password-input" name="password" required="" type="password"/></label>
 <div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="/">Back to home</a></div>
 </form>
 </div>
 </div>
+</div>
 </main>
 
 
+{% endblock %}
+{% block scripts %}
+{% if google_login_enabled %}
+<script>
+(() => {
+  const host = document.getElementById('member-google-signin-button');
+  let renderedWidth = 0;
+  const initializeGoogleSignIn = () => {
+    if (!host || !window.google?.accounts?.id) return;
+    google.accounts.id.initialize({
+      client_id: {{ google_client_id|tojson }},
+      login_uri: {{ google_redirect_uri|tojson }},
+      nonce: {{ google_nonce|tojson }},
+      ux_mode: 'redirect',
+      auto_select: false
+    });
+    const renderGoogleButton = () => {
+      const width = Math.max(200, Math.min(400, Math.floor(host.clientWidth)));
+      if (width === renderedWidth) return;
+      renderedWidth = width;
+      host.replaceChildren();
+      google.accounts.id.renderButton(host, {
+        type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
+        shape: 'rectangular', logo_alignment: 'left', width
+      });
+    };
+    renderGoogleButton();
+    window.addEventListener('resize', renderGoogleButton);
+  };
+  window.addEventListener('load', initializeGoogleSignIn, {once: true});
+})();
+</script>
+{% endif %}
 {% endblock %}

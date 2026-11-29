@@ -8,6 +8,7 @@ from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit
 from flask import Blueprint, request, redirect, abort, make_response
+from . import activity
 from .auth import member_required
 from .media import save_upload
 from .services import _load_posts, _save_posts, _load_robots, _save_robots, _load_home_data, _save_home_data, _save_about_data, _save_season_data
@@ -48,6 +49,7 @@ def save_home():
             kept_media.append({'name': str(upload['name']), 'type': str(upload['type']), 'url': saved_media['url'], 'alt': Path(str(upload['name'])).stem[:160] or 'Surf Robotics media'})
         home_data = {**raw, 'donation_banner_enabled': form.get('donation_banner_enabled') == '1', 'donation_url': donation_url, 'hero_actions': cleaned_actions, 'media': kept_media, 'stats': stat_rows, 'highlights': highlight_rows}
         _save_home_data(home_data)
+        activity.record('home_updated', raw['page_title'] or 'Home page')
     except (OSError, ValueError, json.JSONDecodeError) as error:
         return html_response(_render_home_editor(error=f'The home page could not be saved: {_escape(str(error))}'), 500)
     return redirect('/home/edit?status=saved')
@@ -84,6 +86,7 @@ def save_about():
     saved_data = {**raw, 'story_facts': facts, 'socials': socials, 'team_members': members, 'mentors': mentors, 'values': values}
     try:
         _save_about_data(saved_data)
+        activity.record('about_updated', raw['page_title'] or 'About Us')
     except (OSError, ValueError, json.JSONDecodeError) as error:
         return html_response(_render_about_editor(error=f'The About page could not be saved: {_escape(str(error))}'), 500)
     return redirect('/about/edit?status=saved')
@@ -119,6 +122,7 @@ def save_robot():
         else:
             robots.insert(0, saved_robot)
         _save_robots(robots)
+        activity.record('robot_updated' if existing else 'robot_added', title)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         return html_response(_render_robot_editor(selected_id=robot_id, error=f'The robot entry could not be saved: {_escape(str(error))}'), 500)
     return redirect('/robot/edit?status=' + ('updated' if robot_id else 'added'))
@@ -134,7 +138,9 @@ def delete_robot():
     remaining = [robot for robot in robots if robot.get('id') != robot_id]
     if not robot_id or len(remaining) == len(robots):
         return abort(404, 'Robot entry not found')
+    deleted_robot = next(robot for robot in robots if robot.get('id') == robot_id)
     _save_robots(remaining)
+    activity.record('robot_deleted', deleted_robot.get('title', 'Robot entry'))
     return redirect('/robot/edit?status=deleted')
 
 @bp.post('/save-season')
@@ -173,6 +179,7 @@ def save_season():
     season_data = {'season_short': short, 'season_full': full, 'hero_title': hero_title, 'hero_subtitle': hero_subtitle, 'game_name': game_name, 'game_description': game_description, 'design_title': design_title or 'Design Process', 'design_intro': design_intro, 'process_entries': process_entries, 'competition_records': competition_records, 'competition_note': competition_note, 'notebook_title': notebook_title or 'Engineering Notebook', 'notebook_description': notebook_description, 'notebook_url': notebook_url, 'notebook_label': notebook_label or 'Open notebook'}
     try:
         _save_season_data(season_data)
+        activity.record('season_updated', full)
     except OSError as error:
         return html_response(_render_season_editor(error=f'The season page could not be saved: {_escape(str(error))}'), 500)
     return redirect('/season/edit?status=saved&season_id=' + form.get('season_id', ''))
@@ -185,10 +192,12 @@ def delete_post():
     uploads = [{'name': f.filename, 'type': f.mimetype, 'file': f} for f in request.files.getlist('media') if f.filename]
     post_id = form.get('id', '')
     posts = _load_posts()
+    deleted_post = next((post for post in posts if post.get('id') == post_id), None)
     remaining = [post for post in posts if post.get('id') != post_id]
     if not post_id or len(remaining) == len(posts):
         return abort(404, 'Post not found')
     _save_posts(remaining)
+    activity.record('blog_deleted', (deleted_post or {}).get('title', 'Blog post'))
     return redirect('/blog/edit?status=deleted')
 
 @bp.post('/publish')
@@ -241,4 +250,10 @@ def publish():
         _save_posts(posts)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         return html_response(_render_editor(selected_id=post_id, error=f'The post could not be saved: {error}'), 500)
+    was_published = bool(existing and existing.get('status') == 'published')
+    if new_post['status'] == 'draft':
+        action = 'blog_draft_updated' if existing else 'blog_draft_saved'
+    else:
+        action = 'blog_updated' if was_published else 'blog_published'
+    activity.record(action, title)
     return redirect('/blog/edit?status=' + ('updated' if post_id else 'published'))

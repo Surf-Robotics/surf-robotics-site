@@ -30,6 +30,18 @@ def _display_date(iso_date: str) -> str:
     parsed = date.fromisoformat(iso_date)
     return parsed.strftime("%A, %B %d, %Y").replace(" 0", " ")
 
+
+def _display_timestamp(value: object) -> str:
+    raw = str(value or '')
+    try:
+        parsed = datetime.fromisoformat(raw.replace('Z', '+00:00'))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%b %d, %Y · %I:%M %p %Z')
+    except (TypeError, ValueError, OverflowError):
+        cleaned = raw.replace('T', ' ', 1)
+        return re.sub(r'(?:Z|[+-]\d{2}:?\d{2})$', '', cleaned).strip()
+
 def _collect_editor_rows(
     form: dict[str, str], prefix: str, fields: tuple[str, ...]
 ) -> list[dict[str, str]]:
@@ -487,19 +499,20 @@ def _render_post(post: dict, comments=()) -> str:
     comment_rows = []
     for comment in comments:
         created_at = str(comment.get('created_at', ''))
-        try:
-            parsed = datetime.fromisoformat(created_at.replace('Z', '+00:00'))
-            if parsed.tzinfo is None:
-                parsed = parsed.replace(tzinfo=timezone.utc)
-            comment_date = parsed.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%b %d, %Y · %I:%M %p PT')
-        except (ValueError, OverflowError):
-            comment_date = ''
-        replies_html = ''.join(
-            f'<div class="blog-comment-reply"><div class="blog-comment-meta"><strong>SURF Robotics Team</strong>'
-            f'<time>{_escape(str(reply.get("created_at", "")).replace("T", " ", 1))}</time></div>'
-            f'<p>{_escape(str(reply.get("body", ""))).replace(chr(10), "<br>")}</p></div>'
-            for reply in comment.get('replies', [])
-        )
+        comment_date = _display_timestamp(created_at)
+        reply_rows = []
+        for reply in comment.get('replies', []):
+            edited_label = (
+                '<small class="blog-comment-edited">Edited '
+                + _escape(_display_timestamp(reply.get('updated_at', ''))) + '</small>'
+                if reply.get('updated_at') else ''
+            )
+            reply_rows.append(
+                f'<div class="blog-comment-reply"><div class="blog-comment-meta"><strong>SURF Robotics Team</strong>'
+                f'<time>{_escape(_display_timestamp(reply.get("created_at", "")))}</time>{edited_label}</div>'
+                f'<p>{_escape(str(reply.get("body", ""))).replace(chr(10), "<br>")}</p></div>'
+            )
+        replies_html = ''.join(reply_rows)
         comment_rows.append(
             f'<li class="blog-comment"><div class="blog-comment-meta"><strong>{_escape(str(comment.get("display_name", "Anonymous")))}</strong>'
             f'<time datetime="{_escape(created_at)}">{_escape(comment_date)}</time></div>'
@@ -556,7 +569,7 @@ def _render_blog() -> bytes:
         placeholders = ','.join('?' for _ in comment_ids)
         replies_by_comment = {}
         for row in get_db().execute(
-            f'SELECT id,comment_id,body,created_at FROM blog_comment_replies WHERE comment_id IN ({placeholders}) ORDER BY created_at,id',
+            f'SELECT id,comment_id,body,created_at,updated_at FROM blog_comment_replies WHERE comment_id IN ({placeholders}) ORDER BY created_at,id',
             comment_ids,
         ):
             replies_by_comment.setdefault(row['comment_id'], []).append(dict(row))
@@ -918,7 +931,11 @@ def _render_season_editor(message: str = "", error: str = "") -> str:
     template = render_template("season-editor.html")
     return template.replace("<!-- SEASON_EDITOR_CONTENT -->", content, 1)
 
-def _render_editor(selected_id: str = "", message: str = "", error: str = "") -> str:
+def _render_editor(selected_id: str = "", message: str = "", error: str = "",
+                   can_delete_comments: bool | None = None) -> str:
+    if can_delete_comments is None:
+        from .auth import has_full_member_access
+        can_delete_comments = has_full_member_access()
     posts = _load_posts()
     selected = next((post for post in posts if post.get("id") == selected_id), None)
     moderation_comments = [dict(row) for row in get_db().execute(
@@ -931,29 +948,45 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
         comment_ids = [comment['id'] for comment in moderation_comments]
         placeholders = ','.join('?' for _ in comment_ids)
         for reply in get_db().execute(
-            f'SELECT comment_id,body,created_by,created_at FROM blog_comment_replies WHERE comment_id IN ({placeholders}) ORDER BY created_at,id',
+            f'SELECT id,comment_id,body,created_by,created_at,updated_at FROM blog_comment_replies WHERE comment_id IN ({placeholders}) ORDER BY created_at,id',
             comment_ids,
         ):
             replies_by_comment.setdefault(reply['comment_id'], []).append(dict(reply))
     moderation_rows_list = []
     for comment in moderation_comments:
         post_anchor = re.sub(r'[^a-zA-Z0-9_-]', '', comment['post_id'])
-        reply_rows = ''.join(
-            f'<div class="editor-comment-reply"><strong>SURF Robotics Team</strong> · {_escape(reply["created_at"].replace("T", " ", 1))}'
-            f'<p class="editor-comment-body">{_escape(reply["body"]).replace(chr(10), "<br>")}</p></div>'
-            for reply in replies_by_comment.get(comment['id'], [])
-        ) or '<p class="editor-comment-context">No team replies yet.</p>'
+        reply_rows_list = []
+        for reply in replies_by_comment.get(comment['id'], []):
+            edited_time = (
+                f'<small class="editor-comment-context">Edited {_escape(_display_timestamp(reply["updated_at"]))}</small>'
+                if reply.get('updated_at') else ''
+            )
+            reply_rows_list.append(
+                f'<div class="editor-comment-reply"><strong>{_escape(reply["created_by"] or "SURF Robotics Team")}</strong> · {_escape(_display_timestamp(reply["created_at"]))}{edited_time}'
+                f'<p class="editor-comment-body">{_escape(reply["body"]).replace(chr(10), "<br>")}</p>'
+                f'<details class="editor-reply-edit"><summary>Edit reply</summary>'
+                f'<form action="/manage-blog-comment" method="post" class="editor-comment-reply-form editor-comment-edit-form">'
+                f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
+                f'<input type="hidden" name="reply_id" value="{_escape(reply["id"])}">'
+                f'<label>Edit team reply<textarea name="reply" maxlength="1200" rows="2" required>{_escape(reply["body"])}</textarea></label>'
+                f'<button type="submit" name="action" value="edit_reply">Save reply</button></form></details></div>'
+            )
+        reply_rows = ''.join(reply_rows_list) or '<p class="editor-comment-context">No team replies yet.</p>'
+        delete_comment_link = (
+            f'<div class="editor-comment-actions"><a class="editor-button" href="/blog/comment/delete?id={_escape(comment["id"])}">Delete</a></div>'
+            if can_delete_comments else ''
+        )
         moderation_rows_list.append(
             f'<article class="editor-comment-row"><div class="editor-comment-heading">'
             f'<strong>{_escape(comment["display_name"])}</strong><span class="editor-comment-status approved">Published</span></div>'
-            f'<p class="editor-comment-context">On <a href="/blog#post-{_escape(post_anchor)}">{_escape(comment.get("post_title") or "Deleted post")}</a> · {_escape(comment["created_at"].replace("T", " ", 1))}</p>'
+            f'<p class="editor-comment-context">On <a href="/blog#post-{_escape(post_anchor)}">{_escape(comment.get("post_title") or "Deleted post")}</a> · {_escape(_display_timestamp(comment["created_at"]))}</p>'
             f'<p class="editor-comment-body">{_escape(comment["body"]).replace(chr(10), "<br>")}</p>'
             f'{reply_rows}'
             f'<form action="/manage-blog-comment" method="post" class="editor-comment-reply-form">'
             f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
             f'<label>Reply as SURF Robotics Team<textarea name="reply" maxlength="1200" rows="2" placeholder="Write a reply to this comment" required></textarea></label>'
             f'<button type="submit" name="action" value="reply">Post reply</button></form>'
-            f'<div class="editor-comment-actions"><a class="editor-button" href="/blog/comment/delete?id={_escape(comment["id"])}">Delete</a></div></article>'
+            f'{delete_comment_link}</article>'
         )
     moderation_rows = ''.join(moderation_rows_list) or '<p>No comments to review.</p>'
     def value(key: str, default: str = "") -> str:
@@ -1006,7 +1039,7 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
     content = f"""{notice}
       <section class="editor-panel editor-comment-moderation" id="blog-comments" aria-label="Comment moderation">
         <h2>Comment management</h2>
-        <p>Comments appear on the public blog as soon as they are submitted. Reply as SURF Robotics Team or delete comments.</p>
+        <p>{'Comments appear on the public blog as soon as they are submitted. Reply as SURF Robotics Team or delete comments.' if can_delete_comments else 'Comments appear on the public blog as soon as they are submitted. Reply as SURF Robotics Team below.'}</p>
         <div class="editor-comment-list">{moderation_rows}</div>
       </section>
       <section class="editor-panel" aria-label="Post form">
