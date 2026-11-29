@@ -9,6 +9,33 @@ from flask import abort, g, redirect, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 from .db import get_db
 
+FULL_ACCESS_EMAILS = frozenset({
+    'attygt520@gmail.com', 'isaacjinxi@gmail.com', 'jason38180202@gmail.com',
+    'robinsonlbz2014@gmail.com', 'lucas.pan.w@gmail.com',
+})
+def has_full_member_access(user=None):
+    user = user if user is not None else g.get('user')
+    email = str(user.get('email', '')).strip().lower() if user else ''
+    return email in FULL_ACCESS_EMAILS
+
+
+def basic_member_path_allowed(path, method, user):
+    if path in {'/team', '/team.html', '/members', '/members.html', '/logout'}:
+        return True
+    if path in {'/materials', '/materials.html', '/materials/request', '/materials/export'}:
+        return method == 'GET'
+    if path == '/submit-material':
+        return method == 'POST'
+    if path in {'/outreach-responses', '/outreach-responses.html'}:
+        return method == 'GET'
+    if path == '/delete-outreach-response':
+        return method == 'POST'
+    if path in {'/whiteboard', '/whiteboard.html'}:
+        return method == 'GET'
+    if path == '/api/whiteboard':
+        return method in {'GET', 'PUT'}
+    return False
+
 
 def csrf_token():
     if 'csrf' not in session:
@@ -20,10 +47,12 @@ def load_principals():
     db = get_db()
     g.user = None
     g.admin = False
+    g.member_full_access = False
     if session.get('user_id'):
         row = db.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone()
-        if row and row['password_hash'] and not row['disabled'] and str(row['session_version']) == str(session.get('user_version')):
+        if row and not row['disabled'] and str(row['session_version']) == str(session.get('user_version')):
             g.user = dict(row)
+            g.member_full_access = has_full_member_access(g.user)
     if 'admin_version' in session:
         row = db.execute('SELECT session_version FROM administrators WHERE id=1').fetchone()
         g.admin = bool(row and row[0] == session['admin_version'])
@@ -36,6 +65,8 @@ def member_required(function):
             if request.path.startswith('/api/'):
                 abort(401, 'Please sign in again.')
             return redirect('/team')
+        if not has_full_member_access(g.user) and not basic_member_path_allowed(request.path.rstrip('/') or '/', request.method, g.user):
+            abort(403, 'This feature is limited to the five designated website editors.')
         return function(*args, **kwargs)
     return wrapped
 

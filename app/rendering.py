@@ -953,9 +953,7 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "") ->
             f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
             f'<label>Reply as SURF Robotics Team<textarea name="reply" maxlength="1200" rows="2" placeholder="Write a reply to this comment" required></textarea></label>'
             f'<button type="submit" name="action" value="reply">Post reply</button></form>'
-            f'<form action="/manage-blog-comment" method="post" class="editor-comment-actions">'
-            f'<input type="hidden" name="id" value="{_escape(comment["id"])}">'
-            f'<button type="submit" name="action" value="delete" data-confirm="Delete this comment permanently?">Delete</button></form></article>'
+            f'<div class="editor-comment-actions"><a class="editor-button" href="/blog/comment/delete?id={_escape(comment["id"])}">Delete</a></div></article>'
         )
     moderation_rows = ''.join(moderation_rows_list) or '<p>No comments to review.</p>'
     def value(key: str, default: str = "") -> str:

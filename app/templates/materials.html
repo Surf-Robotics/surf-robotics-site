@@ -52,6 +52,7 @@
     .materials-export { align-self: end; }
     .materials-bulk { position: sticky; top: calc(var(--nav-h, 0px) + 8px); z-index: 6; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 8px; border: 1px solid #cbd3d8; border-radius: 3px; background: white; box-shadow: 0 3px 10px rgb(20 40 50 / 12%); }
     .materials-bulk form { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0; }
+    .materials-bulk form[hidden], .materials-bulk button[hidden] { display: none !important; }
     .materials-bulk label { display: grid; gap: 3px; font-size: .8rem; font-weight: 700; }
     .materials-bulk select { min-width: 135px; min-height: 32px; padding: 5px 7px; }
     .materials-bulk-hint { flex-basis: 100%; margin: 0; color: var(--text-mid); font-size: .78rem; }
@@ -74,12 +75,12 @@
 <a class="materials-button" href="/materials/request">New parts request</a>
 <a class="materials-button materials-export" href="/materials/export">Download CSV</a>
 </div>
-<div class="materials-bulk">
-<form id="materials-bulk-form" action="/update-materials-bulk" method="post">
+<div class="materials-bulk" data-can-edit="<!-- MATERIALS_CAN_EDIT -->">
+<form id="materials-bulk-form" action="/update-materials-bulk" method="post" <!-- MATERIALS_EDIT_HIDDEN --> >
 <label>Set selected rows to<select name="ordered" required><option value="">Choose status</option><option>Yes</option><option>No</option><option>Out of stock</option><option>Declined</option></select></label>
 <button type="submit" disabled>Apply</button>
 </form>
-<button id="materials-edit-selected" type="button" disabled>Edit response</button>
+<button id="materials-edit-selected" type="button" disabled <!-- MATERIALS_EDIT_HIDDEN --> >Edit response</button>
 <button id="materials-clear-selection" type="button">Clear selection</button>
 <p class="materials-selection-summary" id="materials-selection-summary" aria-live="polite">Select quantity cells to see their sum.</p>
 <p class="materials-bulk-hint" id="materials-bulk-hint" role="status">Drag across cells to select a range. Double-click text cells; click an Ordered? cell once.</p>
@@ -109,6 +110,7 @@
       const editSelected = document.getElementById('materials-edit-selected');
       const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
       const statusOptions = ['Yes', 'No', 'Out of stock', 'Declined'];
+      const canEdit = shell.dataset.canEdit === 'true';
       const widthStorageKey = 'surf-materials-column-widths-v1';
       const headers = Array.from(table.querySelectorAll('thead th'));
       const colgroup = document.createElement('colgroup');
@@ -411,10 +413,11 @@
           return;
         }
         const statusCell = event.target.closest('td[data-field="ordered"]');
-        if (statusCell && !dragMoved) beginEdit(statusCell, true);
+        if (canEdit && statusCell && !dragMoved) beginEdit(statusCell, true);
         dragMoved = false;
       });
       shell.addEventListener('dblclick', event => {
+        if (!canEdit) return;
         const cell = event.target.closest('td[data-field]');
         if (!cell) return;
         event.preventDefault();

@@ -41,7 +41,7 @@ def _display_time(value: object) -> str:
     except ValueError:
         return raw
 
-def render_sheet(notice: str = "") -> str:
+def render_sheet(notice: str = "", can_edit: bool = True) -> str:
     rows = load_rows()
     rendered = []
     for row in rows:
@@ -70,7 +70,7 @@ def render_sheet(notice: str = "") -> str:
           <form action="/delete-material" method="post" onsubmit="return confirm('Delete this materials row?')">
             <input type="hidden" name="id" value="{_escape(row_id)}"><button class="materials-delete" type="submit">Delete</button>
           </form>
-        </td>'''
+        </td>''' if can_edit else '<td class="materials-actions"></td>'
         status_class = "declined" if status == "Declined" else ""
         cells.append(f'<td class="materials-editable materials-status-cell" data-field="ordered" data-value="{_escape(status)}" title="Double-click to change status"><span class="materials-status-badge {status_class}">{_escape(status)}</span></td>')
         cells.append(actions)
@@ -82,6 +82,8 @@ def render_sheet(notice: str = "") -> str:
     page = page.replace("<!-- MATERIALS_NOTICE -->", f'<p class="materials-notice" role="status">{_escape(notice)}</p>' if notice else "", 1)
     page = page.replace("<!-- MATERIALS_COUNT -->", str(len(rows)), 1)
     page = page.replace("<!-- MATERIALS_ROWS -->", body, 1)
+    page = page.replace('<!-- MATERIALS_CAN_EDIT -->', 'true' if can_edit else 'false', 1)
+    page = page.replace('<!-- MATERIALS_EDIT_HIDDEN -->', '' if can_edit else 'hidden')
     return page
 
 def render_form(row: dict | None = None, error: str = "", success: bool = False,

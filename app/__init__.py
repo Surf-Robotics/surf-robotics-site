@@ -22,6 +22,9 @@ def create_app(config=None):
     app.config.update(DATA_DIR=os.environ.get('SURF_DATA_DIR', str(ROOT / 'data')),
         MAX_CONTENT_LENGTH=101 * 1024 * 1024, MAX_MEDIA_BYTES=100 * 1024 * 1024,
         MAX_FORM_MEMORY_SIZE=1024 * 1024, MAX_FORM_PARTS=2000,
+        GOOGLE_CLIENT_ID=os.environ.get('GOOGLE_CLIENT_ID', ''),
+        GOOGLE_CLIENT_SECRET=os.environ.get('GOOGLE_CLIENT_SECRET', ''),
+        GOOGLE_REDIRECT_URI=os.environ.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback'),
         SESSION_COOKIE_NAME='surf_session', SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_SECURE=os.environ.get('SURF_COOKIE_SECURE') == '1',
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8), SECRET_KEY=os.environ.get('SURF_SESSION_SECRET'))
@@ -119,6 +122,7 @@ def create_app(config=None):
         member_page = '/edit' in path or path.startswith(('/materials','/preview','/outreach-responses','/whiteboard','/media-library','/site-editor'))
         active = '/team' if member_page else path.removesuffix('.html')
         return dict(navigation=items, active_nav=active, csrf_token=auth.csrf_token,
+            google_login_enabled=bool(current_app.config.get('GOOGLE_CLIENT_ID') and current_app.config.get('GOOGLE_CLIENT_SECRET')),
             footer=store.setting('footer', {'brand':'SURF ROBOTICS','description':'FTC Team · Coastal California','copyright':'© Surf Robotics. The FIRST® Tech Challenge Logo is a trademark of FIRST®'}),
             hide_navigation=path == '/admin-password-setter' or path == '/admin' or path.startswith('/admin/'), whiteboard_page=path.removesuffix('.html') == '/whiteboard',
             page_meta=store.page(path.strip('/').removesuffix('.html') or 'home'))

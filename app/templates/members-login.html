@@ -20,7 +20,13 @@
     .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
     .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
     .member-login-actions a { color: var(--teal); font-weight: 700; }
+    .google-login-button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 11px 16px; border: 1px solid #c6cbd1; border-radius: 6px; background: #fff; color: #202124; font: 600 1rem 'DM Sans', sans-serif; text-decoration: none; }
+    .google-login-button:hover { background: #f8f9fa; border-color: #9aa0a6; }
+    .google-login-google { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #dadce0; border-radius: 50%; color: #4285f4; font-weight: 700; }
+    .member-login-divider { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: .85rem; }
+    .member-login-divider::before, .member-login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .member-login-error { width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 12px 14px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
+    .member-login-note { width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
     @media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-form), .member-login-card .member-login-form { grid-column: 1; grid-row: auto; } }
   </style>
 {% endblock %}
@@ -36,6 +42,7 @@
 <p>Please login to continue.</p>
 <form action="/login" class="member-login-form" method="post">
 <!-- LOGIN_ERROR -->
+{% if google_login_enabled %}<a class="google-login-button" href="/auth/google"><span aria-hidden="true" class="google-login-google">G</span>Continue with Google</a><div class="member-login-divider" aria-hidden="true">or</div>{% else %}<p class="member-login-note" role="status">Google sign-in is not configured yet.</p>{% endif %}
 <label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
 <label for="password-input">Password<input autocomplete="current-password" id="password-input" name="password" required="" type="password"/></label>
 <div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="/">Back to home</a></div>

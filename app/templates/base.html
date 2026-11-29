@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/static/style.css">
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/cms.css">
+  <link rel="stylesheet" href="/static/comment-toast.css">
 </head>
 <body class="{% block body_class %}page-inner{% endblock %}">
 {% if not hide_navigation %}
@@ -18,7 +19,7 @@
   <ul class="nav-links" id="navLinks">{% for item in navigation %}<li><a href="{{ item.url }}"{% if active_nav|lower == item.url|lower %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}</ul>
 </nav>
 {% endif %}
-{% block notices %}{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="cms-flash" role="status">{{ message }}</p>{% endfor %}{% endwith %}{% endblock %}
+{% block notices %}{% with messages = get_flashed_messages(with_categories=True) %}{% for category, message in messages %}{% if category == 'blog-comment' %}<div class="comment-toast-backdrop" data-comment-toast><section class="comment-toast" role="dialog" aria-modal="true" aria-label="Blog comment update"><span class="section-eyebrow">Blog comment</span><p>{{ message }}</p><button type="button" data-dismiss-comment-toast>Continue</button></section></div>{% else %}<p class="cms-flash" role="status">{{ message }}</p>{% endif %}{% endfor %}{% endwith %}{% endblock %}
 {% block content %}{% endblock %}
 {% if not hide_navigation %}
 <footer class="footer"><div class="container footer-inner">
@@ -29,4 +30,13 @@
 {% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}
 {% endif %}
 {% block scripts %}{% endblock %}
+<script>
+  document.querySelectorAll('[data-comment-toast]').forEach(toast => {
+    const close = () => toast.remove();
+    toast.querySelector('[data-dismiss-comment-toast]')?.addEventListener('click', close);
+    toast.addEventListener('click', event => { if (event.target === toast) close(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); }, {once: true});
+    toast.querySelector('button')?.focus();
+  });
+</script>
 </body></html>

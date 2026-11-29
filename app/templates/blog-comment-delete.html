@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Confirm comment deletion{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><p class="section-eyebrow">Members only</p><h1 class="page-hero-title">Delete comment?</h1><p class="page-hero-sub">Confirm before permanently removing this comment from the public blog.</p></div></header>
+<main class="section section-sand"><div class="container cms-wrap"><section class="cms-panel" aria-label="Comment to delete"><h2>{{ comment.display_name }}</h2><p><strong>Post:</strong> {{ comment.post_title or 'Deleted post' }}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ comment.body }}</p><div class="cms-actions"><form action="/manage-blog-comment" method="post"><input type="hidden" name="id" value="{{ comment.id }}"><button type="submit" name="action" value="delete">Permanently delete comment</button></form><a class="btn btn-ghost" href="/blog/edit#blog-comments">Cancel and return</a></div></section></div></main>
+{% endblock %}

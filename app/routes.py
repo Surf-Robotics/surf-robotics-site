@@ -1,11 +1,16 @@
 """Public pages and member workflows."""
 import hashlib
 import hmac
+import json
+import os
 import re
+import secrets
 import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request as UrlRequest, urlopen
 from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session, send_from_directory
 from . import auth, materials, rendering as r, store
 from .db import get_db, storage_lock
@@ -98,7 +103,7 @@ def submit_blog_comment():
     with storage_lock():
         get_db().execute('INSERT INTO blog_comments(id,post_id,display_name,body,created_at,status) VALUES(?,?,?,?,?,?)',
                          (uuid.uuid4().hex, post_id, display_name, body, datetime.now(timezone.utc).isoformat(timespec='seconds'), 'approved'))
-    flash('Your comment is now posted.')
+    flash('Your comment is now posted.', 'blog-comment')
     return redirect('/blog#post-' + re.sub(r'[^a-zA-Z0-9_-]', '', post_id))
 
 
@@ -119,13 +124,27 @@ def manage_blog_comment():
             'INSERT INTO blog_comment_replies(id,comment_id,body,created_by,created_at) VALUES(?,?,?,?,?)',
             (uuid.uuid4().hex, comment_id, body, str(g.user.get('email', 'member')), datetime.now(timezone.utc).isoformat(timespec='seconds')),
         )
-        flash('Your reply was posted to the blog.')
+        flash('Your reply was posted to the blog.', 'blog-comment')
     elif action == 'delete':
         get_db().execute('DELETE FROM blog_comments WHERE id=?', (comment_id,))
-        flash('Comment deleted.')
+        flash('Comment deleted.', 'blog-comment')
     else:
         abort(400)
     return redirect('/blog/edit#blog-comments')
+
+
+@bp.get('/blog/comment/delete')
+@auth.member_required
+def confirm_blog_comment_delete():
+    comment_id = request.args.get('id', '')
+    comment = get_db().execute(
+        'SELECT c.id,c.display_name,c.body,c.created_at,p.title AS post_title '
+        'FROM blog_comments c LEFT JOIN posts p ON p.id=c.post_id WHERE c.id=?',
+        (comment_id,),
+    ).fetchone()
+    if not comment:
+        abort(404)
+    return render_template('blog-comment-delete.html', comment=dict(comment))
 
 
 @bp.get('/blog/edit')
@@ -209,7 +228,12 @@ def outreach(): return render_template('outreach.html')
 @bp.get('/members.html')
 def members():
     if not g.user: return login_page()
-    return render_template('content-page.html', page=store.page('team'), member_page=True)
+    page = store.page('team')
+    if not auth.has_full_member_access(g.user):
+        basic_sections = {'materials request form', 'parts spreadsheet', 'outreach responses', 'whiteboard'}
+        page = dict(page)
+        page['blocks'] = [block for block in page.get('blocks', []) if str(block.get('title', '')).strip().casefold() in basic_sections]
+    return render_template('content-page.html', page=page, member_page=True)
 
 
 def login_page(error=''):
@@ -221,6 +245,73 @@ def login():
     if auth.login_member(request.form.get('email',''), request.form.get('password','')):
         return redirect('/team')
     return login_page('Email or password was incorrect. Please try again.'), 401
+
+
+@bp.get('/auth/google')
+def google_login():
+    client_id = current_app.config.get('GOOGLE_CLIENT_ID') or os.environ.get('GOOGLE_CLIENT_ID')
+    client_secret = current_app.config.get('GOOGLE_CLIENT_SECRET') or os.environ.get('GOOGLE_CLIENT_SECRET')
+    if not client_id or not client_secret:
+        return render_template('error.html', title='Google sign-in unavailable', message='Google sign-in is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server environment.'), 503
+    state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    session['google_oauth_state'] = state
+    session['google_oauth_nonce'] = nonce
+    redirect_uri = current_app.config.get('GOOGLE_REDIRECT_URI') or os.environ.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback')
+    query = urlencode({
+        'client_id': client_id,
+        'redirect_uri': redirect_uri,
+        'response_type': 'code',
+        'scope': 'openid email profile',
+        'state': state,
+        'nonce': nonce,
+        'prompt': 'select_account',
+    })
+    return redirect('https://accounts.google.com/o/oauth2/v2/auth?' + query)
+
+
+@bp.get('/auth/google/callback')
+def google_callback():
+    state = request.args.get('state', '')
+    expected_state = session.pop('google_oauth_state', '')
+    nonce = session.pop('google_oauth_nonce', '')
+    if not expected_state or not hmac.compare_digest(state, expected_state):
+        return render_template('error.html', title='Forbidden', message='The Google sign-in request could not be verified. Please start again.'), 403
+    if request.args.get('error'):
+        return login_page('Google sign-in was canceled. Please try again.'), 401
+    code = request.args.get('code', '')
+    client_id = current_app.config.get('GOOGLE_CLIENT_ID') or os.environ.get('GOOGLE_CLIENT_ID')
+    client_secret = current_app.config.get('GOOGLE_CLIENT_SECRET') or os.environ.get('GOOGLE_CLIENT_SECRET')
+    redirect_uri = current_app.config.get('GOOGLE_REDIRECT_URI') or os.environ.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback')
+    if not code or not client_id or not client_secret:
+        return render_template('error.html', title='Google sign-in unavailable', message='Google sign-in is not configured correctly. Please use password sign-in or contact the website administrator.'), 503
+    try:
+        request_body = urlencode({
+            'code': code, 'client_id': client_id, 'client_secret': client_secret,
+            'redirect_uri': redirect_uri, 'grant_type': 'authorization_code',
+        }).encode('utf-8')
+        token_request = UrlRequest('https://oauth2.googleapis.com/token', data=request_body, headers={'Content-Type': 'application/x-www-form-urlencoded'})
+        with urlopen(token_request, timeout=10) as response:
+            token_data = json.loads(response.read(65536))
+        from google.auth.transport.requests import Request as GoogleRequest
+        from google.oauth2 import id_token
+        claims = id_token.verify_oauth2_token(token_data['id_token'], GoogleRequest(), client_id)
+    except Exception:
+        current_app.logger.exception('Google sign-in token exchange or validation failed')
+        return login_page('Google sign-in could not be verified. Please try again.'), 401
+    verified_email = claims.get('email_verified') is True or str(claims.get('email_verified', '')).lower() == 'true'
+    email = str(claims.get('email', '')).strip().lower()
+    if not verified_email or not email or not nonce or not hmac.compare_digest(str(claims.get('nonce', '')), nonce):
+        return render_template('error.html', title='Forbidden', message='Google could not verify this member account.'), 403
+    email_hash = hashlib.sha256(email.encode('utf-8')).hexdigest()
+    user = get_db().execute('SELECT * FROM users WHERE lower(email)=? OR email_hash=?', (email, email_hash)).fetchone()
+    if not user or user['disabled']:
+        return render_template('error.html', title='Forbidden', message='This Google account is not registered as a Surf Robotics member.'), 403
+    session.clear()
+    session.permanent = True
+    session['user_id'] = user['id']
+    session['user_version'] = user['session_version']
+    session['auth_method'] = 'google'
+    return redirect('/team')
 
 
 @bp.post('/logout')
@@ -301,7 +392,7 @@ def delete_response():
 def spreadsheet():
     updated=request.args.get('updated','')
     notice=f'Updated status for {updated} requests.' if updated.isdigit() and int(updated)>0 else ('Spreadsheet updated.' if request.args.get('status') else '')
-    return materials.render_sheet(notice)
+    return materials.render_sheet(notice, can_edit=auth.has_full_member_access(g.user))
 
 
 @bp.post('/update-materials-bulk')
