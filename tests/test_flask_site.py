@@ -152,6 +152,37 @@ def test_basic_members_can_manage_blog_but_not_delete_comments_or_view_activity(
         assert not get_db().execute('SELECT 1 FROM blog_comments WHERE id=?',('test-comment',)).fetchone()
 
 
+def test_shared_team_todo_list_for_all_members(website):
+    app,_,_=website
+    assert app.test_client().get('/team-todo').status_code==302
+    basic=app.test_client();login(basic,'second@example.com')
+    editor=app.test_client();login(editor)
+    for client in (basic,editor):
+        response=client.get('/team')
+        assert b'href="/team-todo"' in response.data
+        assert client.get('/team-todo').status_code==200
+
+    assert post(basic,'/team-todo/add',{'task':'Prepare the robot for inspection'}).status_code==302
+    with app.app_context():
+        task=get_db().execute('SELECT * FROM team_todos').fetchone()
+        assert task['task']=='Prepare the robot for inspection'
+        assert task['created_by']=='second@example.com'
+        ident=task['id']
+    assert b'Prepare the robot for inspection' in editor.get('/team-todo').data
+    assert post(editor,'/team-todo/toggle',{'id':ident}).status_code==302
+    with app.app_context():
+        task=get_db().execute('SELECT completed,completed_by,completed_at FROM team_todos WHERE id=?',(ident,)).fetchone()
+        assert task['completed']==1 and task['completed_by']=='attygt520@gmail.com' and task['completed_at']
+    assert b'Completed by attygt520@gmail.com' in basic.get('/team-todo').data
+    activity_page=editor.get('/member-activity').data
+    assert b'Added a team to-do item' in activity_page
+    assert b'Completed a team to-do item' in activity_page
+    assert post(basic,'/team-todo/toggle',{'id':ident}).status_code==302
+    with app.app_context():
+        task=get_db().execute('SELECT completed,completed_by,completed_at FROM team_todos WHERE id=?',(ident,)).fetchone()
+        assert task['completed']==0 and task['completed_by'] is None and task['completed_at'] is None
+
+
 def test_post_draft_media_publication_and_range(website):
     app,_,_=website;client=app.test_client();login(client)
     fields={'title':'DraftOnlyTitle','category':'Team News','excerpt':'Summary','body':'Body','date':'2026-11-21','intent':'draft','media':(png(),'photo.png')}

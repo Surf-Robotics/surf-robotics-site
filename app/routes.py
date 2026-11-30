@@ -266,6 +266,60 @@ def members():
     return render_template('content-page.html', page=page, member_page=True)
 
 
+@bp.get('/team-todo')
+@auth.member_required
+def team_todo():
+    rows = [dict(row) for row in get_db().execute(
+        'SELECT id,task,created_by,created_at,completed,completed_by,completed_at '
+        'FROM team_todos ORDER BY completed ASC,COALESCE(completed_at,created_at) DESC,id DESC'
+    )]
+    for row in rows:
+        row['created_display'] = r._display_timestamp(row['created_at'])
+        row['completed_display'] = r._display_timestamp(row['completed_at']) if row['completed_at'] else ''
+    return render_template(
+        'team-todo.html',
+        active_tasks=[row for row in rows if not row['completed']],
+        completed_tasks=[row for row in rows if row['completed']],
+    )
+
+
+@bp.post('/team-todo/add')
+@auth.member_required
+def team_todo_add():
+    task = re.sub(r'\s+', ' ', request.form.get('task', '')).strip()
+    if not task or len(task) > 300:
+        flash('Enter a to-do item with 1 to 300 characters.')
+        return redirect('/team-todo')
+    ident = uuid.uuid4().hex
+    created_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    get_db().execute(
+        'INSERT INTO team_todos(id,task,created_by,created_at) VALUES(?,?,?,?)',
+        (ident, task, str(g.user.get('email', 'team member')), created_at),
+    )
+    activity.record('team_todo_added', task)
+    flash('To-do item added.')
+    return redirect('/team-todo')
+
+
+@bp.post('/team-todo/toggle')
+@auth.member_required
+def team_todo_toggle():
+    ident = request.form.get('id', '')
+    row = get_db().execute('SELECT id,task,completed FROM team_todos WHERE id=?', (ident,)).fetchone()
+    if not row:
+        abort(404)
+    completed = not bool(row['completed'])
+    timestamp = datetime.now(timezone.utc).isoformat(timespec='seconds') if completed else None
+    actor = str(g.user.get('email', 'team member')) if completed else None
+    get_db().execute(
+        'UPDATE team_todos SET completed=?,completed_by=?,completed_at=? WHERE id=?',
+        (int(completed), actor, timestamp, ident),
+    )
+    activity.record('team_todo_completed' if completed else 'team_todo_reopened', row['task'])
+    flash('To-do item checked off.' if completed else 'To-do item reopened.')
+    return redirect('/team-todo')
+
+
 @bp.get('/member-activity')
 @auth.member_required
 def member_activity():

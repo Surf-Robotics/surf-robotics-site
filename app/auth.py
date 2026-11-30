@@ -19,6 +19,10 @@ def has_full_member_access(user=None):
 def basic_member_path_allowed(path, method, user):
     if path in {'/team', '/team.html', '/members', '/members.html', '/logout'}:
         return True
+    if path == '/team-todo':
+        return method == 'GET'
+    if path in {'/team-todo/add', '/team-todo/toggle'}:
+        return method == 'POST'
     if path in {'/blog/edit', '/blog/edit.html'}:
         return method == 'GET'
     if path in {'/publish', '/delete-post'}:

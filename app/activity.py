@@ -36,6 +36,9 @@ ACTION_LABELS = {
     'materials_status_updated': 'Updated an order status',
     'materials_bulk_updated': 'Updated several order statuses',
     'outreach_response_deleted': 'Deleted an outreach response',
+    'team_todo_added': 'Added a team to-do item',
+    'team_todo_completed': 'Completed a team to-do item',
+    'team_todo_reopened': 'Reopened a team to-do item',
 }
 
 
