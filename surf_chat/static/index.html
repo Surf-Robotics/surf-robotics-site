@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1f28">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="chat-base-path" content="__BASE_PATH__">
+  <meta name="surf-site-origin" content="__SITE_ORIGIN__">
+  <meta name="description" content="The Surf Robotics member chat. Build updates, team conversations, and announcements for FTC Team 37182.">
+  <title>Member Chat | Surf Robotics</title>
+  <link rel="canonical" href="__CHAT_URL__">
+  <link rel="icon" type="image/png" href="__BASE_PATH__/static/brand/surf-logo.png">
+  <link rel="apple-touch-icon" href="__BASE_PATH__/static/brand/surf-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="__BASE_PATH__/static/brand/surf-site.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/app.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/surf-chat.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/team.css?v=__ASSET_VERSION__">
+  <script src="__BASE_PATH__/static/richtext.js?v=__ASSET_VERSION__" defer></script>
+  <script src="__BASE_PATH__/static/app.js?v=__ASSET_VERSION__" defer></script>
+  <script src="__BASE_PATH__/static/emoji.js?v=__ASSET_VERSION__" defer></script>
+  <script src="__BASE_PATH__/static/workspace.js?v=__ASSET_VERSION__" defer></script>
+  <script src="__BASE_PATH__/static/team-ui.js?v=__ASSET_VERSION__" defer></script>
+  <script src="__BASE_PATH__/static/site-shell.js?v=__ASSET_VERSION__" defer></script>
+</head>
+<body class="page-inner chat-page">
+  <a class="skip-link" href="#main-content">Skip to chat</a>
+  <nav class="nav" aria-label="SURF Robotics navigation">
+    <a class="nav-logo" href="__SITE_ORIGIN__/"><img src="__BASE_PATH__/static/brand/surf-logo.png" alt="SURF Robotics logo" class="nav-logo-image" width="34" height="34">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="__SITE_ORIGIN__/">Home</a></li>
+      <li><a href="__SITE_ORIGIN__/about">About Us</a></li>
+      <li><a href="__SITE_ORIGIN__/season">2026&ndash;27 Season</a></li>
+      <li><a href="__SITE_ORIGIN__/outreach">Outreach &amp; Sponsors</a></li>
+      <li><a href="__SITE_ORIGIN__/robot">Robot</a></li>
+      <li><a href="__SITE_ORIGIN__/blog">Blog</a></li>
+      <li><a href="__SITE_ORIGIN__/team" class="active" aria-current="page">Members Only</a></li>
+      <li><a href="__SITE_ORIGIN__/AI">AI</a></li>
+    </ul>
+  </nav>
+  <div id="main-content" tabindex="-1">
+  <div id="auth-screen" class="auth-screen">
+    <header class="page-hero">
+      <div class="page-hero-bg"></div>
+      <div class="container"><p class="section-eyebrow">FTC TEAM 37182</p><h1 class="page-hero-title">Member Chat (BETA)</h1><p class="page-hero-sub">Build together. Stay connected.</p></div>
+    </header>
+    <main class="section section-sand member-login-section">
+      <div class="container auth-container">
+        <section class="member-login-card" aria-labelledby="member-welcome">
+          <div class="member-login-intro">
+            <p class="section-eyebrow">MEMBERS ONLY</p>
+            <h2 id="member-welcome">Your team.<br>Your workspace.</h2>
+            <p>Share progress, talk through a problem, and keep every part of the team connected.</p>
+            <a href="__SITE_ORIGIN__/team" class="member-home-link">Visit the member space</a>
+          </div>
+          <div class="member-login-auth auth-card">
+            <h2 class="session-heading">One team. One sign-in.</h2>
+            <p id="auth-session-status" class="auth-subtitle" role="status">Checking your Surf Robotics session...</p>
+            <a id="site-signin-link" class="primary-button" href="__BASE_PATH__/login">Sign in with Surf Robotics</a>
+            <button id="session-retry" type="button" class="small-action session-retry">Check sign-in again</button>
+            <p class="auth-help">Your website sign-in opens the member chat, including Google sign-in. Your chat profile is created automatically.</p>
+            <p id="auth-error" class="form-error hidden" role="alert"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer"><div class="container footer-inner">
+      <div class="footer-brand">SURF ROBOTICS<p>teamwork, effort, and integrity</p></div>
+      <nav class="footer-nav" aria-label="Footer"><a href="__SITE_ORIGIN__/">Home</a><a href="__SITE_ORIGIN__/about">About</a><a href="__SITE_ORIGIN__/season">Season</a><a href="__SITE_ORIGIN__/outreach">Outreach</a><a href="__SITE_ORIGIN__/robot">Robot</a><a href="__SITE_ORIGIN__/blog">Blog</a></nav>
+      <p class="footer-copy">&copy; 2026 Surf Robotics. The FIRST&reg; Tech Challenge Logo is a trademark of FIRST&reg;</p>
+    </div></footer>
+  </div>
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="conversation-sidebar" class="sidebar" aria-label="Conversations">
+      <div class="sidebar-top">
+        <div class="sidebar-intro"><span>MEMBERS ONLY</span><h2>Team chat</h2></div>
+        <div class="sidebar-actions">
+          <button id="new-dm-button" type="button" class="sidebar-action primary-action"><span class="action-icon">＋</span> New DM</button>
+          <button id="new-group-button" type="button" class="sidebar-action"><span class="action-icon">♧</span> Create channel</button>
+        </div>
+        <label class="search-box" for="conversation-search"><span aria-hidden="true">⌕</span><input id="conversation-search" type="search" placeholder="Search conversations" autocomplete="off"></label>
+        <div class="conversation-tabs" role="tablist" aria-label="Filter conversations">
+          <button type="button" class="conversation-tab active" data-filter="all">All</button>
+          <button type="button" class="conversation-tab" data-filter="direct">Direct</button>
+          <button type="button" class="conversation-tab" data-filter="group">Channels</button>
+        </div>
+      </div>
+      <button id="global-search-button" type="button" class="sidebar-search-action">Search all messages</button><button id="scheduled-list-button" type="button" class="sidebar-search-action">Scheduled messages</button><div id="conversation-list" class="conversation-list" aria-live="polite"></div>
+      <div class="sidebar-bottom">
+        <button id="explore-button" type="button" class="explore-button"><span aria-hidden="true">◉</span><span>Browse channels</span><span aria-hidden="true">↗</span></button>
+        <div class="profile-bar"><div id="profile-avatar" class="avatar profile-avatar" role="button" tabindex="0" title="Change profile picture" aria-label="Change profile picture"></div><input id="profile-avatar-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden><div class="profile-copy"><strong id="profile-name"></strong><small id="profile-id"></small></div><button id="settings-button" type="button" class="icon-button logout-button" title="Settings" aria-label="Settings">⚙</button><button id="logout-button" type="button" class="icon-button logout-button" title="Sign out of Surf Robotics" aria-label="Sign out of Surf Robotics">↪</button></div>
+      </div>
+    </aside>
+
+    <div id="sidebar-resizer" class="pane-resizer sidebar-resizer" role="separator" tabindex="0" aria-label="Resize conversation sidebar" aria-orientation="vertical" aria-controls="conversation-sidebar chat-content" title="Drag to resize; double-click to reset"></div>
+    <main id="chat-content" class="chat-main">
+      <div id="empty-state" class="empty-state"><div class="empty-illustration"><img src="__BASE_PATH__/static/brand/surf-logo.png" alt="" width="100" height="100"></div><span class="section-eyebrow">TEAM CHAT</span><h2>Great teams stay connected.</h2><p>Choose a conversation to share a build update, ask a question, or plan the next practice.</p><button id="empty-new-message" type="button" class="primary-button">Start a message </button></div>
+      <div id="chat-view" class="chat-view hidden">
+        <header class="chat-header"><button id="back-button" type="button" class="icon-button back-button" aria-label="Back to conversations">←</button><div id="chat-avatar" class="avatar header-avatar"></div><div class="chat-heading"><h2 id="chat-name"></h2><p id="chat-meta"></p><p id="chat-typing" class="typing-indicator hidden" aria-live="polite"></p></div><button id="search-messages-button" type="button" class="icon-button" title="Search messages" aria-label="Search messages">&#128269;</button><button id="pins-button" type="button" class="icon-button" title="Pinned messages" aria-label="Pinned messages">&#128204;</button><button id="details-button" type="button" class="header-details icon-button" title="Conversation details" aria-label="Conversation details">ⓘ</button></header>
+        <div class="workspace-grid"><section id="channel-pane" class="channel-pane">        <button id="latest-messages" type="button" class="history-banner hidden">Viewing earlier messages &middot; Back to latest &darr;</button><div id="message-scroll" class="message-scroll"><button id="load-older" type="button" class="load-older hidden">Load older messages</button><div id="message-list" class="message-list" aria-live="polite"></div></div>
+        <div class="composer-area"><div id="attachment-chip" class="attachment-chip hidden"><span aria-hidden="true">📎</span><span id="attachment-name"></span><button id="remove-attachment" type="button" aria-label="Remove attachment">×</button></div><p id="attachment-warning" class="attachment-warning hidden" role="alert"></p><form id="message-form"><div class="composer"><div id="message-input" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write a message" data-placeholder="Write a message..."></div><div class="composer-toolbar"><div class="format-tools rich-toolbar" data-editor="message-input"><button type="button" data-format="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-format="underline" title="Underline (Ctrl+U)"><u>U</u></button><button type="button" data-format="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" data-format="strikeThrough" title="Strikethrough"><s>S</s></button><label class="color-tool" title="Text color">A<input type="color" data-text-color value="#0a4a5e" aria-label="Text color"></label><button type="button" data-format="insertUnorderedList" title="Bullet list">&#8226; List</button><button type="button" data-format="dashList" title="Dash list">&#8211; List</button><button type="button" data-format="insertOrderedList" title="Numbered list">1. List</button><button type="button" id="code-button" data-code title="Code block">&lt;/&gt;</button><button id="link-button" type="button" title="Insert link" aria-label="Insert link">Link</button><button id="emoji-button" data-emoji-picker type="button" title="Emojis" aria-label="Choose an emoji" aria-haspopup="dialog" aria-expanded="false">&#9786;</button><button id="file-button" type="button" title="Attach any file" aria-label="Attach file">Attach</button><input id="file-input" type="file" hidden></div><button id="schedule-button" class="small-action" type="button" title="Send later">Schedule</button><button id="send-button" type="submit" class="send-button" title="Send message" aria-label="Send message">➤</button></div></div></form><div class="composer-caption"><span id="message-keyboard-hint">Enter to send &middot; Shift+Enter for a new line</span><span id="upload-limit-hint">Files up to 1 GB</span><span id="message-count"></span><span id="message-draft-status" class="draft-status" role="status"></span></div><div id="emoji-picker" class="emoji-picker hidden" aria-label="Choose an emoji"></div></div>
+</section><div id="thread-resizer" class="pane-resizer thread-resizer" role="separator" tabindex="0" aria-label="Resize thread pane" aria-orientation="vertical" aria-controls="channel-pane thread-panel" title="Drag to resize; double-click to reset"></div><aside id="thread-panel" class="thread-panel hidden" aria-label="Message thread"><header class="thread-header"><h2>Thread</h2><button id="close-thread" type="button" class="icon-button" aria-label="Close thread">&times;</button></header><div id="thread-scroll" class="thread-scroll"><div id="thread-root"></div><div id="thread-messages" aria-live="polite"></div><button id="thread-more" class="small-action hidden" type="button">Load more replies</button></div><form id="thread-form" class="thread-composer"><div id="thread-attachment" class="attachment-chip hidden"><span id="thread-file-name"></span><button type="button" id="remove-thread-file" aria-label="Remove attachment">&times;</button></div><p id="thread-attachment-warning" class="attachment-warning hidden" role="alert"></p><div id="thread-input" class="rich-editor" contenteditable="true" role="textbox" aria-label="Reply in thread" aria-multiline="true" data-placeholder="Reply in thread..."></div><div class="rich-toolbar" data-editor="thread-input"><button type="button" data-format="bold" title="Bold"><b>B</b></button><button type="button" data-format="underline" title="Underline"><u>U</u></button><button type="button" data-format="italic" title="Italic"><i>I</i></button><button type="button" data-format="strikeThrough" title="Strikethrough"><s>S</s></button><label class="color-tool" title="Text color">A<input type="color" data-text-color value="#0a4a5e" aria-label="Thread text color"></label><button type="button" data-format="insertUnorderedList" title="Bullet list">&#8226;</button><button type="button" data-format="dashList" title="Dash list">?</button><button type="button" data-format="insertOrderedList" title="Numbered list">1.</button><button type="button" data-code title="Code block">&lt;/&gt;</button><button type="button" data-link title="Insert link">Link</button><button type="button" data-emoji-picker title="Emojis" aria-label="Choose an emoji for thread reply" aria-haspopup="dialog" aria-expanded="false">&#9786;</button><button id="thread-file-button" type="button">Attach</button><input id="thread-file-input" type="file" hidden></div><div class="thread-send-actions"><button id="thread-schedule" type="button" class="small-action">Schedule</button><button type="submit" class="primary-button">Reply</button></div><p id="thread-draft-status" class="draft-status" role="status"></p><p id="thread-keyboard-hint" class="field-hint">Enter to send &middot; Shift+Enter for a new line</p></form></aside></div>
+      </div>
+      <section id="settings-view" class="settings-view hidden">
+        <header class="settings-header"><button id="settings-back" type="button" class="icon-button settings-back" aria-label="Back to messages">←</button><div><span class="modal-kicker">YOUR ACCOUNT</span><h1>Settings</h1></div></header>
+        <p id="settings-status" class="settings-status hidden" role="status"></p>
+        <button id="settings-retry" type="button" class="small-action settings-retry hidden">Try again</button>
+        <fieldset id="settings-controls" class="settings-content" disabled>
+          <section class="settings-card"><div class="settings-card-heading"><div><h2>Chat profile</h2><p>Your sign-in is managed by Surf Robotics. Choose how you appear in chat.</p></div></div>
+            <button id="settings-avatar-button" type="button" class="small-action">Upload profile picture</button><form id="profile-form" class="profile-form"><label class="settings-label" for="profile-display-name">Display name</label><input id="profile-display-name" type="text" minlength="2" maxlength="40" required><label class="settings-label" for="profile-user-id">Chat user ID</label><input id="profile-user-id" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required><button type="submit" class="primary-button">Save profile</button></form>
+          </section>
+          <section class="settings-card"><div class="settings-card-heading"><div><h2>Privacy</h2><p>Choose what people can see about you.</p></div><span class="settings-symbol">◉</span></div>
+            <label class="settings-toggle-row"><span><strong>Share my basic profile by link</strong><small>Optional: anyone with this link can see only your display name and chat ID. Conversations stay members only.</small></span><input id="anonymous-toggle" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+            <div id="profile-link-row" class="profile-link-row hidden"><span id="profile-link-text"></span><button id="copy-profile-link" type="button" class="small-action">Copy link</button></div>
+          </section>
+          <section class="settings-card"><div class="settings-card-heading"><div><h2>Appearance</h2><p>Make Surf Robotics Chat feel like yours.</p></div><span class="settings-symbol">✦</span></div>
+            <label class="settings-label" for="theme-select">Display layout</label><select id="theme-select" class="settings-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+            <div class="settings-label theme-color-label">Theme color</div><div class="accent-options"><button type="button" data-accent="purple" aria-label="Surf teal theme" title="Surf teal"></button><button type="button" data-accent="blue" aria-label="Ocean theme" title="Ocean"></button><button type="button" data-accent="green" aria-label="Green theme" title="Green"></button><button type="button" data-accent="coral" aria-label="Coral theme" title="Coral"></button></div>
+          </section>
+          <section class="settings-card"><div class="settings-card-heading"><div><h2>Messages</h2><p>Choose how Enter works in channels and threads.</p></div></div>
+            <label class="settings-label" for="enter-key-behavior">When I press Enter / Return</label><select id="enter-key-behavior" class="settings-select"><option value="send">Send the message</option><option value="newline">Start a new line</option></select>
+            <p class="field-hint">Shift+Enter always starts a new line. Ctrl+Enter or Cmd+Enter sends the message.</p>
+          </section>
+        </fieldset>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><span id="modal-kicker" class="modal-kicker"></span><h2 id="modal-title"></h2></div><button id="modal-close" type="button" class="icon-button modal-close" aria-label="Close">×</button></div>
+    <section id="dm-modal" class="modal-section hidden"><p class="modal-description">Choose one or more team members for a private direct conversation.</p><label for="user-search">Find someone</label><input id="user-search" type="search" placeholder="Search names or @user_id" autocomplete="off"><div id="dm-selected" class="selected-members" aria-live="polite"></div><div id="user-results" class="modal-results"></div><button id="start-dm" class="primary-button modal-submit" type="button">Start conversation</button></section>
+    <section id="group-modal" class="modal-section hidden"><p class="modal-description">Make a place for your people to talk together.</p><form id="group-form"><label for="group-name">Channel name</label><input id="group-name" type="text" maxlength="60" placeholder="e.g. cad, drive-team, competitions" required><label for="group-description">Description <span class="optional">optional</span></label><textarea id="group-description" maxlength="500" rows="3" placeholder="What belongs in this channel?"></textarea><label class="check-row"><input id="group-announcements" type="checkbox"> Announcements only: owners and admins can post</label><label for="group-invites">Invite by user ID <span class="optional">optional</span></label><input id="group-invites" type="text" placeholder="alex, sam, taylor"><p class="field-hint">Separate multiple IDs with commas. You can invite more people later.</p><div class="visibility-options"><label class="visibility-option"><input type="radio" name="visibility" value="private"><span><strong>🔒 Private</strong><small>Only invited members can access. Members can invite or remove each other.</small></span></label><label class="visibility-option"><input type="radio" name="visibility" value="public" checked><span><strong>◉ Public</strong><small>Every enabled team member is included automatically. Website sign-in is required.</small></span></label></div><button type="submit" class="primary-button modal-submit">Create channel</button></form></section>
+    <section id="explore-modal" class="modal-section hidden"><p class="modal-description">Every enabled team member can open these channels.</p><label for="group-search">Search team channels</label><input id="group-search" type="search" placeholder="Search channels" autocomplete="off"><div id="public-results" class="modal-results"></div></section>
+    <section id="details-modal" class="modal-section hidden"><div id="details-content"></div><input id="conversation-avatar-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden><form id="invite-form" class="invite-form hidden"><label for="invite-id">Invite someone by user ID</label><div class="inline-form"><input id="invite-id" type="text" placeholder="Their unique ID" required><button type="submit" class="primary-button">Invite</button></div></form></section>
+    <section id="link-modal" class="modal-section hidden"><p class="modal-description">Add a clickable link to your message.</p><form id="link-form"><label for="link-label">Link text</label><input id="link-label" type="text" placeholder="Optional label"><label for="link-url">URL</label><input id="link-url" type="url" placeholder="https://example.com" required><button type="submit" class="primary-button modal-submit">Add link</button></form></section>
+    <section id="search-modal" class="modal-section hidden"><form id="message-search-form"><label for="message-query">Search this conversation</label><div class="inline-form"><input id="message-query" type="search" maxlength="100" placeholder="Message text or file name"><button class="primary-button" type="submit">Search</button></div></form><div class="search-filters"><label for="search-scope">Search in</label><select id="search-scope"><option value="current">This conversation</option><option value="all">All my channels and DMs</option></select><label for="search-start">From date and time</label><input id="search-start" type="datetime-local"><label for="search-end">Until date and time</label><input id="search-end" type="datetime-local"><small>Dates and times use your device timezone.</small><button id="apply-search-filters" class="small-action" type="button">Apply filters</button></div><div id="message-search-results" class="message-results" aria-live="polite"></div><button id="search-more" type="button" class="small-action hidden">More results</button></section><section id="pins-modal" class="modal-section hidden"><p class="modal-description">Important links, build notes, and team updates.</p><div id="pinned-results" class="message-results" aria-live="polite"></div></section><section id="code-modal" class="modal-section hidden"><form id="code-form"><label for="code-language">Language</label><select id="code-language"><option>Java</option><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option><option>TypeScript</option><option>C++</option><option>Arduino</option><option>JSON</option><option>YAML</option><option>Bash</option><option>Text</option></select><label for="code-value">Code</label><textarea id="code-value" rows="10" spellcheck="false" required></textarea><button type="submit" class="primary-button modal-submit">Insert code block</button></form></section>
+<section id="schedule-modal" class="modal-section hidden"><form id="schedule-form"><p>Send this message later, even when your browser is closed.</p><label for="schedule-time">Send on (your local time)</label><input id="schedule-time" type="datetime-local" required><button type="submit" class="primary-button modal-submit">Schedule message</button></form></section>
+<section id="scheduled-modal" class="modal-section hidden"><div id="scheduled-results" aria-live="polite"></div></section>
+<section id="preview-modal" class="modal-section hidden"><div id="preview-content"></div></section>
+<section id="edit-modal" class="modal-section hidden"><form id="edit-message-form"><div id="edit-message-editor" class="rich-editor" contenteditable="true" role="textbox" aria-label="Edit message" aria-multiline="true"></div><div class="rich-toolbar" data-editor="edit-message-editor"><button type="button" data-format="bold" title="Bold"><b>B</b></button><button type="button" data-format="underline" title="Underline"><u>U</u></button><button type="button" data-format="italic" title="Italic"><i>I</i></button><button type="button" data-format="strikeThrough" title="Strikethrough"><s>S</s></button><label class="color-tool" title="Text color">A<input type="color" data-text-color value="#0a4a5e" aria-label="Edit text color"></label><button type="button" data-format="insertUnorderedList" title="Bullet list">&#8226;</button><button type="button" data-format="dashList" title="Dash list">?</button><button type="button" data-format="insertOrderedList" title="Numbered list">1.</button><button type="button" data-code>&lt;/&gt;</button><button type="button" data-link>Link</button><button type="button" data-emoji-picker title="Emojis" aria-label="Choose an emoji for edited message" aria-haspopup="dialog" aria-expanded="false">&#9786;</button></div><button type="submit" class="primary-button modal-submit">Save changes</button></form></section><p id="modal-error" class="form-error hidden" role="alert"></p>
+  </div></div>
+  <dialog id="profile-onboarding" aria-labelledby="onboarding-title"><form id="onboarding-form"><p class="section-eyebrow">WELCOME TO TEAM CHAT</p><h2 id="onboarding-title">Choose your display name</h2><p>This is how your teammates will see you.</p><label for="onboarding-name">Display name</label><input id="onboarding-name" type="text" minlength="2" maxlength="40" autocomplete="nickname" required><button id="onboarding-avatar" class="small-action" type="button">Upload a profile picture (optional)</button><p id="onboarding-error" role="alert"></p><button type="submit" class="primary-button">Continue to chat</button></form></dialog><div id="toast" class="toast hidden" role="status"></div>
+  </div>
+</body>
+</html>

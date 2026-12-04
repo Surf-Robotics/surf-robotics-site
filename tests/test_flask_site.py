@@ -106,28 +106,34 @@ def test_auth_csrf_and_password_upgrade(website):
         assert store.accounts()[0]['password_hash'].startswith('scrypt:')
 
 
-def test_basic_members_can_manage_blog_but_not_delete_comments_or_view_activity(website):
+def test_all_enabled_members_can_manage_blog_comments_and_view_activity(website):
     app,_,_=website
-    basic=app.test_client();login(basic,'second@example.com')
+    member=app.test_client();login(member,'second@example.com')
     with app.app_context():
         post_id=get_db().execute("SELECT id FROM posts WHERE status='published' ORDER BY id LIMIT 1").fetchone()[0]
         get_db().execute(
             'INSERT INTO blog_comments(id,post_id,display_name,body,created_at,status) VALUES(?,?,?,?,?,?)',
             ('test-comment',post_id,'Visitor','A team reply would be helpful.','2026-11-27T20:00:00+00:00','approved'),
         )
-    response=basic.get('/blog/edit')
+    response=member.get('/blog/edit')
     assert response.status_code==200
     assert b'action="/publish"' in response.data
     assert b'name="media" type="file"' in response.data
     assert b'action="/manage-blog-comment"' in response.data
-    assert b'/blog/comment/delete?id=' not in response.data
-    assert basic.get('/member-activity').status_code==403
-    assert post(basic,'/manage-blog-comment',{'id':'test-comment','action':'reply','reply':'Thanks for reaching out!'}).status_code==302
+    assert b'/blog/comment/delete?id=test-comment' in response.data
+    assert member.get('/member-activity').status_code==200
+    assert post(member,'/manage-blog-comment',{'id':'test-comment','action':'reply','reply':'Thanks for reaching out!'}).status_code==302
     with app.app_context():
         reply_id=get_db().execute('SELECT id FROM blog_comment_replies WHERE comment_id=?',('test-comment',)).fetchone()[0]
-    assert post(basic,'/manage-blog-comment',{'id':'test-comment','reply_id':reply_id,'action':'edit_reply','reply':'Thanks for reaching out. We will follow up soon!'}).status_code==302
-    assert post(basic,'/manage-blog-comment',{'id':'test-comment','action':'delete'}).status_code==403
-    assert basic.get('/blog/comment/delete?id=test-comment').status_code==403
+    assert post(member,'/manage-blog-comment',{'id':'test-comment','reply_id':reply_id,'action':'edit_reply','reply':'Thanks for reaching out. We will follow up soon!'}).status_code==302
+    assert member.get('/blog/comment/delete?id=test-comment').status_code==200
+    visitor=app.test_client()
+    denied=post(visitor,'/manage-blog-comment',{'id':'test-comment','action':'delete'})
+    assert denied.status_code==302 and denied.location.endswith('/team')
+    denied=visitor.get('/blog/comment/delete?id=test-comment')
+    assert denied.status_code==302 and denied.location.endswith('/team')
+    denied=visitor.get('/member-activity')
+    assert denied.status_code==302 and denied.location.endswith('/team')
     with app.app_context():
         reply=get_db().execute('SELECT body,created_by,updated_at FROM blog_comment_replies WHERE comment_id=?',('test-comment',)).fetchone()
         assert reply['body']=='Thanks for reaching out. We will follow up soon!'
@@ -137,17 +143,17 @@ def test_basic_members_can_manage_blog_but_not_delete_comments_or_view_activity(
     assert b'Edited ' in app.test_client().get('/blog').data
     assert b'Thanks for reaching out. We will follow up soon!' in app.test_client().get('/blog').data
 
-    editor=app.test_client();login(editor)
-    assert editor.get('/member-activity').status_code==200
-    assert b'second@example.com' in editor.get('/member-activity').data
-    assert b'Thanks for reaching out!' in editor.get('/member-activity').data
-    assert b'Edited reply to Visitor: Thanks for reaching out. We will follow up soon!' in editor.get('/member-activity').data
-    assert b'/blog/comment/delete?id=test-comment' in editor.get('/blog/edit').data
-    assert post(editor,'/manage-blog-comment',{'id':'test-comment','reply_id':reply_id,'action':'edit_reply','reply':'Final team response.'}).status_code==302
+    teammate=app.test_client();login(teammate)
+    assert teammate.get('/member-activity').status_code==200
+    assert b'second@example.com' in teammate.get('/member-activity').data
+    assert b'Thanks for reaching out!' in teammate.get('/member-activity').data
+    assert b'Edited reply to Visitor: Thanks for reaching out. We will follow up soon!' in teammate.get('/member-activity').data
+    assert b'/blog/comment/delete?id=test-comment' in teammate.get('/blog/edit').data
+    assert post(teammate,'/manage-blog-comment',{'id':'test-comment','reply_id':reply_id,'action':'edit_reply','reply':'Final team response.'}).status_code==302
     with app.app_context():
         reply=get_db().execute('SELECT body,created_by FROM blog_comment_replies WHERE id=?',(reply_id,)).fetchone()
         assert tuple(reply)==('Final team response.','second@example.com')
-    assert post(editor,'/manage-blog-comment',{'id':'test-comment','action':'delete'}).status_code==302
+    assert post(member,'/manage-blog-comment',{'id':'test-comment','action':'delete'}).status_code==302
     with app.app_context():
         assert not get_db().execute('SELECT 1 FROM blog_comments WHERE id=?',('test-comment',)).fetchone()
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ chat_title }}{% endblock %}
+{% block body_class %}page-inner chat-page{% endblock %}
+{% block head %}
+<meta name="chat-base-path" content="{{ chat_base }}">
+<meta name="surf-site-origin" content="{{ chat_origin }}">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="canonical" href="{{ chat_origin }}{{ chat_base }}/">
+<link rel="stylesheet" href="{{ chat_base }}/static/app.css?v={{ chat_version }}">
+<link rel="stylesheet" href="{{ chat_base }}/static/surf-chat.css?v={{ chat_version }}">
+<link rel="stylesheet" href="{{ chat_base }}/static/team.css?v={{ chat_version }}">
+{{ chat_inline_styles }}
+{% endblock %}
+{% block content %}{{ chat_content }}{% endblock %}
+{% block scripts %}
+{% if chat_main %}
+<script src="{{ chat_base }}/static/richtext.js?v={{ chat_version }}"></script>
+<script src="{{ chat_base }}/static/app.js?v={{ chat_version }}"></script>
+<script src="{{ chat_base }}/static/emoji.js?v={{ chat_version }}"></script>
+<script src="{{ chat_base }}/static/workspace.js?v={{ chat_version }}"></script>
+<script src="{{ chat_base }}/static/team-ui.js?v={{ chat_version }}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Surf Robotics Chat Admin</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#26334a;background:#f5f6fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 0,#eeedff,transparent 38%),#f5f6fa}
+    main{width:min(920px,calc(100% - 32px));margin:54px auto;padding-bottom:50px}.brand{font-size:14px;color:#7d8596;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;margin-bottom:10px}
+    h1{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.lede{margin:0 0 25px;color:#788397;font-size:14px;line-height:1.55}
+    .card{background:#fff;border:1px solid #e5e8ef;border-radius:16px;padding:23px;margin:14px 0;box-shadow:0 8px 26px #2434520a}
+    h2{font-size:17px;margin:0 0 7px}p{font-size:13px;line-height:1.55;color:#7c8798;margin:0 0 16px}
+    label{display:block;font-size:12px;font-weight:700;margin:12px 0 7px;color:#455167}input{height:43px;border:1px solid #dfe3ec;border-radius:9px;padding:0 12px;width:100%;font:inherit;color:#253149;background:white}
+    input:focus{outline:3px solid #766cf01b;border-color:#8f86e9}button{border:0;border-radius:9px;padding:11px 15px;background:#655bd2;color:white;font:inherit;font-size:13px;font-weight:750;cursor:pointer;margin-top:14px}button:hover{background:#5147bf}button:disabled{opacity:.55;cursor:wait}
+    .hidden{display:none!important}.error{color:#a6374c;background:#fff0f2;border-radius:8px;padding:10px 12px;margin-top:14px}.notice{color:#296d54;background:#effaf5;border-radius:8px;padding:10px 12px;margin-top:14px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.metric{padding:17px;background:#f7f7fc;border:1px solid #ececf5;border-radius:12px}.metric span{display:block;color:#818b9d;font-size:11px;font-weight:700}.metric strong{display:block;font-size:28px;margin-top:7px;color:#2c3550}
+    .storage{width:100%;border-collapse:collapse;font-size:13px}.storage th,.storage td{text-align:left;padding:10px 8px;border-bottom:1px solid #edf0f4}.storage th{font-size:11px;color:#828da0;text-transform:uppercase;letter-spacing:.7px}.storage td:last-child,.storage th:last-child{text-align:right}.actions{display:flex;justify-content:space-between;align-items:center;gap:15px}.actions button{margin:0;background:#edf0f6;color:#455167}.actions button:hover{background:#e1e5ee}
+    .disclaimer{font-size:11px;color:#8a94a5;margin-top:10px}.reset-form{border-top:1px solid #eceef3;margin-top:18px;padding-top:9px}.admin-note{font-size:11px;color:#9ba4b1;margin-top:20px}
+    @media(max-width:600px){main{margin-top:30px}.card{padding:18px}.cards{grid-template-columns:1fr}.actions{align-items:flex-start}.storage{font-size:11px}}
+  </style>
+  <meta name="chat-base-path" content="__BASE_PATH__">
+  <link rel="icon" type="image/png" href="__BASE_PATH__/static/brand/surf-logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="__BASE_PATH__/static/brand/surf-site.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/app.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/surf-chat.css?v=__ASSET_VERSION__">
+  <script src="__BASE_PATH__/static/site-shell.js?v=__ASSET_VERSION__" defer></script>
+</head>
+<body class="page-inner chat-page admin-page">
+  <nav class="nav" aria-label="SURF Robotics navigation">
+    <a class="nav-logo" href="__SITE_ORIGIN__/"><img src="__BASE_PATH__/static/brand/surf-logo.png" alt="SURF Robotics logo" class="nav-logo-image" width="34" height="34">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="__SITE_ORIGIN__/">Home</a></li>
+      <li><a href="__SITE_ORIGIN__/about">About Us</a></li>
+      <li><a href="__SITE_ORIGIN__/season">2026&ndash;27 Season</a></li>
+      <li><a href="__SITE_ORIGIN__/outreach">Outreach &amp; Sponsors</a></li>
+      <li><a href="__SITE_ORIGIN__/robot">Robot</a></li>
+      <li><a href="__SITE_ORIGIN__/blog">Blog</a></li>
+      <li><a href="__SITE_ORIGIN__/team" class="active" aria-current="page">Members Only</a></li>
+      <li><a href="__SITE_ORIGIN__/AI">AI</a></li>
+    </ul>
+  </nav>
+  <main>
+    <div class="brand">Surf Robotics Chat · Restricted</div>
+    <h1>Admin</h1>
+    <p class="lede">Uses your Surf Robotics website administrator session.</p>
+
+    <section id="login-card" class="card">
+      <h2>Website administrator sign-in</h2>
+      <p>This page uses the existing Surf Robotics administrator session.</p>
+      <a class="primary-button" href="__SITE_ORIGIN__/admin/login">Open website admin sign-in</a>
+      <button id="admin-session-retry" type="button">Check sign-in again</button>
+      <div id="login-error" class="error hidden" role="alert"></div>
+    </section>
+
+    <div id="dashboard" class="hidden">
+      <section class="card">
+        <div class="actions"><div><h2>Account totals</h2><p>Active means accounts currently present in the database. No account IDs are listed.</p></div><button id="logout-button" type="button">Sign out</button></div>
+        <div class="cards">
+          <div class="metric"><span>Created</span><strong id="created-count">—</strong></div>
+          <div class="metric"><span>Active</span><strong id="active-count">—</strong></div>
+          <div class="metric"><span>Deleted</span><strong id="deleted-count">—</strong></div>
+        </div>
+        <h2>Uploaded storage by type</h2>
+        <table class="storage"><thead><tr><th>Type</th><th>Files</th><th>Storage</th></tr></thead><tbody id="storage-rows"></tbody></table>
+        <p id="database-size" class="disclaimer"></p>
+      </section>
+
+      <p class="admin-note">This page is intentionally unlinked from the chat interface. Access requires a valid website administrator session.</p>
+    </div>
+  </main>
+  <script>
+    const basePath = document.querySelector('meta[name="chat-base-path"]').content;
+    const $ = (selector) => document.querySelector(selector);
+    let csrfToken = null;
+    function message(selector, text) { const node = $(selector); node.textContent = text; node.classList.remove('hidden'); }
+    async function api(path, options = {}) {
+      const init = { credentials: 'same-origin', ...options };
+      if (csrfToken && init.method && init.method !== 'GET') init.headers = { ...(init.headers || {}), 'X-CSRF-Token': csrfToken };
+      if (init.body && typeof init.body !== 'string') {
+        init.headers = { 'Content-Type': 'application/json', ...(init.headers || {}) };
+        init.body = JSON.stringify(init.body);
+      }
+      let response;
+      try { response = await fetch(basePath + path, init); } catch { throw new Error('Could not reach the server.'); }
+      const data = await response.json().catch(() => ({}));
+      if (typeof data.csrf_token === 'string') csrfToken = data.csrf_token;
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed.');
+      return data;
+    }
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      const units = ['KB','MB','GB','TB']; let value = bytes / 1024; let index = 0;
+      while (value >= 1024 && index < units.length - 1) { value /= 1024; index++; }
+      return `${value.toFixed(1)} ${units[index]}`;
+    }
+    async function loadDashboard() {
+      const data = await api('/api/admin/metrics');
+      $('#created-count').textContent = data.accounts.created.toLocaleString();
+      $('#active-count').textContent = data.accounts.active.toLocaleString();
+      $('#deleted-count').textContent = data.accounts.deleted.toLocaleString();
+      const body = $('#storage-rows'); body.replaceChildren();
+      for (const [name, values] of Object.entries(data.storage)) {
+        const row = document.createElement('tr');
+        for (const value of [name[0].toUpperCase() + name.slice(1), values.files.toLocaleString(), formatBytes(values.bytes)]) {
+          const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+        }
+        body.append(row);
+      }
+      $('#database-size').textContent = `Database and SQLite journal files: ${formatBytes(data.database_bytes)}.`;
+      $('#login-card').classList.add('hidden'); $('#dashboard').classList.remove('hidden');
+    }
+    $('#admin-session-retry').addEventListener('click', () => loadDashboard().catch(error => message('#login-error', error.message, 'error')));
+    $('#logout-button').addEventListener('click', async () => {
+      try { await api('/api/admin/logout', { method: 'POST', body: {} }); location.reload(); }
+      catch (error) { message('#login-error', error.message, 'error'); }
+    });
+    loadDashboard().catch(error => message('#login-error', error.message, 'error'));
+  </script>
+</body>
+</html>

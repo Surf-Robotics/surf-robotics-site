@@ -1,0 +1,519 @@
+{
+  "custom": [
+    {
+      "name": "surf",
+      "shortcode": ":surf:",
+      "label": "Surf Robotics",
+      "keywords": "team logo badge surf robotics",
+      "asset": "brand/surf-logo.png"
+    },
+    {
+      "name": "surf_bot",
+      "shortcode": ":surf_bot:",
+      "label": "Surf bot",
+      "keywords": "robot team mascot",
+      "asset": "emojis/surf-bot.svg"
+    },
+    {
+      "name": "surf_stoked",
+      "shortcode": ":surf_stoked:",
+      "label": "Surf stoked",
+      "keywords": "cool sunglasses excited",
+      "asset": "emojis/surf-stoked.svg"
+    },
+    {
+      "name": "surf_wave",
+      "shortcode": ":surf_wave:",
+      "label": "Surf wave",
+      "keywords": "ocean surfing hello",
+      "asset": "emojis/surf-wave.svg"
+    },
+    {
+      "name": "surf_build",
+      "shortcode": ":surf_build:",
+      "label": "Surf build",
+      "keywords": "hardware wrench tools mechanical",
+      "asset": "emojis/surf-build.svg"
+    },
+    {
+      "name": "surf_code",
+      "shortcode": ":surf_code:",
+      "label": "Surf code",
+      "keywords": "software programming java html css python javascript",
+      "asset": "emojis/surf-code.svg"
+    },
+    {
+      "name": "surf_print",
+      "shortcode": ":surf_print:",
+      "label": "Surf print",
+      "keywords": "3d printing printer filament fabrication",
+      "asset": "emojis/surf-print.svg"
+    },
+    {
+      "name": "surf_ready",
+      "shortcode": ":surf_ready:",
+      "label": "Surf ready",
+      "keywords": "ready approved done check success",
+      "asset": "emojis/surf-ready.svg"
+    },
+    {
+      "name": "surf_hype",
+      "shortcode": ":surf_hype:",
+      "label": "Surf hype",
+      "keywords": "excited cheering celebrate wow",
+      "asset": "emojis/surf-hype.svg"
+    },
+    {
+      "name": "surf_oops",
+      "shortcode": ":surf_oops:",
+      "label": "Surf oops",
+      "keywords": "oops mistake debugging sorry sweat",
+      "asset": "emojis/surf-oops.svg"
+    },
+    {
+      "name": "surf_auto",
+      "shortcode": ":surf_auto:",
+      "label": "Surf auto",
+      "keywords": "autonomous robot driving navigation",
+      "asset": "emojis/surf-auto.svg"
+    },
+    {
+      "name": "surf_outreach",
+      "shortcode": ":surf_outreach:",
+      "label": "Surf outreach",
+      "keywords": "community sponsors announcement megaphone",
+      "asset": "emojis/surf-outreach.svg"
+    },
+    {
+      "name": "surf_recharge",
+      "shortcode": ":surf_recharge:",
+      "label": "Surf recharge",
+      "keywords": "battery energy power charging electrical",
+      "asset": "emojis/surf-recharge.svg"
+    },
+    {
+      "name": "surf_win",
+      "shortcode": ":surf_win:",
+      "label": "Surf win",
+      "keywords": "competition trophy victory champions",
+      "asset": "emojis/surf-win.svg"
+    },
+    {
+      "name": "surf_coffee",
+      "shortcode": ":surf_coffee:",
+      "label": "Surf coffee",
+      "keywords": "coffee caffeine late night build break",
+      "asset": "emojis/surf-coffee.svg"
+    }
+  ],
+  "regular": [
+    {
+      "emoji": "👍",
+      "label": "Thumbs up",
+      "keywords": "yes approve good",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "❤️",
+      "label": "Heart",
+      "keywords": "love thanks",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "😂",
+      "label": "Laughing tears",
+      "keywords": "lol funny laugh",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🎉",
+      "label": "Party popper",
+      "keywords": "celebrate congratulations",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🔥",
+      "label": "Fire",
+      "keywords": "great awesome",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "✅",
+      "label": "Check mark",
+      "keywords": "done ready complete",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "👀",
+      "label": "Eyes",
+      "keywords": "look watching",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🙌",
+      "label": "Raised hands",
+      "keywords": "celebrate hooray",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "😊",
+      "label": "Smiling",
+      "keywords": "happy smile",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🙏",
+      "label": "Thanks",
+      "keywords": "please pray gratitude",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "😅",
+      "label": "Sweat smile",
+      "keywords": "phew relief",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🤔",
+      "label": "Thinking",
+      "keywords": "question idea",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "😎",
+      "label": "Sunglasses",
+      "keywords": "cool",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🥳",
+      "label": "Party face",
+      "keywords": "celebration birthday",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "💪",
+      "label": "Flexed arm",
+      "keywords": "strong effort",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🤝",
+      "label": "Handshake",
+      "keywords": "team agree",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "👏",
+      "label": "Clapping",
+      "keywords": "applause",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "💯",
+      "label": "Hundred",
+      "keywords": "perfect agree",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "🚀",
+      "label": "Rocket",
+      "keywords": "launch go",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "👋",
+      "label": "Wave",
+      "keywords": "hello goodbye",
+      "group": "Frequently used"
+    },
+    {
+      "emoji": "😀",
+      "label": "Grinning",
+      "keywords": "happy smile",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😄",
+      "label": "Big smile",
+      "keywords": "happy excited",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😁",
+      "label": "Beaming",
+      "keywords": "grin teeth",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🤣",
+      "label": "Rolling laughing",
+      "keywords": "rofl lol",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😆",
+      "label": "Laughing",
+      "keywords": "haha laugh",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😍",
+      "label": "Heart eyes",
+      "keywords": "love",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🥰",
+      "label": "Smiling hearts",
+      "keywords": "love happy",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🙂",
+      "label": "Slight smile",
+      "keywords": "okay happy",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😮",
+      "label": "Surprised",
+      "keywords": "wow oh",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😭",
+      "label": "Crying",
+      "keywords": "sad tears",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😢",
+      "label": "Sad",
+      "keywords": "cry",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😴",
+      "label": "Sleeping",
+      "keywords": "tired sleep",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😬",
+      "label": "Grimacing",
+      "keywords": "awkward oops",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🤯",
+      "label": "Mind blown",
+      "keywords": "wow amazed",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🫡",
+      "label": "Salute",
+      "keywords": "yes respect",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🥹",
+      "label": "Holding tears",
+      "keywords": "please touched",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🤦",
+      "label": "Facepalm",
+      "keywords": "oops mistake",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🤷",
+      "label": "Shrug",
+      "keywords": "idk unsure",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😤",
+      "label": "Determined",
+      "keywords": "effort frustrated",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "😈",
+      "label": "Mischievous",
+      "keywords": "devil trouble",
+      "group": "Faces and feelings"
+    },
+    {
+      "emoji": "🤖",
+      "label": "Robot",
+      "keywords": "robotics bot",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🌊",
+      "label": "Wave",
+      "keywords": "surf ocean",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "⚙️",
+      "label": "Gear",
+      "keywords": "mechanical hardware",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🛠️",
+      "label": "Tools",
+      "keywords": "build hardware",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🔧",
+      "label": "Wrench",
+      "keywords": "repair fix",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🔩",
+      "label": "Nut and bolt",
+      "keywords": "hardware assembly",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "💻",
+      "label": "Laptop",
+      "keywords": "software code",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🖨️",
+      "label": "Printer",
+      "keywords": "3d printing",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🔋",
+      "label": "Battery",
+      "keywords": "power electrical",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "⚡",
+      "label": "Lightning",
+      "keywords": "power fast",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "📦",
+      "label": "Package",
+      "keywords": "parts delivery",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🏆",
+      "label": "Trophy",
+      "keywords": "competition win",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🎯",
+      "label": "Target",
+      "keywords": "goal autonomous",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🚨",
+      "label": "Alert",
+      "keywords": "important urgent",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🧠",
+      "label": "Brain",
+      "keywords": "think smart",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "📝",
+      "label": "Notes",
+      "keywords": "write planning",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "📅",
+      "label": "Calendar",
+      "keywords": "meeting event",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "⏰",
+      "label": "Alarm",
+      "keywords": "time deadline",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "☕",
+      "label": "Coffee",
+      "keywords": "break caffeine",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "💡",
+      "label": "Light bulb",
+      "keywords": "idea",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "✨",
+      "label": "Sparkles",
+      "keywords": "great celebrate",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🌟",
+      "label": "Glowing star",
+      "keywords": "star great",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "💛",
+      "label": "Yellow heart",
+      "keywords": "surf team love",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "💙",
+      "label": "Blue heart",
+      "keywords": "surf team love",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🤞",
+      "label": "Crossed fingers",
+      "keywords": "luck hope",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🦾",
+      "label": "Robot arm",
+      "keywords": "robotics strong",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "🧑‍💻",
+      "label": "Coder",
+      "keywords": "software developer",
+      "group": "Robotics and teamwork"
+    },
+    {
+      "emoji": "👎",
+      "label": "Thumbs down",
+      "keywords": "no disagree",
+      "group": "Robotics and teamwork"
+    }
+  ]
+}

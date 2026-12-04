@@ -1,5 +1,11 @@
 # Surf Robotics
 
+The local launcher and Docker image serve the website and member chat together
+through `surf_chat.asgi:app`. Member chat is at `/chat/` and uses the existing
+website login, including Google sign-in. Chat records and uploads are stored in
+`data/chat/`; include this directory in backups alongside the website data.
+See [chat integration details](surf_chat/README.md).
+
 Flask + Python sqlite3, with Jinja page layouts and vanilla JavaScript. The live
 website stores all editable content, accounts, form responses, and saved
 whiteboards in `data/site.sqlite3`. Uploaded and imported media live in

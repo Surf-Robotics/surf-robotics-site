@@ -1,0 +1,6 @@
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+python-multipart>=0.0.9,<1
+Flask>=3.1,<4
+a2wsgi>=1.10,<2
+bleach[css]>=6.2,<7
