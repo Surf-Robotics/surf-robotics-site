@@ -57,7 +57,8 @@ def create_app(config=None):
             if origin and urlsplit(origin).netloc.lower() != request.host.lower():
                 abort(403, 'Invalid request origin.')
             token = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token', '')
-            if not token or not hmac.compare_digest(str(token), str(session.get('csrf', ''))):
+            desktop_proof = request.endpoint in {'desktop_auth.start', 'desktop_auth.exchange'}
+            if not desktop_proof and (not token or not hmac.compare_digest(str(token), str(session.get('csrf', '')))):
                 abort(400, 'Your form expired. Reload the page and try again.')
             if request.endpoint in {'content.ai_request', 'admin_panel.create_archive', 'site.submit_blog_comment'}:
                 return
@@ -92,7 +93,8 @@ def create_app(config=None):
                                   httponly=True, samesite='None')
         if request.endpoint == 'site.google_callback':
             response.delete_cookie('surf_remember_device', path='/auth/google/callback', secure=True, samesite='None')
-        if request.path.startswith(('/api/', '/preview/', '/admin')) or g.get('user') or g.get('admin'):
+            response.delete_cookie('surf_desktop_google', path='/auth/google/callback', secure=True, httponly=True, samesite='None')
+        if request.path.startswith(('/api/', '/preview/', '/admin', '/auth/')) or g.get('user') or g.get('admin'):
             response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'same-origin'
@@ -146,7 +148,7 @@ def create_app(config=None):
 
     @app.errorhandler(HTTPException)
     def http_error(error):
-        if request.path.startswith('/api/'):
+        if request.path.startswith('/api/') or request.endpoint in {'desktop_auth.start', 'desktop_auth.exchange'}:
             return {'error': error.description}, error.code
         return render_template('error.html', title=str(error.code), message=error.description), error.code
 
@@ -156,8 +158,8 @@ def create_app(config=None):
             return {'error': str(error)}, 400
         return render_template('error.html', title='Could not save', message=str(error)), 400
 
-    from . import routes, edit_actions, media, content, whiteboard, commands, admin, downloads
-    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp):
+    from . import routes, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth
+    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp):
         app.register_blueprint(blueprint)
     commands.register(app)
     return app

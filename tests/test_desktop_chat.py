@@ -7,7 +7,6 @@ from itsdangerous import TimestampSigner
 import pytest
 
 from app.db import get_db
-from desktop.surf_chat import launch_command, site_origin
 from surf_chat import attach_chat
 from test_flask_site import PASSWORD, website
 
@@ -52,14 +51,3 @@ def test_desktop_session_age_is_enforced_for_chat(website, monkeypatch, remember
                                    '_permanent':True, 'remember_device':remember})
     client.cookies.set('surf_session', cookie, domain='www.surfbots.org', path='/')
     assert client.get('/chat/api/me').status_code == expected
-
-
-def test_launcher_origin_and_isolated_profile():
-    command = launch_command('https://www.surfbots.org')
-    assert '--app=https://www.surfbots.org/chat/?desktop=1' in command
-    profile = next(arg for arg in command if arg.startswith('--user-data-dir='))
-    assert 'Surf Chat' in profile
-    assert profile not in launch_command('http://localhost:8000')
-    for invalid in ('javascript:alert(1)', 'http://example.com', 'https://user:password@example.com', 'https://example.com/chat/'):
-        with pytest.raises(ValueError):
-            site_origin(invalid)

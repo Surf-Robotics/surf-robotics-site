@@ -12,7 +12,7 @@ from surf_chat import attach_chat
 from test_flask_site import website
 
 
-@pytest.mark.parametrize('platform', ['windows', 'mac'])
+@pytest.mark.parametrize('platform', ['windows', 'mac', 'mac-intel'])
 def test_release_requires_confirmation_and_downloads_packaged_zip(website, platform):
     site, _, _ = website
     client = TestClient(attach_chat(site), base_url='https://www.surfbots.org')
@@ -33,11 +33,14 @@ def test_release_requires_confirmation_and_downloads_packaged_zip(website, platf
     response = client.post(url, data={'csrf_token':token})
     assert response.status_code == 200 and response.headers['content-type'] == 'application/zip'
     assert response.headers['content-disposition'].startswith('attachment;')
-    expected = (downloads.RELEASE_DIR / downloads.RELEASES[platform]['filename']).read_bytes()
-    assert hashlib.sha256(response.content).digest() == hashlib.sha256(expected).digest()
+    metadata = downloads.release_info(platform)
+    assert hashlib.sha256(response.content).hexdigest() == metadata['sha256']
+    assert int(response.headers['Content-Length']) == len(response.content)
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         assert archive.testzip() is None
         assert ('Surf Chat.exe' if platform == 'windows' else 'Surf Chat.app/Contents/Info.plist') in archive.namelist()
+        runtime = 'resources/app.asar' if platform == 'windows' else 'Surf Chat.app/Contents/Resources/app.asar'
+        assert runtime in archive.namelist()
 
 
 def test_missing_or_unknown_download_has_no_broken_download_button(website, tmp_path, monkeypatch):

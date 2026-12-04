@@ -6,11 +6,12 @@
 <main class="section section-sand"><div class="container download-content">
   <section class="download-card download-confirm" aria-labelledby="release-title">
     <h2 id="release-title">Surf Chat for {{ release.platform }}</h2>
-    <p>{{ release.requires }} Python is not required.</p>
+    <p>{{ release.requires }} The chat engine is included in the app.</p>
     <p><strong>After downloading:</strong> {{ release.install }}</p>
     <p>Sign in with your existing Surf Robotics account. Select the 14-day option at sign-in to stay logged in on this device.</p>
-    {% if release.key == 'mac' %}
-    <p>This Mac launcher is unsigned and not notarized. macOS may require approval in Privacy &amp; Security. Opening the app on a Mac has not yet been tested.</p>
+    <p>Chat and password sign-in stay inside Surf Chat. Only Google sign-in opens your system browser, then returns you to the app.</p>
+    {% if release.key.startswith('mac') %}
+    <p>This Mac app is not Developer ID signed or notarized. macOS may require approval in Privacy &amp; Security. Opening the app on a Mac has not yet been tested.</p>
     {% else %}
     <p>This Windows app is unsigned. Windows may show a publisher warning when you open it.</p>
     {% endif %}

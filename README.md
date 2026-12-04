@@ -9,7 +9,7 @@ See [chat integration details](surf_chat/README.md).
 The Windows and macOS desktop client, **Surf Chat**, connects to this same live service
 in a dedicated chat window. See [desktop setup and build instructions](desktop/README.md).
 Visitors can get either platform at `/surf-chat`; each download has a confirmation
-page. Release ZIPs are included in `app/releases/` for deployment.
+page. Versioned release files are included in `app/releases/` for deployment.
 
 Flask + Python sqlite3, with Jinja page layouts and vanilla JavaScript. The live
 website stores all editable content, accounts, form responses, and saved

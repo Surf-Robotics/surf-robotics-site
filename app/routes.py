@@ -332,7 +332,8 @@ def login_page(error=''):
     nonce = secrets.token_urlsafe(32)
     desktop = request.cookies.get('surf_chat_desktop') == '1'
     html = render_template('members-login.html', google_nonce=nonce,
-                           surf_chat_desktop=desktop, hide_navigation=desktop).replace(
+                           surf_chat_desktop=desktop, surf_chat_native='SurfChatDesktop/' in request.user_agent.string,
+                           hide_navigation=desktop).replace(
         '<!-- LOGIN_ERROR -->',
         '<p class="member-login-error" role="alert">'+r._escape(error)+'</p>' if error else '',
     )
@@ -379,11 +380,16 @@ def google_callback():
     user = get_db().execute('SELECT * FROM users WHERE lower(email)=? OR email_hash=?', (email, email_hash)).fetchone()
     if not user or user['disabled']:
         return render_template('error.html', title='Forbidden', message='This Google account is not registered as a Surf Robotics member.'), 403
+    from .desktop_auth import verified_google_request
+    desktop_request = verified_google_request(nonce)
     session.clear()
     session.permanent = True
     session['user_id'] = user['id']
     session['user_version'] = user['session_version']
     session['auth_method'] = 'google'
+    if desktop_request:
+        session['desktop_google_verified'] = desktop_request
+        return redirect('/auth/desktop/approve/' + desktop_request)
     if request.cookies.get('surf_remember_device') == '1':
         session['remember_device'] = True
     return redirect('/team')

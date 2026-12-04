@@ -16,3 +16,4 @@ tests
 *.zip
 !app/releases/*.zip
 desktop
+.tools

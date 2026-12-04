@@ -2,7 +2,7 @@
 {% block title %}{{ 'Surf Chat' if surf_chat_desktop else 'Members Only' }}{% endblock %}
 {% block head %}
 
-{% if google_login_enabled %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
+{% if google_login_enabled and not surf_chat_native %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
 
 <link href="/SURF_Logo.png" rel="icon" type="image/png"/>
 <link href="/style.css" rel="stylesheet"/>
@@ -57,7 +57,12 @@
 <p>Please login to continue.</p>
 <div class="member-login-auth">
 {% if google_login_enabled %}
+{% if surf_chat_native %}
+<button type="button" class="btn btn-primary" id="desktop-google-button">Continue with Google</button>
+<p id="desktop-google-status" class="member-login-note" role="status">Only Google sign-in opens your browser. Return here when you finish.</p>
+{% else %}
 <div id="member-google-signin-button" class="member-google-signin"></div>
+{% endif %}
 <div class="member-login-divider" aria-hidden="true">or</div>
 {% else %}<p class="member-login-note" role="status">Google sign-in is not configured yet.</p>{% endif %}
 <form action="/login" class="member-login-form" id="member-login-form" method="post">
@@ -65,17 +70,17 @@
 <label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
 <div class="member-legacy-field">
   <label for="password-input">
-    <span class="member-label-row">Password <span class="member-legacy-badge">Legacy</span></span>
+    <span class="member-label-row">Password {% if not surf_chat_native %}<span class="member-legacy-badge">Legacy</span>{% endif %}</span>
     <input autocomplete="current-password" id="password-input" name="password" required="" type="password"/>
   </label>
 </div>
-<div class="member-legacy-warning" id="legacy-warning-box" role="alert" hidden>
+{% if not surf_chat_native %}<div class="member-legacy-warning" id="legacy-warning-box" role="alert" hidden>
   <p><strong>Security Warning:</strong> Password login is legacy and unsecure. Please transition to signing in with Google.</p>
   <div class="member-legacy-warning-actions">
     <button class="member-btn-warn" id="legacy-continue-btn" type="button">Continue anyway</button>
     <button class="member-btn-warn-cancel" id="legacy-cancel-btn" type="button">Cancel</button>
   </div>
-</div>
+</div>{% endif %}
 <label class="remember-device"><input type="checkbox" id="remember-device" name="remember_device"><span>Stay logged in on this device for 14 days</span></label>
 <div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="{{ '/chat/?desktop=1' if surf_chat_desktop else '/' }}">{{ 'Back to Surf Chat' if surf_chat_desktop else 'Back to home' }}</a></div>
 </form>
@@ -129,7 +134,7 @@
   }
 })();
 </script>
-{% if google_login_enabled %}
+{% if google_login_enabled and not surf_chat_native %}
 <script>
 (() => {
   const host = document.getElementById('member-google-signin-button');

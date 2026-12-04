@@ -12,6 +12,9 @@ desktop/build/
 desktop/dist/
 desktop/*.spec
 desktop/*.ico
+desktop/node_modules/
+desktop/.cache/
+.tools/
 backups/
 *.tar.gz
 *.sqlite3

@@ -13,7 +13,7 @@ state.historyMode = false;
 state.searchCursor = null;
 state.searchQuery = '';
 state.lookupRequest = 0;
-state.uploadPolicy = {max_file_bytes:1024 * 1024 * 1024, temporary_file_bytes:25 * 1024 * 1024, retention_days:14};
+state.uploadPolicy = {max_file_bytes:1024 * 1024 * 1024};
 
 function activeConversation() { return state.conversations.find(item => item.id === state.activeId); }
 function managesGroup(conversation = activeConversation()) {
@@ -871,6 +871,7 @@ function bindEvents() {
   $('#session-retry').addEventListener('click', resumeSiteSession);
   $('#profile-form').addEventListener('submit', saveProfile);
   $('#logout-button').addEventListener('click', async () => {
+    await SurfWorkspace.flushVisibleDrafts();
     try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* clear local view anyway */ }
     showAuth();
   });

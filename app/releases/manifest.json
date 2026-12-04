@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "self_contained": true,
+  "releases": {
+    "windows": {
+      "filename": "Surf Chat Windows.zip",
+      "parts": [
+        "2.0.0/windows.zip.001",
+        "2.0.0/windows.zip.002",
+        "2.0.0/windows.zip.003",
+        "2.0.0/windows.zip.004"
+      ],
+      "size": 160146656,
+      "sha256": "7b87bb9486858a72f227dd044ac640cd9641261fc246517f0799afad9b651418"
+    },
+    "mac": {
+      "filename": "Surf Chat Mac.zip",
+      "parts": [
+        "2.0.0/mac.zip.001",
+        "2.0.0/mac.zip.002",
+        "2.0.0/mac.zip.003"
+      ],
+      "size": 124055014,
+      "sha256": "8c59f022395da7a30c298e9608e5462b3fe1e7af45e52c3c5ccdc97de210057e"
+    },
+    "mac-intel": {
+      "filename": "Surf Chat Mac Intel.zip",
+      "parts": [
+        "2.0.0/mac-intel.zip.001",
+        "2.0.0/mac-intel.zip.002",
+        "2.0.0/mac-intel.zip.003"
+      ],
+      "size": 128512488,
+      "sha256": "2a74f1319d2ff1d7f048eacadc90d242f214bc5028f2904ff93665ab0b39d523"
+    }
+  }
+}

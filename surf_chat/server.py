@@ -32,8 +32,6 @@ ROOT = Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
 CUSTOM_EMOJI_CODES = frozenset(item["shortcode"] for item in json.loads(
     (STATIC_DIR / "emoji-catalog.json").read_text(encoding="utf-8"))["custom"])
-TEMPORARY_FILE_BYTES = 25 * 1024 * 1024
-FILE_RETENTION_DAYS = 14
 USER_ID_RE = re.compile(r"^[a-zA-Z0-9_]{3,24}$")
 
 
@@ -119,8 +117,7 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
     if max_file_mb < 25:
         raise ValueError('CHAT_MAX_FILE_MB must be at least 25.')
     max_file_bytes = max_file_mb * 1024 * 1024
-    upload_policy = {'max_file_bytes':max_file_bytes, 'temporary_file_bytes':TEMPORARY_FILE_BYTES,
-                     'retention_days':FILE_RETENTION_DAYS}
+    upload_policy = {'max_file_bytes':max_file_bytes}
     parsed_origin = urlparse(site_origin)
     if parsed_origin.scheme not in ("http", "https") or not parsed_origin.netloc or parsed_origin.path or parsed_origin.query or parsed_origin.fragment:
         raise ValueError("CHAT_SITE_ORIGIN must be an HTTP or HTTPS origin without a path.")
@@ -443,8 +440,8 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
                 "preview_kind": ('image' if (row['file_type'] or '').startswith('image/') else preview_kind(row['file_name'], b'%PDF-' if row['file_type']=='application/pdf' else b'')[0]),
                 "preview_url": app_url(f"/api/attachments/{row['id']}?preview=true"),
                 "text_preview_url": app_url(f"/api/attachments/{row['id']}/preview"),
-                "expires_at": row['file_expires_at'],
-                "expired": bool(row['file_expires_at'] and row['file_expires_at'] <= now())
+                "expires_at": row['file_expires_at'] if not row['file_path'] else None,
+                "expired": bool(not row['file_path'] and row['file_expires_at'] and row['file_expires_at'] <= now())
             } if row["file_name"] else None)
         }
 
@@ -517,8 +514,7 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
                         member_row=member_row, can_manage=can_manage, require_posting=require_posting,
                         refresh_group=refresh_group,
                         serialize_message=serialize_message, serialize_conversation=serialize_conversation,
-                        sockets=sockets, uploads=uploads, max_file_bytes=max_file_bytes, image_type=image_type,
-                        temporary_file_bytes=TEMPORARY_FILE_BYTES, retention_seconds=FILE_RETENTION_DAYS * 86400)
+                        sockets=sockets, uploads=uploads, max_file_bytes=max_file_bytes, image_type=image_type)
     app.state.dispatch_due = team.dispatch_due
 
     @app.middleware("http")

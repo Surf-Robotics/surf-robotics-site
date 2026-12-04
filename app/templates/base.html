@@ -10,7 +10,7 @@
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/cms.css">
   <link rel="stylesheet" href="/static/comment-toast.css">
-  {% if terms_prompt %}<link rel="stylesheet" href="/static/editor-terms.css">{% endif %}
+  {% if terms_prompt %}<link rel="stylesheet" href="/static/editor-terms.css?v=2">{% endif %}
 </head>
 <body class="{% block body_class %}page-inner{% endblock %}">
 {% if terms_prompt %}
@@ -18,10 +18,10 @@
   <div class="editor-terms-shell">
     <header class="editor-terms-header"><p class="section-eyebrow">SURF Robotics</p><h1 id="editorTermsTitle">Website Editor Terms of Service</h1><p>Review these terms before using the team editor.</p></header>
     <section class="editor-terms-scroll" tabindex="0" aria-label="Terms of Service document">{% include "terms-document.html" %}</section>
-    <form class="editor-terms-actions" data-editor-terms-form>
+    <form class="editor-terms-actions" method="dialog" data-editor-terms-form>
       <label><input type="checkbox" name="understood" required> I have read and understand the Terms of Service.</label>
       <label><input type="checkbox" name="suppress"> Don’t show this again for 30 days on this device.</label>
-      <button type="submit" disabled>Continue to the editor</button>
+      <button type="submit" value="accepted">Accept and continue</button>
     </form>
   </div>
 </dialog>
@@ -42,8 +42,8 @@
   <p class="footer-copy">{{ footer.copyright }}</p>
 </div></footer>
 {% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}
-{% if terms_prompt %}<script src="/static/editor-terms.js" defer></script>{% endif %}
 {% endif %}
+{% if terms_prompt %}<script src="/static/editor-terms.js?v=2" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 <script>
   document.querySelectorAll('[data-comment-toast]').forEach(toast => {

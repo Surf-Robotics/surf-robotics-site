@@ -13,7 +13,6 @@ function showAuth() {
   closeThread();
   $('#profile-onboarding').close();
   showSiteAuth();
-  SurfWorkspace.clearFileCache();
 }
 
 async function startApp(user) {
@@ -95,7 +94,7 @@ async function selectConversation(id) {
   if (state.activeId !== id) closeThread();
   $('#message-count').textContent = '';
   const pending = selectTimelineConversation(id);
-  if (state.activeId === id) SurfWorkspace.restoreDraft('main');
+  SurfWorkspace.restoreDraft('main');
   await pending;
 }
 
@@ -113,7 +112,7 @@ function attachmentCard(attachment) {
   const size = document.createElement('small'); size.textContent = formatSize(attachment.size); info.append(name, size); card.append(info);
   if (attachment.expires_at) {
     const expiry = document.createElement('small'); expiry.className = 'file-expiry';
-    expiry.textContent = expired ? 'Expired · Large files are automatically deleted after 14 days.' : `Automatically deleted ${new Date(attachment.expires_at * 1000).toLocaleString()}`;
+    expiry.textContent = 'Removed under the previous file-retention policy.';
     info.append(expiry);
   }
   if (expired) { card.classList.add('file-expired'); return card; }
@@ -141,9 +140,8 @@ function validateAttachment(file) {
 
 function renderAttachmentWarning(target, file) {
   const warning = $(target === 'thread' ? '#thread-attachment-warning' : '#attachment-warning');
-  const temporary = file.size > state.uploadPolicy.temporary_file_bytes;
-  warning.textContent = temporary ? `This file exceeds ${formatSize(state.uploadPolicy.temporary_file_bytes)} and will be automatically deleted ${state.uploadPolicy.retention_days} days after upload. Teammates can download it before then.` : '';
-  warning.classList.toggle('hidden', !temporary);
+  warning.textContent = '';
+  warning.classList.add('hidden');
 }
 
 async function previewAttachment(attachment) {
@@ -811,7 +809,7 @@ async function loadScheduled() {
       const body = document.createElement('p'); body.textContent = job.body || job.file_name || 'Attachment'; card.append(heading, time, body);
       if (job.file_expires_at) {
         const expiry = document.createElement('p'); expiry.className = 'file-expiry';
-        expiry.textContent = `Attachment expires ${new Date(job.file_expires_at * 1000).toLocaleString()}`; card.append(expiry);
+        expiry.textContent = 'This attachment was removed under the previous file-retention policy.'; card.append(expiry);
       }
       if (job.error) { const error = document.createElement('p'); error.className = 'form-error'; error.textContent = job.error; card.append(error); }
       if (['queued','failed'].includes(job.status)) {

@@ -1,6 +1,6 @@
 # Surf Chat website downloads
 
-The ZIP files in this directory are versioned release artifacts served by
+The manifest and versioned file pieces in this directory hold release ZIPs served by
 `app/downloads.py` after the visitor confirms the selected platform.
 They are not in the public static directory. Normal download links lead to a
 confirmation page; the file response requires a POST with the website CSRF token.
@@ -12,7 +12,9 @@ root:
 python desktop/publish_releases.py
 ```
 
-Commit both ZIPs together with the matching website changes. The Docker image
-copies this directory with `app/`; `.dockerignore` explicitly includes these
-release ZIPs. Neither a desktop build environment nor `desktop/dist/` is needed
+Commit the manifest and every piece for Windows, Mac Apple Silicon and Mac Intel
+together with the matching website changes. The pieces keep individual Git files
+below 50 MB; the site streams the original ZIP as one download and checks sizes
+against the manifest before offering a link. The Docker image copies this
+directory with `app/`. Neither a desktop build environment nor `desktop/dist/` is needed
 on the deployed server.
