@@ -3,7 +3,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const basePath = document.querySelector('meta[name="chat-base-path"]').content;
 const appUrl = path => basePath && !path.startsWith(basePath + '/') ? basePath + path : path;
 const siteOrigin = document.querySelector('meta[name="surf-site-origin"]').content;
-const state = { me: null, conversations: [], activeId: null, messageIds: new Set(), latestId: 0, oldestId: 0, filter: 'all', file: null, replyTo: null, socket: null, poll: null, reconnect: null, selection: null, settings: null, view: 'auth', isTyping: false, typingTimeout: null, typingUsers: new Map(), typingTimers: new Map(), avatarRevision: 0 };
+const state = { me: null, conversations: [], activeId: null, messageIds: new Set(), latestId: 0, oldestId: 0, filter: 'all', file: null, replyTo: null, socket: null, poll: null, reconnect: null, selection: null, settings: null, view: 'auth', isTyping: false, typingTimeout: null, typingUsers: new Map(), typingTimers: new Map(), avatarRevision: 0, groupInviteSelection: new Map(), inviteSelection: null };
 const palette = [
   ['#e8f6fa', '#0a4a5e'], ['#e7f3ee', '#25735d'], ['#fdf0ee', '#b24738'],
   ['#dceff5', '#0d6b87'], ['#fdf8ec', '#80651e'], ['#f6e6c4', '#71591c']
@@ -508,7 +508,7 @@ function createLegacyMessageBubble(message) {
     const remove = document.createElement('button'); remove.type = 'button'; remove.dataset.action = 'delete'; remove.textContent = 'Delete';
     actions.append(remove);
   }
-  if (activeConversation()?.kind === 'direct' || managesGroup()) {
+  if (activeConversation()) {
     const pin = document.createElement('button'); pin.type = 'button'; pin.dataset.action = 'pin'; pin.dataset.pinned = String(Boolean(message.pinned));
     pin.textContent = message.pinned ? 'Unpin' : 'Pin'; actions.append(pin);
   }
@@ -773,12 +773,13 @@ function resultRow(name, subtitle, seed, action, handler) {
 async function createGroup(event) {
   event.preventDefault();
   const name = $('#group-name').value.trim();
-  const invite_ids = $('#group-invites').value.split(',').map(value => value.trim().replace(/^@/, '')).filter(Boolean);
+  const invite_ids = [...state.groupInviteSelection.values()].map(user => user.user_id);
   const is_public = $('input[name="visibility"]:checked').value === 'public';
   try {
     const result = await api('/api/groups', { method: 'POST', body: { name, invite_ids, is_public,
       description: $('#group-description').value, announcement_only: $('#group-announcements').checked } });
     $('#group-form').reset();
+    state.groupInviteSelection.clear();
     closeModal();
     await refreshConversations();
     await selectConversation(result.conversation.id);
@@ -855,10 +856,11 @@ async function changeRole(member, role) {
 
 async function inviteMember(event) {
   event.preventDefault();
-  const id = $('#invite-id').value.trim().replace(/^@/, '');
+  const members = [...(state.inviteSelection?.values() || [])];
+  if (!members.length) return;
   try {
-    await api(`/api/conversations/${state.activeId}/members`, { method: 'POST', body: { user_id: id } });
-    $('#invite-id').value = '';
+    for (const member of members) await api(`/api/conversations/${state.activeId}/members`, { method: 'POST', body: { user_id: member.user_id } });
+    state.inviteSelection.clear();
     await refreshConversations();
     renderDetails();
     toast('Invitation sent. They are now in the group.');

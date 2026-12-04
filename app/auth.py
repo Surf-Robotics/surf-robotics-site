@@ -5,9 +5,36 @@ import re
 import secrets
 import time
 from functools import wraps
+from datetime import datetime, timedelta, timezone
 from flask import abort, g, redirect, request, session
+from flask.sessions import SecureCookieSessionInterface
+from itsdangerous import BadSignature
 from werkzeug.security import check_password_hash, generate_password_hash
 from .db import get_db
+
+
+class MemberSessionInterface(SecureCookieSessionInterface):
+    """Use a short default session and extend it only when requested at sign-in."""
+    def open_session(self, app, request):
+        serializer = self.get_signing_serializer(app)
+        if serializer is None:
+            return None
+        cookie = request.cookies.get(self.get_cookie_name(app))
+        if not cookie:
+            return self.session_class()
+        try:
+            values = serializer.loads(cookie, max_age=int(timedelta(days=14).total_seconds()))
+            if not values.get('remember_device'):
+                values = serializer.loads(cookie, max_age=int(app.permanent_session_lifetime.total_seconds()))
+            return self.session_class(values)
+        except BadSignature:
+            return self.session_class()
+
+    def get_expiration_time(self, app, session):
+        if not session.permanent:
+            return None
+        lifetime = timedelta(days=14) if session.get('remember_device') else app.permanent_session_lifetime
+        return datetime.now(timezone.utc) + lifetime
 
 def has_full_member_access(user=None):
     user = user if user is not None else g.get('user')
@@ -120,7 +147,7 @@ def throttle_login():
     db.execute('INSERT INTO login_attempts VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=attempts+1', (key, now))
 
 
-def login_member(email, password):
+def login_member(email, password, remember_device=False):
     email_hash = hashlib.sha256(email.strip().lower().encode()).hexdigest()
     row = get_db().execute('SELECT * FROM users WHERE email_hash=?', (email_hash,)).fetchone()
     if not row or row['disabled'] or not password_matches(row['password_hash'], password):
@@ -130,6 +157,8 @@ def login_member(email, password):
     session.clear()
     session.permanent = True
     session['user_id'], session['user_version'] = row['id'], row['session_version']
+    if remember_device:
+        session['remember_device'] = True
     return True
 
 

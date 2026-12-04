@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Download Surf Chat{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/surf-chat-downloads.css">{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><p class="section-eyebrow">Your team, on desktop</p><h1 class="page-hero-title">Surf Chat</h1><p>Keep team conversations close. Channels, direct messages, threads, files, and pinned updates in a dedicated chat window.</p></div></header>
+<main class="section section-sand"><div class="container download-content">
+  <p class="download-intro">Connect to the same live Surf Robotics chat with your existing member account. An internet connection is required.</p>
+  <div class="download-grid">
+    {% for release in releases %}
+    <section class="download-card" aria-labelledby="download-{{ release.key }}">
+      <p class="section-eyebrow">Surf Chat for desktop</p><h2 id="download-{{ release.key }}">{{ release.platform }}</h2>
+      <p>{{ release.requires }}</p>
+      <p>{{ release.install }}</p>
+      {% if release.available %}<a class="btn btn-primary" href="{{ url_for('downloads.download', platform=release.key) }}">Download for {{ release.platform }}</a><small>ZIP · {{ release.size }} · Confirmation before download</small>
+      {% else %}<p role="status">This download is currently unavailable. Please try again later.</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+  <section class="download-browser"><h2>Prefer your browser?</h2><p>You can use the same chat without installing an app.</p><a class="btn btn-ghost" href="{{ member_chat_url|default('/chat/', true) }}">Open team chat</a></section>
+</div></main>
+{% endblock %}

@@ -103,6 +103,15 @@ shared session for chat. CSRF checks use the website session token. Chat admin
 metrics use the website administrator session at `/admin`; website password
 and account recovery remain with the website.
 
+## Surf Chat desktop app
+
+The Windows and macOS clients in [`desktop/`](../desktop/README.md) open `/chat/?desktop=1`
+in a dedicated browser app window (Edge, or Chrome on Mac). Desktop mode removes website navigation and
+footers, uses the name Surf Chat, and returns successful website sign-ins directly
+to chat. Its saved login and drafts use a separate browser profile. Deploy these
+server changes before distributing the executable. The ordinary `/chat/` website
+view retains the shared website layout.
+
 By default, chat records and uploads live in `DATA_DIR/chat/`, inside the
 website's existing persistent data directory. Include that directory in your
 backups. Set `CHAT_DATA_DIR` to preserve an existing chat data directory when

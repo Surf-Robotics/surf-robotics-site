@@ -38,7 +38,7 @@
 {% if not hide_navigation %}
 <footer class="footer"><div class="container footer-inner">
   <div class="footer-brand">{{ footer.brand }}<p>{{ footer.description }}</p></div>
-  <nav class="footer-nav" aria-label="Footer">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>
+  <nav class="footer-nav" aria-label="Footer">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}<a href="/surf-chat">Download Surf Chat</a></nav>
   <p class="footer-copy">{{ footer.copyright }}</p>
 </div></footer>
 {% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}

@@ -29,6 +29,7 @@ def create_app(config=None):
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8), SECRET_KEY=os.environ.get('SURF_SESSION_SECRET'))
     if config:
         app.config.update(config)
+    app.session_interface = auth.MemberSessionInterface()
     directory = Path(app.config['DATA_DIR']).resolve()
     app.config.update(DATA_DIR=directory, DATABASE=directory / 'site.sqlite3')
     db.initialize(directory)
@@ -89,6 +90,8 @@ def create_app(config=None):
                 cookie.startswith('surf_google_nonce=') for cookie in response.headers.getlist('Set-Cookie')):
             response.delete_cookie('surf_google_nonce', path='/auth/google/callback', secure=True,
                                   httponly=True, samesite='None')
+        if request.endpoint == 'site.google_callback':
+            response.delete_cookie('surf_remember_device', path='/auth/google/callback', secure=True, samesite='None')
         if request.path.startswith(('/api/', '/preview/', '/admin')) or g.get('user') or g.get('admin'):
             response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -153,8 +156,8 @@ def create_app(config=None):
             return {'error': str(error)}, 400
         return render_template('error.html', title='Could not save', message=str(error)), 400
 
-    from . import routes, edit_actions, media, content, whiteboard, commands, admin
-    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp):
+    from . import routes, edit_actions, media, content, whiteboard, commands, admin, downloads
+    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp):
         app.register_blueprint(blueprint)
     commands.register(app)
     return app

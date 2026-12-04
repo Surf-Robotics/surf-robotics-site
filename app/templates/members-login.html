@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Members Only{% endblock %}
+{% block title %}{{ 'Surf Chat' if surf_chat_desktop else 'Members Only' }}{% endblock %}
 {% block head %}
 
 {% if google_login_enabled %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
@@ -8,6 +8,10 @@
 <link href="/style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
+    {% if surf_chat_desktop %}
+    :root { --nav-h: 0px; }
+    body.page-inner { padding-top: 0; }
+    {% endif %}
     .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
     .member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
     .member-login-card > :not(.member-login-auth) { grid-column: 1; }
@@ -24,6 +28,8 @@
     .member-legacy-field input { border-color: #e6c200; }
     .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
     .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .member-login-form .remember-device { display: flex; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-weight: 500; }
+    .member-login-form .remember-device input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--teal); }
     .member-login-actions a { color: var(--teal); font-weight: 700; }
     .member-google-signin { display: flex; justify-content: center; min-width: 0; }
     .member-login-divider { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: .85rem; }
@@ -42,7 +48,7 @@
 {% block body_class %}page-inner{% endblock %}
 {% block content %}
 
-<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">{{ 'Surf Chat' if surf_chat_desktop else 'Member Space' }}</h1><p class="page-hero-sub">The team workspace.</p></div></header>
 <main class="section section-sand member-login-section">
 <div class="container">
 <div class="member-login-card">
@@ -70,7 +76,8 @@
     <button class="member-btn-warn-cancel" id="legacy-cancel-btn" type="button">Cancel</button>
   </div>
 </div>
-<div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="/">Back to home</a></div>
+<label class="remember-device"><input type="checkbox" id="remember-device" name="remember_device"><span>Stay logged in on this device for 14 days</span></label>
+<div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="{{ '/chat/?desktop=1' if surf_chat_desktop else '/' }}">{{ 'Back to Surf Chat' if surf_chat_desktop else 'Back to home' }}</a></div>
 </form>
 </div>
 </div>
@@ -87,6 +94,10 @@
   const warningBox = document.getElementById('legacy-warning-box');
   const continueBtn = document.getElementById('legacy-continue-btn');
   const cancelBtn = document.getElementById('legacy-cancel-btn');
+  const remember = document.getElementById('remember-device');
+  const rememberCookie = () => { document.cookie = `surf_remember_device=${remember?.checked ? '1' : '0'}; Path=/auth/google/callback; Max-Age=300; SameSite=None; Secure`; };
+  remember?.addEventListener('change', rememberCookie);
+  rememberCookie();
   const exemptEmail = 'attygt520@gmail.com';
   let warningConfirmed = false;
 

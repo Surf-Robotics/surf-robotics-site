@@ -8,6 +8,10 @@ uploads/
 data/
 .venv/
 .pytest_cache/
+desktop/build/
+desktop/dist/
+desktop/*.spec
+desktop/*.ico
 backups/
 *.tar.gz
 *.sqlite3

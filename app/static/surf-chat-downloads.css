@@ -1,0 +1,12 @@
+.download-content { max-width: 1040px; }
+.download-intro { max-width: 680px; margin-bottom: 28px; font-size: 1.1rem; }
+.download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.download-card { display: grid; align-content: start; justify-items: start; gap: 18px; padding: 32px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.download-card h2, .download-browser h2 { font-size: 2.4rem; color: var(--teal); }
+.download-card small { color: var(--text-mid); font-size: .875rem; }
+.download-card .section-eyebrow { margin: 0; }
+.download-confirm { max-width: 740px; margin: auto; }
+.download-file { overflow-wrap: anywhere; font-weight: 700; }
+.download-back { color: var(--teal); text-underline-offset: 3px; }
+.download-browser { display: grid; justify-items: start; gap: 14px; margin-top: 40px; }
+@media (max-width: 640px) { .download-grid { grid-template-columns: 1fr; } .download-card { padding: 24px; } }

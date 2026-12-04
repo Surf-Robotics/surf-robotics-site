@@ -51,6 +51,8 @@ class SurfSessionAuth:
                                  SESSION_COOKIE_SECURE=os.environ.get("SURF_COOKIE_SECURE") == "1",
                                  SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True,
                                  PERMANENT_SESSION_LIFETIME=timedelta(hours=8))
+            from app.auth import MemberSessionInterface
+            reader.session_interface = MemberSessionInterface()
             self.website = reader
         return self.website
 
@@ -98,7 +100,7 @@ class SurfSessionAuth:
 
     def revoke(self, fingerprint):
         with self.lock:
-            self.revoked[fingerprint] = time.time() + self._website().permanent_session_lifetime.total_seconds()
+            self.revoked[fingerprint] = time.time() + max(timedelta(days=14).total_seconds(), self._website().permanent_session_lifetime.total_seconds())
 
     def _is_revoked(self, fingerprint):
         with self.lock:

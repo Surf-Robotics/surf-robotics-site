@@ -271,7 +271,20 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
                         "__CHAT_URL__": escape(site_origin + base_path + "/", quote=True)}
         for placeholder, value in replacements.items():
             html = html.replace(placeholder, value)
-        native_shell = website_app is not None and request is not None
+        desktop = request is not None and (request.query_params.get('desktop') == '1' or request.cookies.get('surf_chat_desktop') == '1')
+        if desktop and name == 'index.html':
+            from bs4 import BeautifulSoup
+            document = BeautifulSoup(html, 'html.parser')
+            document.title.string = 'Surf Chat'
+            for element in document.select('body > nav.nav, footer.footer, .member-home-link'):
+                element.decompose()
+            document.body['class'].append('desktop-chat')
+            for tag, attributes in [('link', {'rel':'stylesheet', 'href':base_path + '/static/desktop.css'}),
+                                    ('script', {'src':base_path + '/static/desktop.js', 'defer':''}),
+                                    ('link', {'rel':'manifest', 'href':base_path + '/manifest.webmanifest'})]:
+                document.head.append(document.new_tag(tag, attrs=attributes))
+            html = str(document)
+        native_shell = website_app is not None and request is not None and not desktop
         if native_shell:
             from jinja2 import TemplateNotFound
             try:
@@ -525,6 +538,9 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
             if content_length.isdigit() and int(content_length) > max_file_bytes + 2 * 1024 * 1024:
                 return JSONResponse({'detail':f'Files must be {max_file_mb:,} MB or smaller.'}, status_code=413, headers={'Cache-Control':'no-store'})
         response = await call_next(request)
+        if path == '/' and request.query_params.get('desktop') == '1':
+            response.set_cookie('surf_chat_desktop', '1', max_age=31536000, path='/', httponly=True,
+                                secure=request.url.scheme == 'https', samesite='lax')
         if path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         elif path == "/" or path.startswith(("/static/", "/profile/")):
@@ -539,6 +555,14 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
     @app.get("/")
     def index(request: Request):
         return render_page("index.html", request)
+
+    @app.get('/manifest.webmanifest')
+    def desktop_manifest():
+        return JSONResponse({'id': base_path + '/?desktop=1', 'name':'Surf Chat', 'short_name':'Surf Chat',
+                             'start_url':base_path + '/?desktop=1', 'scope':base_path + '/',
+                             'display':'standalone', 'background_color':'#0d1f28', 'theme_color':'#0d1f28',
+                             'icons':[{'src':base_path + '/static/brand/surf-logo.png', 'sizes':'any', 'type':'image/png'}]},
+                            media_type='application/manifest+json')
 
     @app.get("/healthz")
     def health():
@@ -721,9 +745,9 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
         q = query.strip()
         escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         rows = db.execute("""
-            SELECT * FROM users WHERE id != ? AND (user_id LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\')
-            ORDER BY CASE WHEN user_id = ? COLLATE NOCASE THEN 0 ELSE 1 END, user_id LIMIT 100
-        """, (user["id"], f"%{escaped}%", f"%{escaped}%", q)).fetchall()
+            SELECT * FROM users WHERE id != ? AND username LIKE ? ESCAPE '\\'
+            ORDER BY username COLLATE NOCASE, id LIMIT 100
+        """, (user["id"], f"%{escaped}%")).fetchall()
         active_ids = {member['id'] for member in membership.enabled_members()}
         return {"users": [public_user(row) for row in rows if row['site_member_id'] in active_ids]}
 
@@ -768,8 +792,6 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
                           user: sqlite3.Row = Depends(current_user), db: sqlite3.Connection = Depends(get_db)):
         member_row(db, conversation_id, user["id"])
         group = db.execute("SELECT kind FROM conversations WHERE id = ?", (conversation_id,)).fetchone()
-        if group["kind"] == "group" and not can_manage(db, conversation_id, user):
-            raise HTTPException(403, "Only group owners, admins, and team moderators can pin messages.")
         row = db.execute("SELECT pinned FROM messages WHERE id = ? AND conversation_id = ?", (message_id, conversation_id)).fetchone()
         if not row:
             raise HTTPException(404, "Message not found.")

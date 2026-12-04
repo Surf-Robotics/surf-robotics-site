@@ -1,0 +1,6 @@
+:root { --nav-h: 0px; }
+body.desktop-chat { padding-top: 0; }
+.desktop-chat .app-shell { height: 100vh; height: 100dvh; max-width: none; border: 0; }
+.desktop-chat .auth-screen { min-height: 100dvh; }
+.desktop-chat .member-login-section { flex: 1; }
+.desktop-chat .member-chip { display: inline-flex; align-items: center; gap: 7px; }
