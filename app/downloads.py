@@ -10,7 +10,7 @@ RELEASE_DIR = Path(__file__).resolve().parent / 'releases'
 RELEASES = {
     'windows': {'platform':'Windows', 'filename':'Surf Chat Windows.zip',
                 'requires':'Windows 10 or 11 (64-bit). No browser installation is needed.',
-                'install':'Extract the entire ZIP to a folder, then open Surf Chat.exe. Keep all included files together.'},
+                'install':'Extract the entire ZIP to a folder, then run Install.ps1 to add Surf Chat to Windows Search and your desktop. Keep all included files together.'},
     'mac': {'platform':'Mac (Apple Silicon)', 'filename':'Surf Chat Mac.zip',
             'requires':'macOS 13 or later on an Apple Silicon Mac. No browser installation is needed.',
             'install':'Extract the ZIP in Finder, drag Surf Chat.app into Applications, then open it.'},

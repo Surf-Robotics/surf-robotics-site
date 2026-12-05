@@ -48,7 +48,7 @@
 {% block body_class %}page-inner{% endblock %}
 {% block content %}
 
-<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">{{ 'Surf Chat' if surf_chat_desktop else 'Member Space' }}</h1><p class="page-hero-sub">The team workspace.</p></div></header>
+{% if not surf_chat_desktop %}<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>{% endif %}
 <main class="section section-sand member-login-section">
 <div class="container">
 <div class="member-login-card">

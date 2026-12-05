@@ -12,10 +12,20 @@ if ($sourcePath -ne $targetPath) {
         Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse -Force
     }
 }
+$startMenu = [Environment]::GetFolderPath('Programs')
+New-Item -ItemType Directory -Path $startMenu -Force | Out-Null
 $shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Surf Chat.lnk'))
+$shortcut = $shell.CreateShortcut((Join-Path $startMenu 'Surf Chat.lnk'))
 $shortcut.TargetPath = Join-Path $destination 'Surf Chat.exe'
 $shortcut.WorkingDirectory = $destination
 $shortcut.IconLocation = "$($shortcut.TargetPath),0"
+$shortcut.Description = 'Open Surf Robotics team chat'
 $shortcut.Save()
-Write-Host 'Installed Surf Chat. Open it from the Windows Start menu.'
+$desktop = [Environment]::GetFolderPath('Desktop')
+$desktopShortcut = $shell.CreateShortcut((Join-Path $desktop 'Surf Chat.lnk'))
+$desktopShortcut.TargetPath = $shortcut.TargetPath
+$desktopShortcut.WorkingDirectory = $shortcut.WorkingDirectory
+$desktopShortcut.IconLocation = $shortcut.IconLocation
+$desktopShortcut.Description = $shortcut.Description
+$desktopShortcut.Save()
+Write-Host 'Installed Surf Chat. Search for it in Windows Start, or use the desktop shortcut.'

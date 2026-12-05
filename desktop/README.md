@@ -10,8 +10,9 @@ the same live website and database.
 
 - **Windows 10/11, 64-bit:** extract the entire Windows ZIP to a folder, then
   open **Surf Chat.exe**. Keep its DLLs, resources and other files together.
-  Optionally run the included `Install.ps1` to copy the whole app to your user
-  Programs folder and create a Start menu shortcut.
+  Run the included `Install.ps1` to copy the whole app to your user Programs
+  folder and create Start menu and desktop shortcuts. Then search for Surf Chat
+  from Windows Start.
 - **Mac, Apple Silicon:** extract **Surf Chat Mac.zip** and drag **Surf Chat.app**
   into Applications.
 - **Mac, Intel:** use **Surf Chat Mac Intel.zip** instead. Both Mac packages

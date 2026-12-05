@@ -27,7 +27,8 @@ def test_desktop_signin_returns_to_chat_without_website_navigation(website):
     assert manifest['name'] == 'Surf Chat' and manifest['display'] == 'standalone'
     login = BeautifulSoup(client.get('/chat/login').text, 'html.parser')
     assert not login.select('nav.nav, footer.footer')
-    assert login.select_one('.page-hero-title').get_text() == 'Surf Chat'
+    assert not login.select('.page-hero')
+    assert login.title.string.startswith('Surf Chat')
     token = login.select_one('meta[name="csrf-token"]')['content']
     signed_in = client.post('/login', data={'email':'attygt520@gmail.com', 'password':PASSWORD,
                                           'csrf_token':token, 'remember_device':'on'})
