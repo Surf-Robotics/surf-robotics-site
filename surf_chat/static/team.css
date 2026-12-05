@@ -24,7 +24,9 @@
 @media (pointer:coarse) { #emoji-picker button,#emoji-picker .emoji-choice { min-height:44px; } }
 .chat-authenticated > .footer { display:none; }
 .chat-authenticated .app-shell { width:100%; max-width:none; margin:0; border-inline:0; grid-template-columns:var(--sidebar-width,320px) 6px minmax(0,1fr); }
-.sidebar { min-width:0; }
+.sidebar { min-width:0; min-height:0; }
+.sidebar-top,.sidebar-search-action,.sidebar-bottom { flex:none; }
+.conversation-list { min-height:0; flex:1 1 0; overscroll-behavior:contain; }
 .pane-resizer { position:relative; align-self:stretch; flex:0 0 6px; background:#25424e; cursor:col-resize; touch-action:none; user-select:none; z-index:5; }
 .pane-resizer::before { content:''; position:absolute; inset:0 -5px; }
 .pane-resizer::after { content:''; position:absolute; width:2px; height:32px; top:calc(50% - 16px); left:2px; border-radius:2px; background:#82b2c3; opacity:.5; }
@@ -145,6 +147,6 @@
 #onboarding-error { color:#b33c34; }
 #profile-onboarding .primary-button { width:100%; }
 .chat-page button:focus-visible,.chat-page a:focus-visible { outline:2px solid var(--teal-light); outline-offset:3px; }
-@media(max-width:760px) { .pane-resizer,.thread-open:not(.narrow-thread) > .thread-resizer { display:none; } }
+@media(max-width:760px) { .pane-resizer,.thread-open:not(.narrow-thread) > .thread-resizer { display:none; }.sidebar-top { padding-top:12px; }.sidebar-intro { margin:2px 8px 12px; }.sidebar-actions { margin-bottom:12px; }.conversation-tabs { margin-top:10px; }.conversation-list { padding-top:8px; } }
 @media(max-width:760px) { .workspace-grid.thread-open .channel-pane { display:none; }.workspace-grid.thread-open .thread-panel { width:100%; border-left:0; }.rich-toolbar button { min-height:34px; }.composer-area { padding:10px; }.search-filters { grid-template-columns:1fr; }.thread-composer { padding-bottom:max(12px,env(safe-area-inset-bottom)); }.member-row { flex-wrap:wrap; } }
 @media(prefers-reduced-motion:reduce) { .chat-page * { scroll-behavior:auto!important; animation:none!important; transition:none!important; } }

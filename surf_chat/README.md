@@ -55,13 +55,14 @@ In Settings → Messages, members can make Enter start a new line instead.
 Ctrl+Enter or Cmd+Enter sends in either mode. This preference is saved with
 the member's profile and applies to channel messages and thread replies.
 
-Unsent text and formatting save automatically in this browser, separately for
-each member, conversation and thread. Drafts restore when switching chats or
-reloading, and clear after a successful send or schedule. Failed sends retain
-the draft. Selected files stay attached while navigating the open page; after
-reloading, a reminder requires reattaching the file or explicitly removing it
-before sending. If browser storage is unavailable, drafts remain in the open
-tab and the status indicates that limitation.
+Unsent text, formatting, and attached files save automatically in this browser,
+separately for each member, conversation and thread. Drafts restore when
+switching chats, reloading, or signing out and back into the same account on the
+same browser. They clear after a successful send or schedule. Failed sends
+retain the draft. Draft attachments use the browser's IndexedDB storage; files
+larger than the available browser storage quota may not be saved. If browser
+storage is unavailable, drafts remain in the open tab and the status indicates
+that limitation.
 
 Drag the divider beside the conversation list to resize it. A second divider
 resizes the thread pane when both panes fit. Widths are remembered per member
@@ -75,17 +76,10 @@ included. Removed private participants immediately lose history, search and
 attachment access.
 
 Any file format can be attached and downloaded, up to 1 GB per message by
-default. Files **over 25 MB** show a warning before sending and are automatically
-deleted **14 days after upload**. Their message text and file metadata remain,
-with an expired-file label. Smaller files do not expire. Supported images,
-PDFs, browser-supported audio/video and text/code have previews. HTML and SVG
-are previewed as escaped text. Other formats offer downloads. Profile
+default. Attachments are retained until their message is deleted. Supported
+images, PDFs, browser-supported audio/video and text/code have previews. HTML
+and SVG are previewed as escaped text. Other formats offer downloads. Profile
 pictures support PNG, JPEG, GIF and WebP up to 5 MB.
-
-Expiry is enforced on downloads and previews, and a background worker removes
-expired bytes, including after server restarts. Large scheduled attachments
-use the original upload deadline; choose a send time before that deadline.
-An attachment that expires while queued fails its scheduled delivery.
 
 Schedule channel messages or thread replies from either composer. The outbox
 shows queued, sent and failed messages and supports changing the send time or
@@ -102,6 +96,15 @@ after a successful website sign-in. Signing out from either app revokes the
 shared session for chat. CSRF checks use the website session token. Chat admin
 metrics use the website administrator session at `/admin`; website password
 and account recovery remain with the website.
+
+## Surf Chat desktop app
+
+The Windows and macOS clients in [`desktop/`](../desktop/README.md) open `/chat/?desktop=1`
+using a bundled Electron engine; no browser installation is needed for chat or password sign-in. Only Google sign-in opens the system browser. Desktop mode removes website navigation and
+footers, uses the name Surf Chat, and returns successful website sign-ins directly
+to chat. Its saved login and drafts use a separate app session. Deploy these
+server changes before distributing the executable. The ordinary `/chat/` website
+view retains the shared website layout.
 
 By default, chat records and uploads live in `DATA_DIR/chat/`, inside the
 website's existing persistent data directory. Include that directory in your

@@ -68,7 +68,10 @@ class TeamFeatures:
             if 'file_expires_at' not in {row['name'] for row in db.execute('PRAGMA table_info(scheduled_messages)')}:
                 db.execute('ALTER TABLE scheduled_messages ADD COLUMN file_expires_at INTEGER')
             for table in ('messages', 'scheduled_messages'):
-                db.execute(f'UPDATE {table} SET file_expires_at=created_at+? WHERE file_size>? AND file_expires_at IS NULL', (self.retention_seconds, self.temporary_file_bytes))
+                # Keep attachments already present on disk when removing the
+                # former large-file expiry policy. Missing bytes from files
+                # already collected by the old cleanup worker cannot be restored.
+                db.execute(f'UPDATE {table} SET file_expires_at=NULL WHERE file_path IS NOT NULL')
                 db.execute(f'CREATE INDEX IF NOT EXISTS idx_{table}_file_expiry ON {table}(file_expires_at) WHERE file_path IS NOT NULL')
             db.commit()
 
@@ -161,8 +164,7 @@ class TeamFeatures:
                     output.write(chunk)
             kind, media = preview_kind(name, header)
             media = self.image_type(header) or media
-            expires = int(time.time()) + self.retention_seconds if size > self.temporary_file_bytes else None
-            return dict(file_name=name, file_path=key, file_size=size, file_type=media, file_expires_at=expires)
+            return dict(file_name=name, file_path=key, file_size=size, file_type=media, file_expires_at=None)
         except BaseException:
             path.unlink(missing_ok=True)
             raise
@@ -191,35 +193,6 @@ class TeamFeatures:
             files.update(row[0] for row in db.execute(f'SELECT file_path FROM scheduled_messages WHERE thread_root_id IN ({placeholders}) AND file_path IS NOT NULL AND status != \'sent\'', message_ids))
         return files, message_ids
 
-    def expire_files(self):
-        """Remove expired file bytes while retaining the surrounding messages."""
-        changed = []
-        with closing(self.connect()) as db:
-            db.execute('BEGIN IMMEDIATE')
-            try:
-                stamp = int(time.time())
-                # Keep the path until unlink succeeds so a temporary filesystem
-                # error is retried on the next pass, including after a restart.
-                for table in ('messages', 'scheduled_messages'):
-                    rows = db.execute(f'SELECT id,file_path FROM {table} WHERE file_path IS NOT NULL AND file_expires_at<=?', (stamp,)).fetchall()
-                    for row in rows:
-                        try:
-                            (self.uploads / row['file_path']).unlink(missing_ok=True)
-                        except OSError:
-                            log.warning('Could not remove expired attachment; will retry', exc_info=True)
-                            continue
-                        db.execute(f'UPDATE {table} SET file_path=NULL WHERE id=?', (row['id'],))
-                        if table == 'messages':
-                            changed.append(row['id'])
-                        else:
-                            db.execute("UPDATE scheduled_messages SET status='failed',error='The attachment expired after 14 days. Create a new message to upload it again.' WHERE id=? AND status='queued'", (row['id'],))
-                messages = [self.serialize_message(db, ident) for ident in changed]
-                db.commit()
-                return messages
-            except BaseException:
-                db.rollback()
-                raise
-
     def deliver_due(self):
         events = []
         with closing(self.connect()) as db:
@@ -233,8 +206,8 @@ class TeamFeatures:
                 except HTTPException:
                     continue  # A source outage must not discard a queued message.
                 error = None
-                if job['file_expires_at'] and job['file_expires_at'] <= int(time.time()):
-                    error = 'The attachment expired after 14 days. Create a new message to upload it again.'
+                if job['file_name'] and not job['file_path']:
+                    error = 'The scheduled attachment is no longer available. Create a new message to upload it again.'
                 if not member or member['disabled'] or str(member['session_version']) != job['member_version']:
                     error = 'Your membership was disabled or revoked before delivery.'
                 db.execute('BEGIN IMMEDIATE')
@@ -264,11 +237,8 @@ class TeamFeatures:
         return events
 
     async def dispatch_due(self):
-        expired = await asyncio.to_thread(self.expire_files)
         events = await asyncio.to_thread(self.deliver_due)
         with closing(self.connect()) as db:
-            for message in expired:
-                await self.broadcast(db, message['conversation_id'], {'type': 'message_update', 'message': message})
             for message in events:
                 await self.broadcast(db, message['conversation_id'], {'type': 'message', 'message': message})
                 if message['thread_root_id']:
@@ -470,8 +440,6 @@ class TeamFeatures:
                 raise HTTPException(400, 'Choose a future date and time.')
             attachment = await f.store_file(file)
             try:
-                if scheduled_at is not None and attachment['file_expires_at'] and scheduled_at >= attachment['file_expires_at']:
-                    raise HTTPException(400, 'Files over 25 MB expire 14 days after upload. Choose an earlier send time or a smaller file.')
                 db.execute('BEGIN IMMEDIATE')
                 with db:
                     # Uploading yields control; a peer may remove the sender or
@@ -543,8 +511,6 @@ class TeamFeatures:
             if not row:
                 raise HTTPException(404, 'Attachment not found.')
             f.member_row(db, row['conversation_id'], user['id'])
-            if row['file_expires_at'] and row['file_expires_at'] <= int(time.time()):
-                raise HTTPException(410, 'This attachment expired after 14 days and is no longer available.')
             if not row['file_path']:
                 raise HTTPException(404, 'The attachment file is missing.')
             path = f.uploads / row['file_path']
@@ -606,8 +572,8 @@ class TeamFeatures:
                 raise HTTPException(404, 'Scheduled message not found.')
             f.member_row(db, row['conversation_id'], user['id'])
             f.require_posting(db, row['conversation_id'], user)
-            if row['file_expires_at'] and payload.scheduled_at >= row['file_expires_at']:
-                raise HTTPException(400, 'Choose a send time before this attachment expires, or create a new message to upload it again.')
+            if row['file_name'] and not row['file_path']:
+                raise HTTPException(400, 'This scheduled attachment is no longer available. Create a new message to upload it again.')
             source = f.membership._find('id', user['site_member_id'])
             cursor = db.execute("UPDATE scheduled_messages SET scheduled_at=?,member_version=?,status='queued',error=NULL WHERE id=? AND status IN ('queued','failed')", (payload.scheduled_at, str(source['session_version']), schedule_id))
             db.commit()

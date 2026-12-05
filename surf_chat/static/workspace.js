@@ -3,6 +3,10 @@ window.SurfWorkspace = (() => {
   const records = new Map(), files = new Map();
   const missingFiles = {main:null, thread:null};
   const prefix = `surf-chat:v1:${basePath}:`;
+  const draftDbName = `surf-chat-drafts:${basePath || '/'}`;
+  const draftFileStore = 'draft-files';
+  let draftDbPromise = null, persistenceRequested = false;
+  const fileJobs = new Map(), fileRevisions = new Map();
   let layout = {sidebar:320, thread:null}, layoutOwner = null;
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, value) => {
@@ -16,55 +20,190 @@ window.SurfWorkspace = (() => {
     return {key:`${prefix}draft:${state.me.id}:${cid}:${root}`, cid, root, target,
       editor:$(target === 'thread' ? '#thread-input' : '#message-input')};
   }
+  function openDraftDb() {
+    if (!window.indexedDB) return Promise.reject(new Error('This browser does not support saved file drafts.'));
+    if (!draftDbPromise) draftDbPromise = new Promise((resolve,reject) => {
+      let request;
+      try { request = indexedDB.open(draftDbName,1); }
+      catch (error) { draftDbPromise = null; reject(error); return; }
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(draftFileStore)) request.result.createObjectStore(draftFileStore,{keyPath:'key'});
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => { db.close(); draftDbPromise = null; };
+        resolve(db);
+      };
+      request.onerror = () => { draftDbPromise = null; reject(request.error || new Error('Could not open saved file drafts.')); };
+      request.onblocked = () => { draftDbPromise = null; reject(new Error('Saved file drafts are busy in another chat tab.')); };
+    });
+    return draftDbPromise;
+  }
+  function transactionDone(transaction) {
+    return new Promise((resolve,reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = transaction.onerror = () => reject(transaction.error || new Error('Could not save the draft file.'));
+    });
+  }
+  function queueFileJob(key, operation) {
+    const prior = fileJobs.get(key) || Promise.resolve();
+    const job = prior.catch(() => {}).then(operation);
+    fileJobs.set(key,job);
+    const clean = () => { if (fileJobs.get(key) === job) fileJobs.delete(key); };
+    job.then(clean,clean);
+    return job;
+  }
+  function saveAttachmentFile(key,file) {
+    const revision = (fileRevisions.get(key) || 0) + 1; fileRevisions.set(key,revision);
+    if (!persistenceRequested && navigator.storage?.persist) {
+      persistenceRequested = true;
+      try { Promise.resolve(navigator.storage.persist()).catch(() => {}); } catch { /* Persistent storage is optional. */ }
+    }
+    return queueFileJob(key,async () => {
+      if (fileRevisions.get(key) !== revision) return false;
+      const db = await openDraftDb();
+      if (fileRevisions.get(key) !== revision) return false;
+      const transaction = db.transaction(draftFileStore,'readwrite'), done = transactionDone(transaction);
+      transaction.objectStore(draftFileStore).put({key,blob:file.slice(0,file.size,file.type),name:file.name,type:file.type || '',size:file.size,lastModified:file.lastModified || 0});
+      await done;
+      return fileRevisions.get(key) === revision;
+    });
+  }
+  function deleteAttachmentFile(key) {
+    fileRevisions.set(key,(fileRevisions.get(key) || 0) + 1);
+    return queueFileJob(key,async () => {
+      const db = await openDraftDb();
+      const transaction = db.transaction(draftFileStore,'readwrite'), done = transactionDone(transaction);
+      transaction.objectStore(draftFileStore).delete(key);
+      await done;
+    });
+  }
+  async function loadAttachmentFile(key) {
+    const db = await openDraftDb();
+    const transaction = db.transaction(draftFileStore,'readonly'), done = transactionDone(transaction);
+    let result = null;
+    const request = transaction.objectStore(draftFileStore).get(key);
+    request.onsuccess = () => { result = request.result || null; };
+    await done;
+    return result;
+  }
   function recordFor(key) {
     if (records.has(key)) return records.get(key);
     const stored = read(key);
     if (!stored || typeof stored.html !== 'string' || stored.html.length > 1000000) return null;
     const attachment = stored.attachment && typeof stored.attachment.name === 'string' && Number.isFinite(stored.attachment.size)
       ? {name:stored.attachment.name.slice(0,160), size:Math.max(0,stored.attachment.size)} : null;
-    const record = {html:stored.html, attachment, persisted:true}; records.set(key,record); return record;
+    const record = {html:stored.html, attachment, persisted:true, filePersisted:attachment ? null : true, filePending:false}; records.set(key,record); return record;
   }
   function status(target, record, restored = false) {
     const node = $(target === 'thread' ? '#thread-draft-status' : '#message-draft-status');
-    const text = !record ? '' : !record.persisted ? 'Draft kept in this tab' : record.attachment ? 'Draft saved · Reattach files after reload' : restored ? 'Draft restored' : 'Draft saved';
+    const text = !record ? '' : record.attachment && record.filePending ? 'Saving attached file…' : record.attachment && !record.filePersisted ? (record.persisted ? 'Draft text saved · file not saved' : 'Draft kept in this tab · file not saved') : record.attachment ? (restored ? 'Draft and file restored' : record.persisted ? 'Draft and file saved' : 'Draft kept in this tab') : !record.persisted ? 'Draft kept in this tab' : restored ? 'Draft restored' : 'Draft saved';
     if (node.textContent !== text) node.textContent = text;
+  }
+  function refreshStatus(key,record) {
+    for (const target of ['main','thread']) if (context(target)?.key === key) status(target,record);
+  }
+  function persistDraftFile(key,file) {
+    const record = records.get(key);
+    if (record) { record.filePending = true; record.filePersisted = false; refreshStatus(key,record); }
+    saveAttachmentFile(key,file).then(saved => {
+      const current = records.get(key);
+      if (!current?.attachment || files.get(key) !== file) return;
+      current.filePending = false; current.filePersisted = saved; refreshStatus(key,current);
+    }).catch(() => {
+      const current = records.get(key);
+      if (!current?.attachment || files.get(key) !== file) return;
+      current.filePending = false; current.filePersisted = false; refreshStatus(key,current);
+    });
   }
   function saveDraft(target) {
     const ctx = context(target); if (!ctx) return null;
     const file = target === 'thread' ? state.threadFile : state.file;
     const attachment = file ? {name:file.name, size:file.size} : missingFiles[target];
     const html = SurfRichText.html(ctx.editor);
-    if (!SurfRichText.plain(ctx.editor) && !attachment) {
-      records.delete(ctx.key); files.delete(ctx.key); write(ctx.key,null); status(target,null); return {key:ctx.key, record:null};
-    }
     let record = recordFor(ctx.key);
-    if (!record || record.html !== html || JSON.stringify(record.attachment) !== JSON.stringify(attachment) || (file && files.get(ctx.key) !== file)) {
-      record = {html, attachment}; record.persisted = html.length <= 1000000 && write(ctx.key,{html,attachment}); records.set(ctx.key,record);
+    if (!SurfRichText.plain(ctx.editor) && !attachment) {
+      records.delete(ctx.key); files.delete(ctx.key); write(ctx.key,null);
+      if (record?.attachment) deleteAttachmentFile(ctx.key).catch(() => {});
+      status(target,null); return {key:ctx.key, record:null};
+    }
+    const sameAttachment = JSON.stringify(record?.attachment) === JSON.stringify(attachment);
+    if (!record || record.html !== html || !sameAttachment || (file && files.get(ctx.key) !== file)) {
+      const previous = record;
+      record = {html, attachment, persisted:false,
+        filePersisted:attachment ? (sameAttachment ? previous?.filePersisted ?? null : false) : true,
+        filePending:attachment ? (sameAttachment && Boolean(previous?.filePending)) : false};
+      record.persisted = html.length <= 1000000 && write(ctx.key,{html,attachment}); records.set(ctx.key,record);
+      if (previous?.attachment && !attachment) { files.delete(ctx.key); deleteAttachmentFile(ctx.key).catch(() => {}); }
     }
     else if (!record.persisted && html.length <= 1000000) record.persisted = write(ctx.key,{html,attachment});
-    if (file) { files.set(ctx.key,file); missingFiles[target] = null; }
+    if (file) {
+      const changedFile = files.get(ctx.key) !== file;
+      files.set(ctx.key,file); missingFiles[target] = null;
+      if (changedFile) persistDraftFile(ctx.key,file);
+    }
     else if (!attachment) files.delete(ctx.key);
     status(target,record); return {key:ctx.key,record};
   }
   function saveVisibleDrafts() { saveDraft('main'); saveDraft('thread'); }
-  function restoreDraft(target) {
+  async function flushVisibleDrafts() {
+    saveVisibleDrafts();
+    for (const target of ['main','thread']) {
+      const ctx = context(target), file = target === 'thread' ? state.threadFile : state.file;
+      const record = ctx && records.get(ctx.key);
+      if (file && record?.attachment && !record.filePersisted && !record.filePending) persistDraftFile(ctx.key,file);
+    }
+    while (fileJobs.size) await Promise.allSettled([...fileJobs.values()]);
+  }
+  async function restoreDraft(target) {
     const ctx = context(target); if (!ctx) return;
-    const record = recordFor(ctx.key);
+    let record = recordFor(ctx.key);
     if (target === 'thread') clearThreadFile(); else clearAttachment();
     ctx.editor.replaceChildren();
     if (record) SurfRichText.restore(ctx.editor,record.html);
     if (record?.attachment) {
-      const file = files.get(ctx.key);
+      let file = files.get(ctx.key);
+      if (!file) {
+        try {
+          const stored = await loadAttachmentFile(ctx.key);
+          if (context(target)?.key !== ctx.key) return;
+          const latest = records.get(ctx.key) || record;
+          if (JSON.stringify(latest.attachment) !== JSON.stringify(record.attachment)) {
+            if (latest.attachment) return restoreDraft(target);
+            status(target,latest,true); return;
+          }
+          record = latest;
+          file = files.get(ctx.key);
+          if (!file && stored?.blob && stored.size === record.attachment.size) {
+            file = new File([stored.blob],stored.name || record.attachment.name,{type:stored.type || '',lastModified:stored.lastModified || 0});
+            files.set(ctx.key,file);
+          }
+        } catch { /* Show the draft text and let the member reattach the file. */ }
+      }
+      if (context(target)?.key !== ctx.key) return;
+      const current = records.get(ctx.key) || record;
+      if (JSON.stringify(current.attachment) !== JSON.stringify(record.attachment)) {
+        if (current.attachment) return restoreDraft(target);
+        status(target,current,true); return;
+      }
+      record = current;
       if (target === 'thread') state.threadFile = file || null; else state.file = file || null;
       missingFiles[target] = file ? null : record.attachment;
       $(target === 'thread' ? '#thread-file-name' : '#attachment-name').textContent = `${file ? '' : 'Reattach: '}${record.attachment.name} · ${formatSize(record.attachment.size)}`;
       $(target === 'thread' ? '#thread-attachment' : '#attachment-chip').classList.remove('hidden');
-      if (file) renderAttachmentWarning(target,file);
+      if (file) { current.filePersisted = true; current.filePending = false; renderAttachmentWarning(target,file); }
       else {
+        current.filePersisted = false;
         const warning = $(target === 'thread' ? '#thread-attachment-warning' : '#attachment-warning');
-        warning.textContent = `Attach “${record.attachment.name}” again before sending, or remove it from this draft.`;
+        warning.textContent = `This draft file is not available in saved browser storage. Reattach “${record.attachment.name}” before sending, or remove it from this draft.`;
         warning.classList.remove('hidden');
       }
+      status(target,current,true);
+      if (target === 'main') {
+        const count = SurfRichText.plain(ctx.editor).length;
+        $('#message-count').textContent = count > 16000 ? `${count.toLocaleString()} / 20,000` : '';
+      }
+      return;
     }
     status(target,record,true);
     if (target === 'main') {
@@ -78,6 +217,7 @@ window.SurfWorkspace = (() => {
     // navigating away and back during the request.
     if ((records.get(snapshot.key) || null) !== snapshot.record) return false;
     records.delete(snapshot.key); files.delete(snapshot.key); write(snapshot.key,null);
+    if (snapshot.record?.attachment) deleteAttachmentFile(snapshot.key).catch(() => {});
     for (const target of ['main','thread']) if (context(target)?.key === snapshot.key) status(target,null);
     return true;
   }
@@ -151,6 +291,6 @@ window.SurfWorkspace = (() => {
     document.addEventListener('visibilitychange',() => { if (document.visibilityState==='hidden') saveVisibleDrafts(); });
     bindResizers();
   }
-  return {bind,startUser,applyPaneLayout,saveDraft,restoreDraft,saveVisibleDrafts,clearSentDraft,resetAttachment,
-    missingAttachment:target=>missingFiles[target], clearFileCache:()=>files.clear()};
+  return {bind,startUser,applyPaneLayout,saveDraft,restoreDraft,saveVisibleDrafts,flushVisibleDrafts,clearSentDraft,resetAttachment,
+    missingAttachment:target=>missingFiles[target]};
 })();

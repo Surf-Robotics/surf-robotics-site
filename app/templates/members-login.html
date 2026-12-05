@@ -1,13 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Members Only{% endblock %}
+{% block title %}{{ 'Surf Chat' if surf_chat_desktop else 'Members Only' }}{% endblock %}
 {% block head %}
 
-{% if google_login_enabled %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
+{% if google_login_enabled and not surf_chat_native %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
 
 <link href="/SURF_Logo.png" rel="icon" type="image/png"/>
 <link href="/style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
+    {% if surf_chat_desktop %}
+    :root { --nav-h: 0px; }
+    body.page-inner { padding-top: 0; }
+    {% endif %}
     .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
     .member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
     .member-login-card > :not(.member-login-auth) { grid-column: 1; }
@@ -24,6 +28,8 @@
     .member-legacy-field input { border-color: #e6c200; }
     .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
     .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .member-login-form .remember-device { display: flex; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-weight: 500; }
+    .member-login-form .remember-device input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--teal); }
     .member-login-actions a { color: var(--teal); font-weight: 700; }
     .member-google-signin { display: flex; justify-content: center; min-width: 0; }
     .member-login-divider { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: .85rem; }
@@ -42,7 +48,7 @@
 {% block body_class %}page-inner{% endblock %}
 {% block content %}
 
-<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>
+{% if not surf_chat_desktop %}<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>{% endif %}
 <main class="section section-sand member-login-section">
 <div class="container">
 <div class="member-login-card">
@@ -51,7 +57,12 @@
 <p>Please login to continue.</p>
 <div class="member-login-auth">
 {% if google_login_enabled %}
+{% if surf_chat_native %}
+<button type="button" class="btn btn-primary" id="desktop-google-button">Continue with Google</button>
+<p id="desktop-google-status" class="member-login-note" role="status">Only Google sign-in opens your browser. Return here when you finish.</p>
+{% else %}
 <div id="member-google-signin-button" class="member-google-signin"></div>
+{% endif %}
 <div class="member-login-divider" aria-hidden="true">or</div>
 {% else %}<p class="member-login-note" role="status">Google sign-in is not configured yet.</p>{% endif %}
 <form action="/login" class="member-login-form" id="member-login-form" method="post">
@@ -59,18 +70,19 @@
 <label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
 <div class="member-legacy-field">
   <label for="password-input">
-    <span class="member-label-row">Password <span class="member-legacy-badge">Legacy</span></span>
+    <span class="member-label-row">Password {% if not surf_chat_native %}<span class="member-legacy-badge">Legacy</span>{% endif %}</span>
     <input autocomplete="current-password" id="password-input" name="password" required="" type="password"/>
   </label>
 </div>
-<div class="member-legacy-warning" id="legacy-warning-box" role="alert" hidden>
+{% if not surf_chat_native %}<div class="member-legacy-warning" id="legacy-warning-box" role="alert" hidden>
   <p><strong>Security Warning:</strong> Password login is legacy and unsecure. Please transition to signing in with Google.</p>
   <div class="member-legacy-warning-actions">
     <button class="member-btn-warn" id="legacy-continue-btn" type="button">Continue anyway</button>
     <button class="member-btn-warn-cancel" id="legacy-cancel-btn" type="button">Cancel</button>
   </div>
-</div>
-<div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="/">Back to home</a></div>
+</div>{% endif %}
+<label class="remember-device"><input type="checkbox" id="remember-device" name="remember_device"><span>Stay logged in on this device for 14 days</span></label>
+<div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="{{ '/chat/?desktop=1' if surf_chat_desktop else '/' }}">{{ 'Back to Surf Chat' if surf_chat_desktop else 'Back to home' }}</a></div>
 </form>
 </div>
 </div>
@@ -87,6 +99,10 @@
   const warningBox = document.getElementById('legacy-warning-box');
   const continueBtn = document.getElementById('legacy-continue-btn');
   const cancelBtn = document.getElementById('legacy-cancel-btn');
+  const remember = document.getElementById('remember-device');
+  const rememberCookie = () => { document.cookie = `surf_remember_device=${remember?.checked ? '1' : '0'}; Path=/auth/google/callback; Max-Age=300; SameSite=None; Secure`; };
+  remember?.addEventListener('change', rememberCookie);
+  rememberCookie();
   const exemptEmail = 'attygt520@gmail.com';
   let warningConfirmed = false;
 
@@ -118,7 +134,7 @@
   }
 })();
 </script>
-{% if google_login_enabled %}
+{% if google_login_enabled and not surf_chat_native %}
 <script>
 (() => {
   const host = document.getElementById('member-google-signin-button');

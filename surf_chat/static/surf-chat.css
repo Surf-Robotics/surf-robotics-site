@@ -73,6 +73,10 @@ button:disabled { cursor:default; }
 .profile-copy strong { font-size:.875rem; }
 .avatar { border-radius:6px; }
 .profile-avatar::after { background:#0a4a5ecc; }
+.selected-members { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.member-chip { display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:4px 10px 4px 5px; border:1px solid var(--border); border-radius:20px; background:var(--teal-pale); color:var(--ink); font-size:.8125rem; font-weight:700; }
+.chip-avatar { width:28px; height:28px; flex:none; border-radius:50%; }
+.compact-results { max-height:220px; overflow:auto; margin:6px 0 10px; }
 .list-placeholder,.result-empty { font-size:.875rem; }
 .empty-illustration { width:auto; height:auto; margin-bottom:24px; }
 .empty-illustration img { display:block; object-fit:contain; }

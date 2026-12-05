@@ -13,7 +13,6 @@ function showAuth() {
   closeThread();
   $('#profile-onboarding').close();
   showSiteAuth();
-  SurfWorkspace.clearFileCache();
 }
 
 async function startApp(user) {
@@ -95,7 +94,7 @@ async function selectConversation(id) {
   if (state.activeId !== id) closeThread();
   $('#message-count').textContent = '';
   const pending = selectTimelineConversation(id);
-  if (state.activeId === id) SurfWorkspace.restoreDraft('main');
+  SurfWorkspace.restoreDraft('main');
   await pending;
 }
 
@@ -113,7 +112,7 @@ function attachmentCard(attachment) {
   const size = document.createElement('small'); size.textContent = formatSize(attachment.size); info.append(name, size); card.append(info);
   if (attachment.expires_at) {
     const expiry = document.createElement('small'); expiry.className = 'file-expiry';
-    expiry.textContent = expired ? 'Expired · Large files are automatically deleted after 14 days.' : `Automatically deleted ${new Date(attachment.expires_at * 1000).toLocaleString()}`;
+    expiry.textContent = 'Removed under the previous file-retention policy.';
     info.append(expiry);
   }
   if (expired) { card.classList.add('file-expired'); return card; }
@@ -141,9 +140,8 @@ function validateAttachment(file) {
 
 function renderAttachmentWarning(target, file) {
   const warning = $(target === 'thread' ? '#thread-attachment-warning' : '#attachment-warning');
-  const temporary = file.size > state.uploadPolicy.temporary_file_bytes;
-  warning.textContent = temporary ? `This file exceeds ${formatSize(state.uploadPolicy.temporary_file_bytes)} and will be automatically deleted ${state.uploadPolicy.retention_days} days after upload. Teammates can download it before then.` : '';
-  warning.classList.toggle('hidden', !temporary);
+  warning.textContent = '';
+  warning.classList.add('hidden');
 }
 
 async function previewAttachment(attachment) {
@@ -594,7 +592,10 @@ function openModal(name) {
   $$('.modal-section').forEach(section => section.classList.add('hidden'));
   $(`#${name}-modal`).classList.remove('hidden'); $('#modal-backdrop').classList.remove('hidden'); showError('#modal-error','');
   if (name === 'dm') { state.dmSelection.clear(); $('#dm-selected').replaceChildren(); $('#user-search').value = ''; $('#start-dm').disabled = true; searchUsers(); $('#user-search').focus(); }
-  if (name === 'group') $('#group-name').focus();
+  if (name === 'group') {
+    state.groupInviteSelection.clear(); renderSelectedUsers($('#group-invite-selected'), state.groupInviteSelection);
+    $('#group-invite-search').value = ''; $('#group-invite-results').replaceChildren(); $('#group-name').focus();
+  }
   if (name === 'explore') { $('#group-search').value = ''; searchPublicGroups(); }
   if (name === 'details') renderDetails();
   if (name === 'search') {
@@ -624,7 +625,7 @@ async function searchUsers() {
     if (request !== state.lookupRequest) return;
     const results = $('#user-results'); results.replaceChildren();
     for (const user of data.users) {
-      const row = resultRow(user.username, '@' + user.user_id, user.user_id, state.dmSelection.has(user.id) ? 'Remove' : 'Add', () => {
+      const row = resultRow(user.username, 'Team member', user.user_id, state.dmSelection.has(user.id) ? 'Remove' : 'Add', () => {
         if (state.dmSelection.has(user.id)) state.dmSelection.delete(user.id); else state.dmSelection.set(user.id, user);
         renderDMSelection(); searchUsers();
       });
@@ -637,11 +638,44 @@ async function searchUsers() {
 function renderDMSelection() {
   const selected = $('#dm-selected'); selected.replaceChildren();
   for (const user of state.dmSelection.values()) {
-    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'member-chip'; chip.textContent = user.username + ' ×';
+    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'member-chip';
+    chip.append(userAvatar(user, 'avatar chip-avatar')); const label = document.createElement('span'); label.textContent = user.username + ' ×'; chip.append(label);
     chip.addEventListener('click', () => { state.dmSelection.delete(user.id); renderDMSelection(); searchUsers(); }); selected.append(chip);
   }
   $('#start-dm').disabled = !state.dmSelection.size;
   $('#start-dm').textContent = state.dmSelection.size > 1 ? `Start group DM (${state.dmSelection.size + 1})` : 'Start direct message';
+}
+
+let inviteLookup = 0;
+function renderSelectedUsers(container, selection, onChange) {
+  container.replaceChildren();
+  for (const user of selection.values()) {
+    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'member-chip';
+    chip.append(userAvatar(user, 'avatar chip-avatar')); const label = document.createElement('span'); label.textContent = user.username + ' ×'; chip.append(label);
+    chip.title = `Remove ${user.username}`;
+    chip.addEventListener('click', () => { selection.delete(user.id); renderSelectedUsers(container, selection, onChange); onChange?.(); });
+    container.append(chip);
+  }
+}
+
+async function searchInviteUsers(input, results, selection, selected, onChange) {
+  const query = input.value.trim(), request = ++inviteLookup;
+  try {
+    const data = await api(`/api/users?query=${encodeURIComponent(query)}`);
+    if (request !== inviteLookup || input.value.trim() !== query) return;
+    results.replaceChildren();
+    for (const user of data.users) {
+      const row = resultRow(user.username, 'Team member', user.user_id, selection.has(user.id) ? 'Selected' : 'Add', () => {
+        if (!selection.has(user.id)) selection.set(user.id, user);
+        renderSelectedUsers(selected, selection, onChange); onChange?.();
+        searchInviteUsers(input, results, selection, selected, onChange);
+      });
+      row.querySelector('.avatar').replaceWith(userAvatar(user, 'avatar result-avatar'));
+      if (selection.has(user.id)) row.querySelector('button').disabled = true;
+      results.append(row);
+    }
+    if (!data.users.length) results.append(emptyResult(query ? 'No matching display names.' : 'No teammates available.'));
+  } catch (error) { showError('#modal-error', error.message); }
 }
 
 function renderDetails() {
@@ -675,6 +709,13 @@ function renderDetails() {
     content.append(row);
   }
   $('#invite-form').classList.toggle('hidden', !conversation.can_invite || conversation.is_public);
+  state.inviteSelection = new Map(); $('#invite-selected').replaceChildren(); $('#invite-results').replaceChildren(); $('#invite-search').value = '';
+  $('#invite-form button[type="submit"]').disabled = true;
+  $('#invite-form button[type="submit"]').textContent = 'Invite selected';
+  $('#invite-search').oninput = () => searchInviteUsers($('#invite-search'), $('#invite-results'), state.inviteSelection, $('#invite-selected'), () => {
+    const button = $('#invite-form button[type="submit"]'); button.disabled = !state.inviteSelection.size;
+    button.textContent = state.inviteSelection.size ? `Invite selected (${state.inviteSelection.size})` : 'Invite selected';
+  });
   if (managesGroup(conversation)) renderGroupSettings(conversation, content);
   if (conversation.can_remove_members) {
     const leave = document.createElement('button'); leave.type = 'button'; leave.className = 'small-action leave-group'; leave.textContent = 'Leave conversation';
@@ -768,7 +809,7 @@ async function loadScheduled() {
       const body = document.createElement('p'); body.textContent = job.body || job.file_name || 'Attachment'; card.append(heading, time, body);
       if (job.file_expires_at) {
         const expiry = document.createElement('p'); expiry.className = 'file-expiry';
-        expiry.textContent = `Attachment expires ${new Date(job.file_expires_at * 1000).toLocaleString()}`; card.append(expiry);
+        expiry.textContent = 'This attachment was removed under the previous file-retention policy.'; card.append(expiry);
       }
       if (job.error) { const error = document.createElement('p'); error.className = 'form-error'; error.textContent = job.error; card.append(error); }
       if (['queued','failed'].includes(job.status)) {
@@ -789,6 +830,12 @@ function bindTeamEvents() {
   SurfEmojis.init();
   SurfWorkspace.bind();
   bindMessageActions();
+  let groupInviteTimer;
+  $('#group-invite-search').addEventListener('input', () => {
+    clearTimeout(groupInviteTimer);
+    groupInviteTimer = setTimeout(() => searchInviteUsers($('#group-invite-search'), $('#group-invite-results'), state.groupInviteSelection,
+      $('#group-invite-selected'), () => {}), 200);
+  });
   for (const editor of $$('.rich-editor')) SurfRichText.init(editor);
   for (const toolbar of $$('.rich-toolbar')) {
     const editor = $('#' + toolbar.dataset.editor);

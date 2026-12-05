@@ -24,6 +24,9 @@ def attach_chat(website_app, *, base_path="/chat", data_dir=None):
     def remember_chat_session():
         if session.get("user_id") or "admin_version" in session:
             request.environ["surf_chat_previous_session"] = auth.fingerprint(session)
+        if (request.method == 'GET' and request.cookies.get('surf_chat_desktop') == '1' and g.get('user')
+                and request.path.rstrip('/') in ('/team', '/team.html', '/members', '/members.html')):
+            return redirect(base_path + '/?desktop=1', code=303)
 
     @website_app.after_request
     def finish_chat_navigation(response):

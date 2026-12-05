@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Surf Chat sign-in{% endblock %}
+{% block head %}<style>body.page-inner { padding-top:0; }.desktop-auth { max-width:600px; margin:auto; padding:64px 24px; display:grid; gap:24px; }.desktop-auth h1 { font-size:3rem; color:var(--teal); }</style>{% endblock %}
+{% block content %}<main class="desktop-auth"><p class="section-eyebrow">Surf Chat</p>
+{% if complete %}<h1>You’re signed in</h1><p>Return to Surf Chat. The app will finish connecting automatically. You can close this browser tab.</p>
+{% else %}<h1>Confirm app sign-in</h1><p>Sign in to the Surf Chat desktop app as <strong>{{ g.user.email }}</strong>?</p><p>Approve only if you just chose Google sign-in inside Surf Chat.</p>{% if remember_device %}<p>The app will stay logged in on this device for 14 days.</p>{% endif %}<form method="post" action="{{ url_for('desktop_auth.approve', ident=ident) }}"><button type="submit" class="btn btn-primary">Sign in to Surf Chat</button></form><p>To cancel, close this tab and return to the app.</p>{% endif %}
+</main>{% endblock %}

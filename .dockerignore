@@ -14,3 +14,6 @@ backups
 tests
 *.tar.gz
 *.zip
+!app/releases/*.zip
+desktop
+.tools
