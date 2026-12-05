@@ -258,7 +258,8 @@
 
     .blog-date-fields[hidden],
     .blog-empty[hidden],
-    .blog-card[hidden] {
+    .blog-card[hidden],
+    .comment-modal-backdrop[hidden] {
       display: none !important;
     }
 
@@ -294,6 +295,181 @@
 
     .blog-empty {
       margin: 20px 0;
+    }
+
+    /* Split Terms of Service Confirmation Modal & Error Popup */
+    .comment-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+    }
+
+    .comment-split-modal {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      width: min(100%, 720px);
+      max-height: 88vh;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius, 12px);
+      background: var(--white);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .comment-split-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 24px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+    }
+
+    .comment-split-eyebrow {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font: 700 0.68rem "Space Mono", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .comment-split-left h3 {
+      margin: 0 0 10px;
+      color: var(--text);
+      font: 400 2rem/1.05 "Bebas Neue", sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .comment-split-left p {
+      margin: 0 0 20px;
+      color: var(--text-mid);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .comment-split-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .comment-btn-yes,
+    .comment-btn-no,
+    .comment-error-close {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm, 6px);
+      font: 700 0.78rem "Space Mono", monospace;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .comment-btn-yes,
+    .comment-error-close {
+      border: 1px solid var(--teal);
+      background: var(--teal);
+      color: var(--white);
+    }
+
+    .comment-btn-yes:hover,
+    .comment-error-close:hover {
+      background: var(--teal-mid, var(--teal));
+    }
+
+    .comment-btn-no {
+      border: 1px solid var(--border);
+      background: var(--sand-pale);
+      color: var(--text);
+    }
+
+    .comment-btn-no:hover {
+      border-color: var(--text-mid);
+    }
+
+    .comment-split-right {
+      display: flex;
+      flex-direction: column;
+      padding: 22px 24px;
+      background: var(--sand-pale);
+      overflow-y: auto;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .comment-split-right h4 {
+      margin: 0 0 2px;
+      color: var(--teal);
+      font: 700 0.76rem "Space Mono", monospace;
+      text-transform: uppercase;
+    }
+
+    .comment-tos-date {
+      margin: 0 0 10px;
+      color: var(--text-mid);
+      font: 400 0.68rem "Space Mono", monospace;
+    }
+
+    .comment-tos-list {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .comment-tos-list li strong {
+      color: var(--text);
+    }
+
+    /* "Uh-Oh" Error Popup */
+    .comment-error-modal {
+      width: min(100%, 380px);
+      padding: 26px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius, 12px);
+      background: var(--white);
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .comment-error-modal h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font: 400 1.9rem/1.1 "Bebas Neue", sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .comment-error-modal p {
+      margin: 0 0 18px;
+      color: var(--text-mid);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .comment-modal-backdrop :is(button):focus-visible {
+      outline: 3px solid var(--teal-light);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .comment-split-modal {
+        grid-template-columns: 1fr;
+      }
+
+      .comment-split-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 20px;
+      }
+
+      .comment-split-right {
+        padding: 18px 20px;
+      }
     }
 
     @media (max-width: 600px) {
@@ -391,6 +567,42 @@
 </div>
 </section>
 </main>
+
+<!-- SPLIT TERMS OF SERVICE CONFIRMATION POPUP -->
+<div aria-labelledby="comment-confirm-title" aria-modal="true" class="comment-modal-backdrop" hidden="" id="comment-confirm-modal" role="dialog">
+<div class="comment-split-modal">
+<div class="comment-split-left">
+<p class="comment-split-eyebrow">Surf Robotics FTC</p>
+<h3 id="comment-confirm-title">Are You Sure You Want To Post?</h3>
+<p>Please review our comment terms on the right before submitting your comment.</p>
+<div class="comment-split-buttons">
+<button class="comment-btn-yes" id="comment-confirm-yes" type="button">Yes</button>
+<button class="comment-btn-no" id="comment-confirm-no" type="button">No</button>
+</div>
+</div>
+<div class="comment-split-right">
+<h4>Comment Terms of Service</h4>
+<p class="comment-tos-date">Effective Date: December 4, 2026</p>
+<ul class="comment-tos-list">
+<li><strong>Must Be Related:</strong> Comments must directly relate to the blog post, Surf Robotics, FTC, engineering, programming, or outreach. Off-topic posts are removed.</li>
+<li><strong>Gracious Professionalism:</strong> Uphold <em>FIRST</em> Core Values. No harassment, hate speech, profanity, spam, or negativity toward teams, volunteers, or staff.</li>
+<li><strong>Privacy &amp; IP:</strong> Do not share personal info (addresses, phone numbers, school schedules) or copyrighted material.</li>
+<li><strong>License &amp; Moderation:</strong> You grant Surf Robotics a royalty-free license to display, moderate, edit for formatting, or delete comments at our discretion.</li>
+<li><strong>Disclaimer:</strong> Comments reflect individual authors' views, not Surf Robotics, sponsors, or <em>FIRST</em>.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- "UH-OH" DECLINED COMMENT POPUP -->
+<div aria-labelledby="comment-error-title" aria-modal="true" class="comment-modal-backdrop" hidden="" id="comment-error-modal" role="alertdialog">
+<div class="comment-error-modal">
+<h3 id="comment-error-title">Uh-Oh. We couldn't post your comment.</h3>
+<p>Comment submission was canceled. Your draft is still saved in the comment box.</p>
+<button class="comment-error-close" id="comment-error-close" type="button">Close</button>
+</div>
+</div>
+
 <!-- FOOTER -->
 
 
@@ -476,6 +688,72 @@
   });
 
   updateDateFields();
+})();
+
+// Intercepts .blog-comment-form submissions with the split Terms of Service confirmation modal.
+(() => {
+  "use strict";
+
+  const confirmModal = document.getElementById("comment-confirm-modal");
+  const errorModal = document.getElementById("comment-error-modal");
+  const yesBtn = document.getElementById("comment-confirm-yes");
+  const noBtn = document.getElementById("comment-confirm-no");
+  const closeErrorBtn = document.getElementById("comment-error-close");
+
+  if (!confirmModal || !errorModal || !yesBtn || !noBtn || !closeErrorBtn) return;
+
+  let pendingForm = null;
+
+  document.addEventListener("submit", (event) => {
+    const commentForm = event.target.closest(".blog-comment-form");
+    if (!commentForm) return;
+
+    // Allow programmatic submission after the user clicks "Yes"
+    if (commentForm.dataset.tosConfirmed === "true") {
+      delete commentForm.dataset.tosConfirmed;
+      return;
+    }
+
+    event.preventDefault();
+    pendingForm = commentForm;
+    confirmModal.hidden = false;
+    yesBtn.focus();
+  });
+
+  yesBtn.addEventListener("click", () => {
+    confirmModal.hidden = true;
+    if (!pendingForm) return;
+
+    const formToSubmit = pendingForm;
+    pendingForm = null;
+    formToSubmit.dataset.tosConfirmed = "true";
+
+    if (typeof formToSubmit.requestSubmit === "function") {
+      formToSubmit.requestSubmit();
+    } else {
+      formToSubmit.submit();
+    }
+  });
+
+  noBtn.addEventListener("click", () => {
+    confirmModal.hidden = true;
+    pendingForm = null;
+    errorModal.hidden = false;
+    closeErrorBtn.focus();
+  });
+
+  closeErrorBtn.addEventListener("click", () => {
+    errorModal.hidden = true;
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!confirmModal.hidden) {
+      noBtn.click();
+    } else if (!errorModal.hidden) {
+      errorModal.hidden = true;
+    }
+  });
 })();
   </script>
 {% endblock %}
