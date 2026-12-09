@@ -6,13 +6,14 @@ import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from flask import render_template, request
 from werkzeug.local import LocalProxy
 from outreach_forms import FORMS as DEFAULT_FORMS, RESPONSE_NOTE
 from . import store
 from .media import valid_media as _valid_site_media, ALLOWED_UPLOAD_TYPES
 from .db import get_db
+from .pagination import normalize_text, page_offset
 from .services import (_load_posts, _load_robots, _load_season_data, _load_home_data,
                        _load_about_data, _load_member_accounts, _load_outreach_responses)
 FORMS = LocalProxy(lambda: store.setting('forms', DEFAULT_FORMS))
@@ -483,7 +484,7 @@ def _render_post(post: dict, comments=()) -> str:
             continue
         media_url = _escape(media_url)
         if media_type.startswith("video/"):
-            media_html += f'<video class="blog-media" controls preload="metadata"><source src="{media_url}" type="{_escape(media_type)}">{media_name}</video>'
+            media_html += f'<video class="blog-media" controls preload="none"><source src="{media_url}" type="{_escape(media_type)}">{media_name}</video>'
         elif media_type.startswith("image/"):
             media_html += f'<img class="blog-media" src="{media_url}" alt="{media_name}" loading="lazy">'
     if media_html:
@@ -548,13 +549,53 @@ def _render_post(post: dict, comments=()) -> str:
           </article>
 """
 
-def _render_blog() -> bytes:
-    template = render_template("blog.html", page_meta=store.page("blog"))
-    marker = "<!-- DYNAMIC_POSTS -->"
-    if marker not in template:
-        raise RuntimeError("The dynamic post marker is missing from blog.html")
+BLOG_PAGE_SIZE = 6
 
-    posts = store.records('posts', published=True)
+
+def blog_filters(args):
+    mode = args.get('date_mode', 'all')
+    return {
+        'q': args.get('q', '')[:500],
+        'topic': args.get('topic', 'all')[:120],
+        'date_mode': mode if mode in ('all', 'day', 'range') else 'all',
+        'day': args.get('day', '')[:10],
+        'from': args.get('from', '')[:10],
+        'to': args.get('to', '')[:10],
+    }
+
+
+def blog_page(args):
+    """Fetch and render only the requested published posts and their comments."""
+    filters = blog_filters(args)
+    offset = page_offset(args)
+    db = get_db()
+    db.create_function('surf_normalize', 1, normalize_text, deterministic=True)
+    where = ["status='published'"]
+    params = []
+    query = normalize_text(filters['q'])
+    if query:
+        where.append("(instr(surf_normalize(title), ?) > 0 OR instr(surf_normalize(coalesce(json_extract(payload, '$.excerpt'), '') || ' ' || coalesce(json_extract(payload, '$.body'), '')), ?) > 0)")
+        params.extend((query, query))
+    topic = normalize_text(filters['topic'])
+    if topic != 'all':
+        where.append('surf_normalize(category) = ?')
+        params.append(topic)
+    if filters['date_mode'] == 'day' and filters['day']:
+        where.append('date = ?')
+        params.append(filters['day'])
+    elif filters['date_mode'] == 'range':
+        if filters['from']:
+            where.append('date >= ?')
+            params.append(filters['from'])
+        if filters['to']:
+            where.append("date != '' AND date <= ?")
+            params.append(filters['to'])
+    clause = ' AND '.join(where)
+    total = db.execute(f'SELECT COUNT(*) FROM posts WHERE {clause}', params).fetchone()[0]
+    posts = [json.loads(row['payload']) for row in db.execute(
+        f'SELECT payload FROM posts WHERE {clause} ORDER BY position,id LIMIT ? OFFSET ?',
+        (*params, BLOG_PAGE_SIZE, offset),
+    )]
     comments_by_post = {}
     post_ids = [str(post.get('id', '')) for post in posts if post.get('id')]
     if post_ids:
@@ -576,37 +617,27 @@ def _render_blog() -> bytes:
         for group in comments_by_post.values():
             for comment in group:
                 comment['replies'] = replies_by_comment.get(comment['id'], [])
-    new_cards = "".join(_render_post(post, comments_by_post.get(str(post.get('id', '')), ())) for post in posts)
-    page = template.replace(marker, new_cards, 1)
+    cards = ''.join(_render_post(post, comments_by_post.get(str(post.get('id', '')), ())) for post in posts)
+    next_offset = offset + len(posts) if posts and offset + len(posts) < total else None
+    return {'html': cards, 'total': total, 'next_offset': next_offset, 'offset': offset, 'filters': filters}
 
-    known_options = set(
-        match.group(1).strip().lower()
-        for match in re.finditer(
-            r'<option\s+value=["\']([^"\']+)["\']', page, flags=re.IGNORECASE
-        )
-    )
-    categories = sorted(
-        {
-            str(post.get("category", "")).strip()
-            for post in posts
-            if str(post.get("category", "")).strip()
-        },
-        key=str.casefold,
-    )
-    extra_options = "".join(
-        f'<option value="{_escape(category.lower())}">{_escape(category)}</option>'
-        for category in categories
-        if category.lower() not in known_options
-    )
-    if extra_options:
-        page = re.sub(
-            r'(id="blog-topic"[^>]*>)([\s\S]*?)(</select>)',
-            lambda match: match.group(1) + match.group(2) + extra_options + match.group(3),
-            page,
-            count=1,
-            flags=re.IGNORECASE,
-        )
-    return page.encode("utf-8")
+
+def _render_blog() -> bytes:
+    result = blog_page(request.args)
+    categories = ['Software', 'Hardware', 'Design', 'Website']
+    known = {category.casefold() for category in categories}
+    extras = {str(row['category']).strip() for row in get_db().execute(
+        "SELECT DISTINCT category FROM posts WHERE status='published'"
+    ) if str(row['category']).strip() and str(row['category']).strip().casefold() not in known}
+    categories.extend(sorted(extras, key=str.casefold))
+    params = dict(result['filters'], offset=result['next_offset'])
+    next_url = '/blog?' + urlencode(params) if result['next_offset'] is not None else ''
+    template = render_template('blog.html', page_meta=store.page('blog'), blog_page=result,
+                               blog_categories=categories, blog_next_url=next_url)
+    marker = '<!-- DYNAMIC_POSTS -->'
+    if marker not in template:
+        raise RuntimeError('The dynamic post marker is missing from blog.html')
+    return template.replace(marker, result['html'], 1).encode('utf-8')
 
 def _robot_media_html(media: dict) -> str:
     media_url = str(media.get("url", ""))

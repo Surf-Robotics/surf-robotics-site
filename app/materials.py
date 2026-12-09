@@ -4,10 +4,12 @@ import io
 import html
 import json
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
-from flask import render_template
+from urllib.parse import urlencode, urlsplit
+from flask import render_template, request
 from zoneinfo import ZoneInfo
 from . import store
+from .db import get_db
+from .pagination import normalize_text, page_offset
 def load_rows():
     def request_time(row):
         try:
@@ -55,8 +57,30 @@ def _display_time(value: object) -> str:
     except ValueError:
         return raw
 
-def render_sheet(notice: str = "", can_edit: bool = True) -> str:
-    rows = load_rows()
+MATERIALS_PAGE_SIZE = 30
+
+
+def materials_page(args, can_edit=True):
+    offset = page_offset(args)
+    term = args.get('q', '')[:500]
+    status = args.get('status_filter', 'all')[:20].lower()
+    db = get_db()
+    db.create_function('surf_normalize', 1, normalize_text, deterministic=True)
+    where, params = [], []
+    if normalize_text(term):
+        fields = " || ' ' || ".join(f"coalesce(json_extract(payload, '$.{key}'), '')" for key, _ in HEADERS)
+        where.append(f'instr(surf_normalize({fields}), ?) > 0')
+        params.append(normalize_text(term))
+    if status != 'all':
+        where.append('surf_normalize(status) = ?')
+        params.append(normalize_text(status))
+    clause = ' WHERE ' + ' AND '.join(where) if where else ''
+    total = db.execute('SELECT COUNT(*) FROM materials' + clause, params).fetchone()[0]
+    rows = [json.loads(row['payload']) for row in db.execute(
+        'SELECT payload FROM materials' + clause +
+        " ORDER BY julianday(json_extract(payload, '$.created_at')) DESC, position, id LIMIT ? OFFSET ?",
+        (*params, MATERIALS_PAGE_SIZE, offset),
+    )]
     rendered = []
     for row in rows:
         row_id = str(row.get("id", ""))
@@ -88,14 +112,22 @@ def render_sheet(notice: str = "", can_edit: bool = True) -> str:
         status_class = "declined" if status == "Declined" else ""
         cells.append(f'<td class="materials-editable materials-status-cell" data-field="ordered" data-value="{_escape(status)}" title="Double-click to change status"><span class="materials-status-badge {status_class}">{_escape(status)}</span></td>')
         cells.append(actions)
-        row_number = len(rendered) + 1
+        row_number = offset + len(rendered) + 1
         rendered.append(f'<tr data-id="{_escape(row_id)}" data-search="{search}" data-ordered="{_escape(status.lower())}"><td class="materials-row-number" title="Select row">{row_number}</td>{"".join(cells)}</tr>')
 
-    body = "\n".join(rendered) or '<tr><td colspan="13" class="materials-empty">No parts requests have been added.</td></tr>'
-    page = render_template("materials.html")
+    next_offset = offset + len(rows) if rows and offset + len(rows) < total else None
+    return {'html': '\n'.join(rendered), 'total': total, 'next_offset': next_offset,
+            'offset': offset, 'q': term, 'status': args.get('status_filter', 'all')[:20].lower()}
+
+
+def render_sheet(notice: str = "", can_edit: bool = True) -> str:
+    result = materials_page(request.args, can_edit)
+    next_url = '/materials?' + urlencode({'q': result['q'], 'status_filter': result['status'],
+                                         'offset': result['next_offset']}) if result['next_offset'] is not None else ''
+    page = render_template("materials.html", materials_page=result, materials_next_url=next_url)
     page = page.replace("<!-- MATERIALS_NOTICE -->", f'<p class="materials-notice" role="status">{_escape(notice)}</p>' if notice else "", 1)
-    page = page.replace("<!-- MATERIALS_COUNT -->", str(len(rows)), 1)
-    page = page.replace("<!-- MATERIALS_ROWS -->", body, 1)
+    page = page.replace("<!-- MATERIALS_COUNT -->", str(result['total']), 1)
+    page = page.replace("<!-- MATERIALS_ROWS -->", result['html'], 1)
     page = page.replace('<!-- MATERIALS_CAN_EDIT -->', 'true' if can_edit else 'false', 1)
     page = page.replace('<!-- MATERIALS_EDIT_HIDDEN -->', '' if can_edit else 'hidden')
     page = page.replace('<!-- MATERIALS_URGENCY_OPTIONS -->', json.dumps(list(URGENCY_OPTIONS)))

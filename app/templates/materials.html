@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Roboto:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
     .materials-wrap { max-width: 1680px; margin: 0 auto; padding: 28px 20px 64px; }
-    .materials-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) auto auto auto auto; align-items: end; gap: 9px; margin-bottom: 10px; }
+    .materials-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) repeat(5, auto); align-items: end; gap: 9px; margin-bottom: 10px; }
     .materials-toolbar label { display: grid; gap: 4px; font-size: .82rem; font-weight: 700; }
     .materials-toolbar input, .materials-toolbar select, .materials-bulk select { min-width: 0; padding: 7px 9px; border: 1px solid #c8d0d5; border-radius: 3px; background: white; color: var(--text); font: 400 .88rem 'DM Sans', sans-serif; }
     .materials-button, .materials-toolbar a, .materials-toolbar button, .materials-bulk button, .materials-actions button { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 9px; border: 1px solid #aab7bf; border-radius: 3px; background: #f8fafb; color: var(--teal); text-decoration: none; font: 700 .74rem 'Space Mono', monospace; cursor: pointer; white-space: nowrap; }
@@ -58,6 +58,7 @@
     .materials-bulk-hint { flex-basis: 100%; margin: 0; color: var(--text-mid); font-size: .78rem; }
     .materials-selection-summary { flex-basis: 100%; margin: 0; color: var(--teal); font-size: .85rem; font-weight: 700; }
     .materials-empty { padding: 28px !important; text-align: center !important; }
+    #materials-load-more[hidden] { display: none; }
     @media (max-width: 850px) { .materials-toolbar { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 560px) { .materials-wrap { padding: 30px 12px 56px; } .materials-toolbar { grid-template-columns: 1fr; } .materials-toolbar > * { width: 100%; } }
   </style>
@@ -68,9 +69,11 @@
 <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Parts spreadsheet</h1><p class="page-hero-sub">Legacy requests and new team materials requests.</p></div></header>
 <main class="section section-sand"><div class="materials-wrap">
 <!-- MATERIALS_NOTICE -->
+<form id="materials-filter-form" action="/materials" method="get" role="search"></form>
 <div class="materials-toolbar">
-<label for="materials-search">Search requests<input autocomplete="off" id="materials-search" placeholder="Search parts, people, vendors…" type="search"/></label>
-<label for="materials-status-filter">Order status<select id="materials-status-filter"><option value="all">All statuses</option><option value="yes">Yes</option><option value="no">No</option><option value="out of stock">Out of stock</option><option value="declined">Declined</option></select></label>
+<label for="materials-search">Search requests<input autocomplete="off" id="materials-search" name="q" form="materials-filter-form" value="{{ materials_page.q }}" placeholder="Search parts, people, vendors…" type="search"/></label>
+<label for="materials-status-filter">Order status<select id="materials-status-filter" name="status_filter" form="materials-filter-form"><option value="all">All statuses</option>{% for status in ['Yes', 'No', 'Out of stock', 'Declined'] %}<option value="{{ status|lower }}" {% if materials_page.status == status|lower %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+<button type="submit" form="materials-filter-form">Search</button>
 <a class="materials-button" href="/team">Back to members</a>
 <a class="materials-button" href="/materials/request">New parts request</a>
 <a class="materials-button materials-export" href="/materials/export">Download CSV</a>
@@ -88,9 +91,11 @@
 <p class="materials-count"><span id="materials-visible-count"><!-- MATERIALS_COUNT --></span> requests</p>
 <div class="materials-table-shell"><table class="materials-table">
 <thead><tr><th class="materials-row-number" title="Select all visible rows">#</th><th>Timestamp</th><th data-field="email" title="Select column">Email</th><th data-field="name" title="Select column">Name</th><th data-field="vendor" title="Select column">Vendor</th><th data-field="link" title="Select column">Link</th><th data-field="specifications" title="Select column">Specifications</th><th data-field="quantity" title="Select column">Qty.</th><th data-field="urgency" title="Select column">Urgency</th><th data-field="usage" title="Select column">Usage</th><th data-field="comments" title="Select column">Comments</th><th data-field="ordered" title="Select column">Ordered?</th><th>Actions</th></tr></thead>
-<tbody id="materials-rows"><!-- MATERIALS_ROWS --></tbody>
+<tbody id="materials-rows" data-next-offset="{{ materials_page.next_offset if materials_page.next_offset is not none else '' }}"><!-- MATERIALS_ROWS --></tbody>
 </table></div>
-<p class="materials-notice" hidden="" id="materials-empty">No requests match your search.</p>
+<p class="materials-notice" {% if materials_page.total %}hidden{% endif %} id="materials-empty">No requests match your search.</p>
+<p id="materials-loading-status" role="status"></p>
+<a class="materials-button" id="materials-load-more" href="{{ materials_next_url }}" {% if not materials_next_url %}hidden{% endif %}>Load more requests</a>
 </div></main>
 
 
@@ -98,11 +103,15 @@
     (() => {
       const shell = document.querySelector('.materials-table-shell');
       const table = document.querySelector('.materials-table');
-      const rows = Array.from(document.querySelectorAll('#materials-rows tr[data-search]'));
+      const tbody = document.getElementById('materials-rows');
+      const rows = Array.from(tbody.querySelectorAll('tr[data-search]'));
       const search = document.getElementById('materials-search');
       const statusFilter = document.getElementById('materials-status-filter');
       const count = document.getElementById('materials-visible-count');
       const empty = document.getElementById('materials-empty');
+      const more = document.getElementById('materials-load-more');
+      const loadingStatus = document.getElementById('materials-loading-status');
+      const filterForm = document.getElementById('materials-filter-form');
       const bulkForm = document.getElementById('materials-bulk-form');
       const bulkButton = bulkForm.querySelector('button[type="submit"]');
       const bulkHint = document.getElementById('materials-bulk-hint');
@@ -123,6 +132,9 @@
       let dragOrigin = null;
       let dragMoved = false;
       let linkClickTimer = null;
+      let nextOffset = tbody.dataset.nextOffset === '' ? null : Number(tbody.dataset.nextOffset);
+      let controller = null, generation = 0, loading = false, timer = null, retryReset = false;
+      let observer = null;
 
       const visibleRows = () => rows.filter(row => !row.hidden);
       const editableCells = row => Array.from(row.querySelectorAll('td[data-field]'));
@@ -225,18 +237,85 @@
         anchor = focus = null;
         paintSelection();
       }
-      function filterMaterials() {
-        const term = search.value.trim().toLowerCase();
-        const status = statusFilter.value;
-        let visible = 0;
-        rows.forEach(row => {
-          const matches = row.dataset.search.toLowerCase().includes(term) && (status === 'all' || row.dataset.ordered === status);
-          row.hidden = !matches;
-          if (matches) visible++;
-        });
-        count.textContent = visible;
-        empty.hidden = visible > 0;
+      function parameters(offset) {
+        return new URLSearchParams({q: search.value, status_filter: statusFilter.value, offset: String(offset)});
+      }
+      function observeMore() {
+        if (observer && !more.hidden) {
+          observer.unobserve(more);
+          observer.observe(more);
+        }
+      }
+      async function loadPage(offset, reset = false) {
+        if (loading) return false;
+        const current = generation;
+        const active = new AbortController();
+        controller = active;
+        loading = true;
+        more.hidden = true;
+        loadingStatus.textContent = 'Loading requests…';
+        table.setAttribute('aria-busy', 'true');
+        try {
+          const response = await fetch(`/api/materials/requests?${parameters(offset)}`, {signal: active.signal});
+          if (!response.ok) throw new Error(response.status === 401 ? 'Please sign in again to load requests.' : 'Could not load requests.');
+          const html = await response.text();
+          if (current !== generation) return false;
+          if (reset) { tbody.replaceChildren(); rows.length = 0; }
+          const previousLastRow = tbody.lastElementChild;
+          tbody.insertAdjacentHTML('beforeend', html);
+          let addedRow = previousLastRow ? previousLastRow.nextElementSibling : tbody.firstElementChild;
+          while (addedRow) {
+            if (addedRow.matches('tr[data-search]')) rows.push(addedRow);
+            addedRow = addedRow.nextElementSibling;
+          }
+          const total = Number(response.headers.get('X-Total-Count'));
+          const next = response.headers.get('X-Next-Offset');
+          nextOffset = next === '' || next === null ? null : Number(next);
+          count.textContent = total;
+          empty.hidden = total !== 0;
+          more.hidden = nextOffset === null;
+          more.textContent = 'Load more requests';
+          if (nextOffset !== null) more.href = `/materials?${parameters(nextOffset)}`;
+          retryReset = false;
+          loadingStatus.textContent = '';
+          return true;
+        } catch (error) {
+          if (error.name === 'AbortError' || current !== generation) return false;
+          nextOffset = offset;
+          retryReset = reset;
+          more.hidden = false;
+          more.textContent = 'Try loading requests again';
+          loadingStatus.textContent = error.message || 'Could not load requests. Please try again.';
+          if (observer) observer.unobserve(more);
+          return false;
+        } finally {
+          if (controller === active) {
+            controller = null;
+            loading = false;
+            table.removeAttribute('aria-busy');
+          }
+        }
+      }
+      function searchMaterials(immediate = false) {
+        clearTimeout(timer);
+        generation++;
+        if (controller) controller.abort();
+        controller = null;
+        loading = false;
+        nextOffset = null;
+        more.hidden = true;
+        empty.hidden = true;
         clearSelection();
+        tbody.replaceChildren();
+        rows.length = 0;
+        count.textContent = '…';
+        loadingStatus.textContent = 'Searching requests…';
+        timer = setTimeout(async () => { if (await loadPage(0, true)) observeMore(); }, immediate ? 0 : 250);
+      }
+      function filterMaterials() {
+        // An edit can change whether the row matches the current server-side filter.
+        if (search.value.trim() || statusFilter.value !== 'all') searchMaterials(true);
+        else clearSelection();
       }
       function updateSearch(row) {
         row.dataset.search = [row.querySelector('time')?.textContent || '', ...editableCells(row).map(cell => cell.dataset.value || '')].join(' ');
@@ -415,6 +494,14 @@
       });
       document.addEventListener('pointerup', () => { dragging = false; });
       shell.addEventListener('click', event => {
+        const number = event.target.closest('tbody .materials-row-number');
+        if (number) {
+          const row = number.closest('tr');
+          const cells = editableCells(row);
+          const rowIndex = visibleRows().indexOf(row);
+          if (cells.length && rowIndex >= 0) selectRange({row: rowIndex, col: cells[0].cellIndex}, {row: rowIndex, col: cells[cells.length - 1].cellIndex});
+          return;
+        }
         const link = event.target.closest('td[data-field="link"] a');
         if (link) {
           event.preventDefault();
@@ -443,11 +530,6 @@
         const visible = visibleRows();
         if (visible.length) selectRange({row: 0, col: 1}, {row: visible.length - 1, col: table.rows[0].cells.length - 2});
       });
-      rows.forEach(row => row.querySelector('.materials-row-number').addEventListener('click', () => {
-        const cells = editableCells(row);
-        const rowIndex = visibleRows().indexOf(row);
-        if (cells.length && rowIndex >= 0) selectRange({row: rowIndex, col: cells[0].cellIndex}, {row: rowIndex, col: cells[cells.length - 1].cellIndex});
-      }));
       document.getElementById('materials-clear-selection').addEventListener('click', clearSelection);
       editSelected.addEventListener('click', () => {
         const selected = selectedRows();
@@ -463,8 +545,21 @@
           bulkForm.append(input);
         });
       });
-      search.addEventListener('input', filterMaterials);
-      statusFilter.addEventListener('change', filterMaterials);
+      filterForm.addEventListener('submit', event => { event.preventDefault(); searchMaterials(true); });
+      search.addEventListener('input', () => searchMaterials());
+      statusFilter.addEventListener('change', () => searchMaterials(true));
+      more.addEventListener('click', async event => {
+        event.preventDefault();
+        if (nextOffset !== null && await loadPage(nextOffset, retryReset)) observeMore();
+      });
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(async entries => {
+          if (entries.some(entry => entry.isIntersecting) && nextOffset !== null && !loading) {
+            if (await loadPage(nextOffset)) observeMore();
+          }
+        }, {rootMargin: '500px 0px'});
+        observeMore();
+      }
     })();
   </script>
 {% endblock %}
