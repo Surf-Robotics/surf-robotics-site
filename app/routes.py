@@ -275,8 +275,13 @@ def members():
         page['blocks'] = [block for block in page.get('blocks', [])
                           if str(block.get('title', '')).strip().casefold() in basic_sections
                           or '/blog/edit' in str(block.get('body', ''))]
-    from .scouting import dashboard
-    return render_template('content-page.html', page=page, member_page=True, **dashboard())
+    return render_template('content-page.html', page=page, member_page=True)
+
+
+@bp.get('/team/outreach')
+@auth.member_required
+def member_outreach():
+    return render_template('member-outreach.html')
 
 
 @bp.get('/team-todo')

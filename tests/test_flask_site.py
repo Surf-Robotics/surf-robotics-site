@@ -95,7 +95,7 @@ def test_auth_csrf_and_password_upgrade(website):
     assert client.get('/materials').status_code==302
     assert client.post('/delete-post',data={'id':'anything'}).status_code==400
     login(client)
-    for path in ('/team','/blog/edit','/home/edit','/about/edit','/robot/edit','/season/edit','/materials','/materials/request','/outreach-responses','/site-editor','/site-editor/settings','/site-editor/forms','/pages/outreach/edit','/pages/ai/edit','/media-library','/whiteboard'):
+    for path in ('/team','/team/outreach','/team/outreach/scouting','/blog/edit','/home/edit','/about/edit','/robot/edit','/season/edit','/materials','/materials/request','/outreach-responses','/site-editor','/site-editor/settings','/site-editor/forms','/pages/outreach/edit','/pages/ai/edit','/media-library','/whiteboard'):
         response=client.get(path)
         assert response.status_code==200,path
         soup=BeautifulSoup(response.data,'html.parser')

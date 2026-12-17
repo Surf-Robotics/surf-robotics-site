@@ -141,6 +141,12 @@ def validate_questions(raw):
     return result
 
 
+@bp.get('/team/outreach/scouting')
+@auth.member_required
+def scouting_page():
+    return render_template('scouting-page.html', **dashboard())
+
+
 @bp.post('/scouting/groups')
 @auth.member_required
 def create_group():
@@ -177,7 +183,7 @@ def edit_group(ident):
     get_db().execute('UPDATE scouting_groups SET title=?,event_date=?,instructions=?,questions=?,revision=revision+1 WHERE id=?',
                      (title, event_date, instructions, store.encode(questions), ident))
     activity.record('scouting_form_updated', title)
-    return redirect('/team#scouting')
+    return redirect('/team/outreach/scouting#scouting')
 
 
 @bp.get('/scouting/groups/<ident>')
@@ -194,7 +200,7 @@ def delete_group(ident):
     group = group_or_404(ident)
     get_db().execute('DELETE FROM scouting_groups WHERE id=?', (ident,))
     activity.record('scouting_group_deleted', group['title'])
-    return redirect('/team#scouting-results')
+    return redirect('/team/outreach/scouting#scouting-results')
 
 
 @bp.post('/scouting/responses/<ident>/delete')

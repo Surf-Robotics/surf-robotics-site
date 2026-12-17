@@ -5,7 +5,7 @@
 {% block content %}
 <main class="container cms-wrap scouting">
   <p class="section-eyebrow">Members Only · Outreach · {{ group.event_date }}</p><h1>{{ group.title }}</h1>
-  <div class="cms-actions"><a href="/team#scouting-results">All scouting results &amp; team profiles</a><a href="/scouting/groups/{{ group.id }}/edit">Edit form</a></div>
+  <div class="cms-actions"><a href="/team/outreach/scouting#scouting-results">All scouting results &amp; team profiles</a><a href="/scouting/groups/{{ group.id }}/edit">Edit form</a></div>
   <h2>Group results</h2><p>{{ rows|length }} response(s). Averages include all responses in this group.</p>{{ summary(metrics) }}
   <h2>Responses · newest first</h2>
   {% for row in rows %}{{ response(row, true) }}{% else %}<p>No responses yet.</p>{% endfor %}

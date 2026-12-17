@@ -63,8 +63,22 @@ def main():
 
                 page.goto(base + '/team')
                 accept_terms(page)
-                expect(page.get_by_role('heading', name='Scouting forms', exact=True)).to_be_visible()
+                expect(page.locator('form[action="/scouting/groups"]')).to_have_count(0)
                 check_layout('members-desktop')
+                page.get_by_role('link', name='Open outreach menu', exact=True).click()
+                page.wait_for_url(base + '/team/outreach')
+                check_layout('outreach-menu-desktop')
+                page.set_viewport_size({'width': 390, 'height': 844})
+                check_layout('outreach-menu-mobile')
+                page.get_by_role('link', name='Open outreach responses', exact=True).click()
+                page.wait_for_url(base + '/outreach-responses')
+                page.get_by_role('link', name='Back to outreach menu', exact=True).click()
+                page.get_by_role('link', name='Open outreach scouting form', exact=True).click()
+                page.wait_for_url(base + '/team/outreach/scouting')
+                expect(page.get_by_role('heading', name='Scouting forms', exact=True)).to_be_visible()
+                check_layout('scouting-mobile')
+                page.set_viewport_size({'width': 1440, 'height': 1000})
+                check_layout('scouting-desktop')
                 page.goto(base + f'/scouting/groups/{ident}/edit')
                 expect(page.locator('.scout-question')).to_have_count(11)
                 teleop = page.locator('[data-id=teleop_tips]')
@@ -82,8 +96,8 @@ def main():
                 page.set_viewport_size({'width': 390, 'height': 844})
                 check_layout('editor-mobile')
                 page.get_by_role('button', name='Save scouting form', exact=True).click()
-                page.wait_for_url(base + '/team#scouting')
-                check_layout('members-mobile')
+                page.wait_for_url(base + '/team/outreach/scouting#scouting')
+                check_layout('scouting-saved-mobile')
 
                 other_tab = context.new_page()
                 other_tab.goto(base + '/team')
@@ -136,8 +150,11 @@ def main():
                 page.locator('input[name=email]').fill('attygt520@gmail.com')
                 page.locator('input[name=password]').fill(PASSWORD)
                 page.get_by_role('button', name='Log in', exact=True).click()
-                expect(page.get_by_role('heading', name='Overall results', exact=True)).to_be_visible()
+                expect(page.get_by_role('link', name='Open outreach menu', exact=True)).to_be_visible()
                 accept_terms(page)
+                page.get_by_role('link', name='Open outreach menu', exact=True).click()
+                page.get_by_role('link', name='Open outreach scouting form', exact=True).click()
+                expect(page.get_by_role('heading', name='Overall results', exact=True)).to_be_visible()
                 expect(page.locator('.scout-profile')).to_have_count(1)
                 page.locator('.scout-profile > summary').click()
                 check_layout('profile-mobile')
@@ -150,7 +167,7 @@ def main():
                 page.get_by_role('button', name='Delete response', exact=True).first.click()
                 expect(page.locator('.scout-response')).to_have_count(1)
                 page.get_by_role('button', name='Delete group & results', exact=True).click()
-                page.wait_for_url(base + '/team#scouting-results')
+                page.wait_for_url(base + '/team/outreach/scouting#scouting-results')
                 expect(page.locator('.scout-profile')).to_have_count(0)
                 with app.app_context():
                     assert responses() == []
@@ -160,7 +177,7 @@ def main():
             server.server_close()
             thread.join(timeout=5)
         assert errors == [], errors
-        print('PASS: editable questions, mobile/desktop layouts, logout across tabs, Fullscreen API, validation, confirmation, next team, sign-in, profiles, and deletion.')
+        print('PASS: outreach menu navigation, editable questions, mobile/desktop layouts, logout across tabs, Fullscreen API, validation, confirmation, next team, sign-in, profiles, and deletion.')
 
 
 if __name__ == '__main__':

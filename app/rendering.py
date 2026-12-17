@@ -1229,7 +1229,7 @@ def _render_outreach_responses(selected_kind: str = "all", deleted: bool = False
         )
         display_time = _escape(str(response.get("submitted_at", "")).replace("T", " ", 1))
         cards.append(f'<article class="response-card"><h2>{_escape(FORMS[kind]["title"])}</h2><time>{display_time}</time><dl>{fields}</dl>{delete_form}</article>')
-    content = f'<div class="responses-head"><p class="section-eyebrow">Members only</p><a class="responses-back" href="/team">Back to members</a></div><nav class="responses-tabs" aria-label="Response types">{tabs}</nav><p>{len(cards)} {"response" if len(cards) == 1 else "responses"}</p>'
+    content = f'<div class="responses-head"><p class="section-eyebrow">Members only</p><a class="responses-back" href="/team/outreach">Back to outreach menu</a></div><nav class="responses-tabs" aria-label="Response types">{tabs}</nav><p>{len(cards)} {"response" if len(cards) == 1 else "responses"}</p>'
     if deleted:
         content += '<p class="responses-notice" role="status">Response deleted.</p>'
     content += "".join(cards) if cards else '<p class="responses-empty">No responses here yet.</p>'

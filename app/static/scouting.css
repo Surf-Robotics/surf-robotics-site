@@ -44,6 +44,7 @@
 .scout-choices input { width: 20px; height: 20px; accent-color: var(--teal); }
 .scout-kiosk #scout-fill-form .scout-choices input { display: inline-block; width: 20px; margin: 0; }
 .scout-form-section { margin-top: 2rem; border-bottom: 2px solid var(--teal); }
+.scout-attribution { margin-top: 2rem; text-align: center; font-size: .8rem; }
 #scout-submit-error, #scout-start-error { color: #892828; white-space: pre-wrap; }
 @media (max-width: 600px) {
   .scout-response dl { grid-template-columns: 1fr; gap: .3rem; }

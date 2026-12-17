@@ -53,6 +53,8 @@ def test_scouting_handoff_revokes_membership_and_limits_access(website):
     assert client.get('/api/member-session').status_code == 401
     assert client.get(f'/scouting/groups/{ident}').status_code == 302
     assert client.get(f'/scouting/groups/{ident}/edit').status_code == 302
+    assert client.get('/team/outreach').status_code == 302
+    assert client.get('/team/outreach/scouting').status_code == 302
     assert client.post(f'/scouting/groups/{ident}/delete', data={'csrf_token': tokens['csrf_token']}).status_code == 302
     assert client.post('/scouting/fill', data=answers(tokens)).status_code == 200
     replay = app.test_client()
@@ -110,7 +112,14 @@ def test_scouting_profiles_summaries_sorting_deletion_and_restart(website):
     tokens = start(client, older)
     assert client.post('/scouting/fill', data=answers(tokens)).status_code == 200
     login(client)
-    page = client.get('/team')
+    members = BeautifulSoup(client.get('/team').data, 'html.parser')
+    assert members.select_one('a[href="/team/outreach"]')
+    assert not members.select_one('form[action="/scouting/groups"]')
+    assert not members.select_one('.scout-profile')
+    menu = BeautifulSoup(client.get('/team/outreach').data, 'html.parser')
+    assert menu.select_one('a[href="/outreach-responses"]')
+    assert menu.select_one('a[href="/team/outreach/scouting"]')
+    page = client.get('/team/outreach/scouting')
     soup = BeautifulSoup(page.data, 'html.parser')
     assert [g['data-group-id'] for g in soup.select('[data-group-id]')] == [newer, older]
     assert len(soup.select('.scout-profile')) == 1

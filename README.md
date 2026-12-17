@@ -198,7 +198,9 @@ External embeds, such as YouTube, remain links rather than local video files.
 
 ## Competition scouting
 
-On Members Only, use **Outreach · Competition scouting** to create a form group
+On Members Only, open **Outreach → Open outreach menu** and choose
+**Outreach responses** or **Outreach scouting form**. The scouting page contains
+the form creation tools, saved groups, results, and team profiles. Create a form group
 with a competition name and date. Each new group includes team number and name,
 autonomous and teleop tips, flower intake, CAD use, pollen/nectar capabilities,
 an autonomous description and rating, and comments. **Edit form** supports new
@@ -214,7 +216,7 @@ shows confirmation, and offers **Next team** with a cleared form. Press **Esc**
 to exit fullscreen, revoke the handoff, and return to sign-in. Fullscreen controls
 presentation; server-side logout and authorization protect member data.
 
-The members page shows overall statistics, groups sorted by competition date
+The scouting page shows overall statistics, groups sorted by competition date
 (newest first), and profiles combined by numeric FTC team number. Group results
 show all answers and allow individual response deletion. Deleting a group
 also deletes its responses and handoffs. Numeric statistics average all answers,
