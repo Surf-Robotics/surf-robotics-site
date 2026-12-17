@@ -39,6 +39,11 @@ ACTION_LABELS = {
     'team_todo_added': 'Added a team to-do item',
     'team_todo_completed': 'Completed a team to-do item',
     'team_todo_reopened': 'Reopened a team to-do item',
+    'scouting_group_created': 'Created a scouting form group',
+    'scouting_form_updated': 'Updated a scouting form',
+    'scouting_group_deleted': 'Deleted a scouting form group and results',
+    'scouting_response_deleted': 'Deleted a scouting response',
+    'scouting_handoff_started': 'Started a scouting handoff and signed out',
 }
 
 

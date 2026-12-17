@@ -275,7 +275,8 @@ def members():
         page['blocks'] = [block for block in page.get('blocks', [])
                           if str(block.get('title', '')).strip().casefold() in basic_sections
                           or '/blog/edit' in str(block.get('body', ''))]
-    return render_template('content-page.html', page=page, member_page=True)
+    from .scouting import dashboard
+    return render_template('content-page.html', page=page, member_page=True, **dashboard())
 
 
 @bp.get('/team-todo')
@@ -411,6 +412,12 @@ def google_callback():
 def logout():
     session.clear()
     return redirect('/team')
+
+
+@bp.get('/api/member-session')
+@auth.member_required
+def member_session_status():
+    return {'signed_in': True}
 
 
 @bp.post('/change-password')

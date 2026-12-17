@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Edit scouting form{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/scouting.css">{% endblock %}
+{% block content %}
+<main class="container cms-wrap scouting">
+  <p class="section-eyebrow">Members Only · Outreach</p><h1>Edit scouting form</h1>
+  <a href="/team#scouting">Back to scouting</a>
+  <p>Manage questions, answer types, choice options, required answers, and comments below. Add section headings to organize the form. Team number and name are kept so profiles can be matched.</p>
+  <form class="cms-form" method="post" id="scout-editor">
+    <input type="hidden" name="revision" value="{{ group.revision }}">
+    <input type="hidden" name="questions" id="scout-question-data">
+    <label>Group / competition name<input name="title" required maxlength="160" value="{{ group.title }}"></label>
+    <label>Competition / scouting date<input name="event_date" type="date" required value="{{ group.event_date }}"></label>
+    <label>Form instructions / comments<textarea name="instructions" maxlength="4000">{{ group.instructions }}</textarea></label>
+    <h2>Questions</h2><div id="scout-question-editor"></div>
+    <div class="cms-actions"><button type="button" id="scout-add-question">Add question</button><button type="submit">Save scouting form</button></div>
+    <p id="scout-editor-status" role="status"></p>
+    <noscript>JavaScript is required to edit scouting questions.</noscript>
+  </form>
+  <script type="application/json" id="scout-initial-questions">{{ group.questions|tojson }}</script>
+  <script type="application/json" id="scout-question-types">{{ question_types|tojson }}</script>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/scouting-editor.js" defer></script><script src="/static/scouting-members.js" defer></script>{% endblock %}

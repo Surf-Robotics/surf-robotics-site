@@ -196,6 +196,31 @@ from another tab produce a conflict message instead of overwriting the board.
 Whiteboards remain personal; this version does not add live shared drawing.
 External embeds, such as YouTube, remain links rather than local video files.
 
+## Competition scouting
+
+On Members Only, use **Outreach · Competition scouting** to create a form group
+with a competition name and date. Each new group includes team number and name,
+autonomous and teleop tips, flower intake, CAD use, pollen/nectar capabilities,
+an autonomous description and rating, and comments. **Edit form** supports new
+questions, deletion, reordering, answer types, choice options, help comments,
+required fields, and section headings. Team number and name remain required.
+Existing responses keep a snapshot of their original questions.
+
+**Start team handoff & log out** revokes the member's existing login sessions
+(including other devices) and creates an eight-hour, submission-only session
+for that form group. Choose **Enter fullscreen and begin** on the handoff screen;
+the browser must support the Fullscreen API. Submission stays in fullscreen,
+shows confirmation, and offers **Next team** with a cleared form. Press **Esc**
+to exit fullscreen, revoke the handoff, and return to sign-in. Fullscreen controls
+presentation; server-side logout and authorization protect member data.
+
+The members page shows overall statistics, groups sorted by competition date
+(newest first), and profiles combined by numeric FTC team number. Group results
+show all answers and allow individual response deletion. Deleting a group
+also deletes its responses and handoffs. Numeric statistics average all answers,
+including repeat responses from the same team. Scouting data is stored in
+SQLite and included in normal database backups.
+
 ## Backup and restore
 
 The included `backups/surfbots-ready.tar.gz` was restored and checked locally.
@@ -248,3 +273,13 @@ Optional desktop/mobile browser checks for the admin console:
 The browser check creates a temporary website with synthetic accounts. It
 checks the console pages, member search and disabling, backup downloads, and
 system checks without changing the live website data.
+
+Run the scouting browser regression check after installing Chromium:
+
+```powershell
+.\.venv\Scripts\python tests/scouting_browser.py
+```
+
+It uses synthetic data to exercise question editing, mobile/desktop layouts,
+handoff logout across tabs, real fullscreen entry/exit, validation, submission
+confirmation, the next-team reset, sign-in, team profiles, and deletion.

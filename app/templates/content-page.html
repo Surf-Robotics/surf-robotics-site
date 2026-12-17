@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block head %}{% if member_page %}<link rel="stylesheet" href="/static/scouting.css">{% endif %}{% endblock %}
 {% block title %}{{ page.title|replace(' | Surf Robotics', '')|replace(' | SURF Robotics', '')|replace(' | FTC Team', '') }}{% endblock %}
 {% block content %}
 <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><p class="section-eyebrow">{{ page.eyebrow }}</p><div class="cms-title-row"><h1 class="page-hero-title">{{ page.title }}</h1>{% if member_page %}<div class="member-header-actions"><a class="btn btn-ghost" href="/team-todo">Team To-do List</a>{% if g.member_full_access %}<a class="btn btn-ghost" href="/member-activity">Activity</a>{% if g.user.password_hash and session.get('auth_method') != 'google' %}<a class="btn btn-primary" href="/change-password">Change password</a>{% endif %}{% endif %}<form method="post" action="/logout"><button class="btn btn-primary" type="submit">Log out</button></form></div>{% endif %}</div><p>{{ page.intro }}</p></div></header>
@@ -11,6 +12,14 @@
   <a class="btn btn-ghost" href="/surf-chat">Get Surf Chat for desktop</a>
 </div></section>
 {% endif %}
-{% for block in page.blocks %}<section class="section {% if block.tone=='sand' %}section-sand{% elif block.tone=='teal' %}section-teal{% endif %}"><div class="container"><h2 class="section-title-sm">{{ block.title }}</h2><div class="cms-copy">{{ block.body|safe }}</div>{% for asset in block.media %}{% if asset.type.startswith('image/') %}<img class="cms-media" src="{{ asset.url }}" alt="{{ asset.name }}" loading="lazy">{% elif asset.type.startswith('video/') %}<video class="cms-media" src="{{ asset.url }}" controls preload="metadata"></video>{% else %}<a class="btn btn-primary" href="{{ asset.url }}">{{ asset.name }}</a>{% endif %}{% endfor %}</div></section>{% endfor %}
+{% set scouting = namespace(shown=false) %}
+{% for block in page.blocks %}
+  <section class="section {% if block.tone=='sand' %}section-sand{% elif block.tone=='teal' %}section-teal{% endif %}"><div class="container"><h2 class="section-title-sm">{{ block.title }}</h2><div class="cms-copy">{{ block.body|safe }}</div>{% for asset in block.media %}{% if asset.type.startswith('image/') %}<img class="cms-media" src="{{ asset.url }}" alt="{{ asset.name }}" loading="lazy">{% elif asset.type.startswith('video/') %}<video class="cms-media" src="{{ asset.url }}" controls preload="metadata"></video>{% else %}<a class="btn btn-primary" href="{{ asset.url }}">{{ asset.name }}</a>{% endif %}{% endfor %}</div></section>
+  {% if member_page and groups is defined and not scouting.shown and ('outreach' in block.title|lower or '/outreach-responses' in block.body) %}
+    {% include 'scouting-dashboard.html' %}{% set scouting.shown = true %}
+  {% endif %}
+{% endfor %}
+{% if member_page and groups is defined and not scouting.shown %}{% include 'scouting-dashboard.html' %}{% endif %}
 </main>
 {% endblock %}
+{% block scripts %}{% if member_page %}<script src="/static/scouting-members.js" defer></script>{% endif %}{% endblock %}

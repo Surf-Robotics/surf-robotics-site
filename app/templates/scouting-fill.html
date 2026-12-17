@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ group.title }} · Team scouting{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/scouting.css">{% endblock %}
+{% block body_class %}scout-handoff{% endblock %}
+{% block content %}
+<main class="scout-kiosk scouting" id="scout-kiosk">
+  <header><p class="section-eyebrow">SURF Robotics · FTC scouting</p><h1>{{ group.title }}</h1><p>{{ group.event_date }}</p></header>
+  <section id="scout-start" class="cms-panel">
+    <h2>Ready for the next team</h2><p>The member account is signed out. This screen can only submit scouting responses.</p>
+    <p>Enter fullscreen before handing the computer to a team. Press Esc to exit fullscreen and return to member sign-in.</p>
+    <button type="button" id="scout-enter">Enter fullscreen and begin</button>
+    <p id="scout-start-error" role="alert"></p>
+    <noscript>Enable JavaScript to use fullscreen scouting.</noscript>
+  </section>
+  <div id="scout-active" hidden>
+    {% if group.instructions %}<p class="scout-note scout-preserve">{{ group.instructions }}</p>{% endif %}
+    <form class="cms-form" id="scout-fill-form" method="post" action="/scouting/fill">
+      <input type="hidden" name="revision" value="{{ group.revision }}">
+      <input type="hidden" name="submission" value="{{ submission }}">
+      {% for q in group.questions %}
+      {% if q.type == 'section' %}<section class="scout-form-section"><h2>{{ q.label }}</h2>{% if q.help %}<p class="scout-preserve">{{ q.help }}</p>{% endif %}</section>
+      {% else %}
+      <fieldset class="scout-field"><legend>{{ q.label }}{% if q.required %} <span aria-label="required">*</span>{% endif %}</legend>
+        {% if q.help %}<p id="help-{{ q.id }}" class="scout-help scout-preserve">{{ q.help }}</p>{% endif %}
+        {% if q.type in ['radio', 'checkbox', 'rating'] %}
+          <div class="scout-choices">{% for option in (['1', '2', '3', '4', '5'] if q.type == 'rating' else q.options) %}
+            <label><input type="{{ 'checkbox' if q.type == 'checkbox' else 'radio' }}" name="{{ q.id }}" value="{{ option }}"{% if q.required and q.type != 'checkbox' %} required{% endif %}> {{ option }}</label>
+          {% endfor %}</div>
+        {% elif q.type == 'textarea' %}<textarea name="{{ q.id }}" aria-label="{{ q.label }}" maxlength="4000"{% if q.required %} required{% endif %}></textarea>
+        {% elif q.type == 'select' %}<select name="{{ q.id }}" aria-label="{{ q.label }}"{% if q.required %} required{% endif %}><option value="">Choose an answer</option>{% for option in q.options %}<option>{{ option }}</option>{% endfor %}</select>
+        {% else %}<input name="{{ q.id }}" aria-label="{{ q.label }}" type="{{ q.type }}"{% if q.type == 'number' %} min="0" max="999999" step="1"{% else %} maxlength="300"{% endif %}{% if q.id == 'team_number' %} inputmode="numeric" pattern="[0-9]{1,6}"{% endif %}{% if q.required %} required{% endif %}>
+        {% endif %}
+      </fieldset>{% endif %}{% endfor %}
+      <p id="scout-submit-error" role="alert" tabindex="-1"></p>
+      <button type="submit" id="scout-submit">Submit scouting response</button>
+    </form>
+    <section id="scout-confirmation" class="cms-panel" role="status" tabindex="-1" hidden>
+      <h2>Thank you!</h2><p>Your scouting response has been saved.</p><button id="scout-next" type="button">Next team</button>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/scouting-fill.js" defer></script>{% endblock %}
