@@ -30,7 +30,7 @@
 <nav class="nav" aria-label="SURF Robotics navigation">
   <a class="nav-logo" href="/"><img src="/SURF_Logo.png" alt="SURF Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
   <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
-  <ul class="nav-links" id="navLinks">{% for item in navigation %}<li><a href="{{ item.url }}"{% if active_nav|lower == item.url|lower %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}</ul>
+  <ul class="nav-links" id="navLinks">{% for item in navigation %}<li><a href="{{ item.url }}"{% if item.url|lower == '/blog' %} title="To click, or not to click, that is the question."{% endif %}{% if active_nav|lower == item.url|lower %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}</ul>
 </nav>
 {% endif %}
 {% block notices %}{% with messages = get_flashed_messages(with_categories=True) %}{% for category, message in messages %}{% if category == 'blog-comment' %}<div class="comment-toast-backdrop" data-comment-toast><section class="comment-toast" role="dialog" aria-modal="true" aria-label="Blog comment update"><span class="section-eyebrow">Blog comment</span><p>{{ message }}</p><button type="button" data-dismiss-comment-toast>Continue</button></section></div>{% else %}<p class="cms-flash" role="status">{{ message }}</p>{% endif %}{% endfor %}{% endwith %}{% endblock %}
