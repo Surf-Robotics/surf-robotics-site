@@ -11,6 +11,14 @@
   <a class="btn btn-ghost" href="/surf-chat">Get Surf Chat for desktop</a>
 </div></section>
 {% endif %}
-{% for block in page.blocks %}<section class="section {% if block.tone=='sand' %}section-sand{% elif block.tone=='teal' %}section-teal{% endif %}"><div class="container"><h2 class="section-title-sm">{{ block.title }}</h2><div class="cms-copy">{{ block.body|safe }}</div>{% for asset in block.media %}{% if asset.type.startswith('image/') %}<img class="cms-media" src="{{ asset.url }}" alt="{{ asset.name }}" loading="lazy">{% elif asset.type.startswith('video/') %}<video class="cms-media" src="{{ asset.url }}" controls preload="metadata"></video>{% else %}<a class="btn btn-primary" href="{{ asset.url }}">{{ asset.name }}</a>{% endif %}{% endfor %}</div></section>{% endfor %}
+{% set outreach = namespace(shown=false) %}
+{% for block in page.blocks %}
+  {% if member_page and ('outreach' in block.title|lower or '/outreach-responses' in block.body) %}
+    {% if not outreach.shown %}{% include 'member-outreach-entry.html' %}{% set outreach.shown = true %}{% endif %}
+  {% else %}
+  <section class="section {% if block.tone=='sand' %}section-sand{% elif block.tone=='teal' %}section-teal{% endif %}"><div class="container"><h2 class="section-title-sm">{{ block.title }}</h2><div class="cms-copy">{{ block.body|safe }}</div>{% for asset in block.media %}{% if asset.type.startswith('image/') %}<img class="cms-media" src="{{ asset.url }}" alt="{{ asset.name }}" loading="lazy">{% elif asset.type.startswith('video/') %}<video class="cms-media" src="{{ asset.url }}" controls preload="metadata"></video>{% else %}<a class="btn btn-primary" href="{{ asset.url }}">{{ asset.name }}</a>{% endif %}{% endfor %}</div></section>
+  {% endif %}
+{% endfor %}
+{% if member_page and not outreach.shown %}{% include 'member-outreach-entry.html' %}{% endif %}
 </main>
 {% endblock %}

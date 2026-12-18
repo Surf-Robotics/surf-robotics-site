@@ -885,7 +885,38 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
                     conversation_id = int(payload.get("conversation_id"))
                 except (json.JSONDecodeError, TypeError, ValueError, AttributeError):
                     continue
-                if payload.get("type") != "typing":
+                event_type = payload.get("type")
+                if event_type != "typing":
+                    if event_type not in {"call_invite", "call_join", "call_decline", "call_leave", "call_signal"}:
+                        continue
+                    target_id = payload.get("target_id")
+                    if target_id is not None:
+                        try:
+                            target_id = int(target_id)
+                        except (TypeError, ValueError):
+                            continue
+                    call_id = str(payload.get("call_id", ""))
+                    if not call_id or len(call_id) > 80 or (event_type == "call_signal" and target_id is None):
+                        continue
+                    with closing(connect()) as db:
+                        if not db.execute("SELECT 1 FROM members WHERE conversation_id = ? AND user_id = ?",
+                                          (conversation_id, user_id)).fetchone():
+                            continue
+                        peer_ids = [peer[0] for peer in db.execute(
+                            "SELECT user_id FROM members WHERE conversation_id = ? AND user_id != ?",
+                            (conversation_id, user_id)).fetchall()]
+                        if target_id is not None and target_id not in peer_ids:
+                            continue
+                        recipients = [target_id] if target_id is not None else peer_ids
+                    safe = {"type": event_type, "conversation_id": conversation_id,
+                            "call_id": call_id,
+                            "from_id": user_id, "from_name": username}
+                    if event_type == "call_signal":
+                        signal = payload.get("signal")
+                        if not isinstance(signal, dict) or len(json.dumps(signal)) > 16000:
+                            continue
+                        safe["signal"] = signal
+                    await sockets.send_to(recipients, safe)
                     continue
                 is_typing = bool(payload.get("is_typing"))
                 with closing(connect()) as db:

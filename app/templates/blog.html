@@ -516,54 +516,54 @@
 <h2 class="section-title" id="updates-title">
           From the workshop.
         </h2>
-<form aria-label="Search and filter blog posts" class="blog-filters" id="blog-filters" role="search">
+<form action="/blog" method="get" aria-label="Search and filter blog posts" class="blog-filters" id="blog-filters" role="search">
 <label class="blog-filter-field" for="blog-search">
             Search for a blog, or scroll down
-            <input autocomplete="off" id="blog-search" placeholder="Search posts…" type="search"/>
+            <input autocomplete="off" id="blog-search" name="q" value="{{ blog_page.filters.q }}" placeholder="Search posts…" type="search"/>
 </label>
 <label class="blog-filter-field" for="blog-topic">
             Topic
-            <select id="blog-topic">
+            <select id="blog-topic" name="topic">
 <option value="all">All Topics</option>
-<option value="software">Software</option>
-<option value="hardware">Hardware</option>
-<option value="design">Design</option>
-<option value="website">Website</option>
+{% for category in blog_categories %}<option value="{{ category|lower }}" {% if blog_page.filters.topic|lower == category|lower %}selected{% endif %}>{{ category }}</option>{% endfor %}
 </select>
 </label>
 <label class="blog-filter-field" for="blog-date-mode">
             Date
-            <select id="blog-date-mode">
+            <select id="blog-date-mode" name="date_mode">
 <option value="all">Any date</option>
-<option value="day">Specific day</option>
-<option value="range">Date range</option>
+<option value="day" {% if blog_page.filters.date_mode == 'day' %}selected{% endif %}>Specific day</option>
+<option value="range" {% if blog_page.filters.date_mode == 'range' %}selected{% endif %}>Date range</option>
 </select>
 </label>
-<div class="blog-date-fields" hidden="" id="blog-day-fields">
+<div class="blog-date-fields" {% if blog_page.filters.date_mode != 'day' %}hidden{% endif %} id="blog-day-fields">
 <label class="blog-filter-field" for="blog-day">
               Day
-              <input disabled="" id="blog-day" type="date"/>
+              <input {% if blog_page.filters.date_mode != 'day' %}disabled{% endif %} id="blog-day" name="day" value="{{ blog_page.filters.day }}" type="date"/>
 </label>
 </div>
-<div class="blog-date-fields" hidden="" id="blog-range-fields">
+<div class="blog-date-fields" {% if blog_page.filters.date_mode != 'range' %}hidden{% endif %} id="blog-range-fields">
 <label class="blog-filter-field" for="blog-from">
               From
-              <input disabled="" id="blog-from" type="date"/>
+              <input {% if blog_page.filters.date_mode != 'range' %}disabled{% endif %} id="blog-from" name="from" value="{{ blog_page.filters['from'] }}" type="date"/>
 </label>
 <label class="blog-filter-field" for="blog-to">
               To
-              <input disabled="" id="blog-to" type="date"/>
+              <input {% if blog_page.filters.date_mode != 'range' %}disabled{% endif %} id="blog-to" name="to" value="{{ blog_page.filters.to }}" type="date"/>
 </label>
 </div>
 <div class="blog-filter-actions">
-<p aria-live="polite" class="blog-results" id="blog-results" role="status"></p>
+<p aria-live="polite" class="blog-results" id="blog-results" role="status">{{ blog_page.total }} {{ 'post' if blog_page.total == 1 else 'posts' }} found</p>
+<button class="blog-filter-reset" type="submit">Search</button>
 <button class="blog-filter-reset" type="reset">Clear filters</button>
 </div>
 </form>
-<p class="blog-empty" hidden="" id="blog-empty" role="status"></p>
-<div class="cards-grid blog-grid">
+<p class="blog-empty" {% if blog_page.total %}hidden{% endif %} id="blog-empty" role="status">No posts match these filters. Try another search, date, or topic.</p>
+<div class="cards-grid blog-grid" data-next-offset="{{ blog_page.next_offset if blog_page.next_offset is not none else '' }}">
 <!-- DYNAMIC_POSTS -->
 </div>
+<p class="blog-results" id="blog-loading-status" role="status"></p>
+<a class="blog-filter-reset" id="blog-load-more" href="{{ blog_next_url }}" {% if not blog_next_url %}hidden{% endif %}>Load more posts</a>
 </div>
 </section>
 </main>
@@ -607,7 +607,7 @@
 
 
 <script>
-// Filters the blog cards already present in blog.html, including collapsed "Read more" text.
+// Load matching posts in batches as the reader reaches the end of the list.
 (() => {
   "use strict";
 
@@ -626,56 +626,100 @@
   const count = document.getElementById("blog-results");
   const empty = document.getElementById("blog-empty");
 
-  const normalize = (value) => value.replace(/\s+/g, " ").trim().toLocaleLowerCase();
-  const posts = Array.from(grid.querySelectorAll(".blog-card")).map((card) => ({
-    card,
-    title: normalize(card.querySelector("h3")?.textContent || ""),
-    body: normalize(Array.from(card.querySelectorAll(":scope > p, .blog-details p"))
-      .map((paragraph) => paragraph.textContent).join(" ")),
-    topic: normalize(card.querySelector(".blog-category")?.textContent || ""),
-    date: card.querySelector("time[datetime]")?.getAttribute("datetime") || ""
-  }));
+  const more = document.getElementById("blog-load-more");
+  const status = document.getElementById("blog-loading-status");
+  let nextOffset = grid.dataset.nextOffset === "" ? null : Number(grid.dataset.nextOffset);
+  let controller = null, generation = 0, loading = false, timer = null, retryReset = false;
+  let observer = null;
 
-  function applyFilters() {
-    const query = normalize(search.value);
-    const selectedTopic = normalize(topic.value);
-    const mode = dateMode.value;
-    const invalidRange = mode === "range" && from.value && to.value && from.value > to.value;
-    let visible = 0;
-
-    for (const post of posts) {
-      const matchesText = !query || post.title.includes(query) || post.body.includes(query);
-      const matchesTopic = selectedTopic === "all" || post.topic === selectedTopic;
-      const matchesDate = mode === "all" ||
-        (mode === "day" && (!day.value || post.date === day.value)) ||
-        (mode === "range" && ((!from.value && !to.value) ||
-          (!!post.date && (!from.value || post.date >= from.value) &&
-            (!to.value || post.date <= to.value))));
-      const show = !invalidRange && matchesText && matchesTopic && matchesDate;
-      post.card.hidden = !show;
-      if (show) visible++;
-    }
-
-    count.textContent = visible + (visible === 1 ? " post" : " posts") + " found";
-    empty.hidden = visible !== 0;
-    empty.textContent = invalidRange
-      ? "The end date must be on or after the start date."
-      : "No posts match these filters. Try another search, date, or topic.";
+  function parameters(offset) {
+    const params = new URLSearchParams(new FormData(form));
+    params.set("offset", String(offset));
+    return params;
   }
-
   function updateDateFields() {
     dayFields.hidden = dateMode.value !== "day";
     rangeFields.hidden = dateMode.value !== "range";
     day.disabled = dateMode.value !== "day";
     from.disabled = dateMode.value !== "range";
     to.disabled = dateMode.value !== "range";
-    applyFilters();
   }
 
-  form.addEventListener("submit", (event) => event.preventDefault());
-  form.addEventListener("input", applyFilters);
-  topic.addEventListener("change", applyFilters);
-  dateMode.addEventListener("change", updateDateFields);
+  function observeMore() {
+    if (observer && !more.hidden) {
+      observer.unobserve(more);
+      observer.observe(more);
+    }
+  }
+
+  async function loadPage(offset, reset = false) {
+    if (loading) return false;
+    const current = generation;
+    const active = new AbortController();
+    controller = active;
+    loading = true;
+    more.hidden = true;
+    status.textContent = "Loading posts…";
+    grid.setAttribute("aria-busy", "true");
+    try {
+      const response = await fetch(`/api/blog/posts?${parameters(offset)}`, {signal: active.signal});
+      if (!response.ok) throw new Error("Could not load posts.");
+      const html = await response.text();
+      if (current !== generation) return false;
+      const fragment = document.createElement("div");
+      fragment.innerHTML = html;
+      if (reset) grid.replaceChildren();
+      grid.append(...fragment.children);
+      const total = Number(response.headers.get("X-Total-Count"));
+      const next = response.headers.get("X-Next-Offset");
+      nextOffset = next === "" || next === null ? null : Number(next);
+      count.textContent = `${total} ${total === 1 ? "post" : "posts"} found`;
+      empty.hidden = total !== 0;
+      empty.textContent = dateMode.value === "range" && from.value && to.value && from.value > to.value
+        ? "The end date must be on or after the start date."
+        : "No posts match these filters. Try another search, date, or topic.";
+      more.hidden = nextOffset === null;
+      more.textContent = "Load more posts";
+      if (nextOffset !== null) more.href = `/blog?${parameters(nextOffset)}`;
+      retryReset = false;
+      status.textContent = "";
+      return true;
+    } catch (error) {
+      if (error.name === "AbortError" || current !== generation) return false;
+      nextOffset = offset;
+      retryReset = reset;
+      more.hidden = false;
+      more.textContent = "Try loading posts again";
+      status.textContent = "Could not load posts. Please try again.";
+      if (observer) observer.unobserve(more);
+      return false;
+    } finally {
+      if (controller === active) {
+        controller = null;
+        loading = false;
+        grid.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  function searchPosts(immediate = false) {
+    clearTimeout(timer);
+    generation++;
+    if (controller) controller.abort();
+    controller = null;
+    loading = false;
+    nextOffset = null;
+    more.hidden = true;
+    empty.hidden = true;
+    grid.replaceChildren();
+    count.textContent = "Searching posts…";
+    status.textContent = "";
+    timer = setTimeout(async () => { if (await loadPage(0, true)) observeMore(); }, immediate ? 0 : 250);
+  }
+
+  form.addEventListener("submit", (event) => { event.preventDefault(); searchPosts(true); });
+  form.addEventListener("input", () => { updateDateFields(); searchPosts(); });
+  form.addEventListener("change", () => { updateDateFields(); searchPosts(); });
   form.addEventListener("reset", (event) => {
     event.preventDefault();
     search.value = "";
@@ -685,9 +729,35 @@
     from.value = "";
     to.value = "";
     updateDateFields();
+    searchPosts(true);
   });
-
   updateDateFields();
+
+  more.addEventListener("click", async (event) => {
+    event.preventDefault();
+    if (nextOffset !== null && await loadPage(nextOffset, retryReset)) observeMore();
+  });
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver(async (entries) => {
+      if (entries.some(entry => entry.isIntersecting) && nextOffset !== null && !loading) {
+        if (await loadPage(nextOffset, false)) observeMore();
+      }
+    }, {rootMargin: "500px 0px"});
+  }
+
+  // Comment redirects and existing links may point to a post beyond the first batch.
+  async function followPostLink() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    if (!/^post-[a-zA-Z0-9_-]+$/.test(id)) return;
+    const current = generation;
+    while (!document.getElementById(id) && nextOffset !== null && current === generation) {
+      if (!await loadPage(nextOffset)) return;
+    }
+    document.getElementById(id)?.scrollIntoView();
+  }
+  followPostLink().finally(observeMore);
+  window.addEventListener("hashchange", () => { followPostLink().finally(observeMore); });
 })();
 
 // Intercepts .blog-comment-form submissions with the split Terms of Service confirmation modal.

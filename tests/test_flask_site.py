@@ -95,7 +95,7 @@ def test_auth_csrf_and_password_upgrade(website):
     assert client.get('/materials').status_code==302
     assert client.post('/delete-post',data={'id':'anything'}).status_code==400
     login(client)
-    for path in ('/team','/blog/edit','/home/edit','/about/edit','/robot/edit','/season/edit','/materials','/materials/request','/outreach-responses','/site-editor','/site-editor/settings','/site-editor/forms','/pages/outreach/edit','/pages/ai/edit','/media-library','/whiteboard'):
+    for path in ('/team','/team/outreach','/team/outreach/scouting','/blog/edit','/home/edit','/about/edit','/robot/edit','/season/edit','/materials','/materials/request','/outreach-responses','/site-editor','/site-editor/settings','/site-editor/forms','/pages/outreach/edit','/pages/ai/edit','/media-library','/whiteboard'):
         response=client.get(path)
         assert response.status_code==200,path
         soup=BeautifulSoup(response.data,'html.parser')
@@ -111,6 +111,8 @@ def test_all_enabled_members_can_manage_blog_comments_and_view_activity(website)
     member=app.test_client();login(member,'second@example.com')
     with app.app_context():
         post_id=get_db().execute("SELECT id FROM posts WHERE status='published' ORDER BY id LIMIT 1").fetchone()[0]
+        post_ids=[row['id'] for row in get_db().execute("SELECT id FROM posts WHERE status='published' ORDER BY position,id")]
+        post_offset=post_ids.index(post_id)
         get_db().execute(
             'INSERT INTO blog_comments(id,post_id,display_name,body,created_at,status) VALUES(?,?,?,?,?,?)',
             ('test-comment',post_id,'Visitor','A team reply would be helpful.','2026-11-27T20:00:00+00:00','approved'),
@@ -140,8 +142,9 @@ def test_all_enabled_members_can_manage_blog_comments_and_view_activity(website)
         assert reply['created_by']=='second@example.com'
         assert reply['updated_at']
         assert get_db().execute('SELECT 1 FROM blog_comments WHERE id=?',('test-comment',)).fetchone()
-    assert b'Edited ' in app.test_client().get('/blog').data
-    assert b'Thanks for reaching out. We will follow up soon!' in app.test_client().get('/blog').data
+    public_reply=app.test_client().get(f'/api/blog/posts?offset={post_offset}')
+    assert b'Edited ' in public_reply.data
+    assert b'Thanks for reaching out. We will follow up soon!' in public_reply.data
 
     teammate=app.test_client();login(teammate)
     assert teammate.get('/member-activity').status_code==200
@@ -262,6 +265,76 @@ def test_materials_outreach_and_account_revocation(website):
     assert post(admin,'/admin-password-setter',{'action':'remove_password','account_id':member_hash}).status_code==400
     assert client.get('/materials').status_code==200
     assert b'nav-logo' not in admin.get('/admin-password-setter').data
+
+
+def test_blog_pages_search_and_later_comment_forms(website):
+    app,_,_=website
+    posts=[{'id':f'post{i:02}', 'title':f'Update {i}', 'category':'Software' if i == 12 else 'Hardware',
+            'date':f'2026-11-{i+1:02}', 'excerpt':'Summary',
+            'body':'A résumé of the old robot' if i == 12 else 'Build notes',
+            'status':'published'} for i in range(14)]
+    posts.append({'id':'private', 'title':'Private secret', 'category':'Software', 'date':'2026-11-30',
+                  'excerpt':'Hidden', 'body':'Hidden', 'status':'draft'})
+    with app.app_context():
+        store.save_records('posts',posts)
+        get_db().execute('INSERT INTO blog_comments(id,post_id,display_name,body,created_at,status) VALUES(?,?,?,?,?,?)',
+                         ('later-comment','post12','Visitor','Later comment','2026-11-29T00:00:00Z','approved'))
+    client=app.test_client()
+    initial=BeautifulSoup(client.get('/blog').data,'html.parser')
+    assert len(initial.select('.blog-card'))==6
+    assert 'Update 12' not in initial.get_text()
+    assert initial.select_one('#blog-load-more')['href'].startswith('/blog?')
+    ids=[node['id'] for node in initial.select('.blog-card h3')]
+    for offset in (6,12):
+        response=client.get(f'/api/blog/posts?offset={offset}')
+        assert response.headers['X-Total-Count']=='14'
+        fragment=BeautifulSoup(response.data,'html.parser')
+        ids.extend(node['id'] for node in fragment.select('.blog-card h3'))
+        assert all(form.select_one('[name=csrf_token]') for form in fragment.select('.blog-comment-form'))
+        if offset==12:
+            assert b'Later comment' in response.data
+            assert response.headers['X-Next-Offset']==''
+    assert len(ids)==len(set(ids))==14
+    result=client.get('/api/blog/posts?q=R%C3%89SUM%C3%89&topic=software&date_mode=range&from=2026-11-10&to=2026-11-20')
+    assert result.headers['X-Total-Count']=='1'
+    assert b'Update 12' in result.data and b'Private secret' not in result.data
+    assert client.get('/api/blog/posts?date_mode=range&from=2026-12-01&to=2026-11-01').headers['X-Total-Count']=='0'
+    fallback=BeautifulSoup(client.get('/blog?offset=6').data,'html.parser')
+    assert fallback.select_one('.blog-card h3')['id']==ids[6]
+
+
+def test_materials_pages_search_permissions_and_editing(website):
+    app,_,_=website
+    rows=[{'id':f'request{i:02}', 'created_at':f'2026-10-{i//24+1:02}T{i%24:02}:00:00Z',
+           'email':'member@example.com', 'name':f'Member {i}',
+           'vendor':'Rare Vendor' if i==0 else 'Parts Store', 'link':'https://example.com/part',
+           'specifications':'', 'quantity':str(i+1), 'urgency':'Not Urgent', 'usage':'Robot',
+           'comments':'', 'ordered':'Declined' if i==0 else 'No'} for i in range(70)]
+    with app.app_context(): store.save_records('materials',rows)
+    public=app.test_client()
+    assert public.get('/api/materials/requests').status_code==401
+    member=app.test_client();login(member)
+    initial=BeautifulSoup(member.get('/materials').data,'html.parser')
+    assert len(initial.select('#materials-rows tr[data-id]'))==30
+    assert initial.select_one('#materials-visible-count').get_text()=='70'
+    assert initial.select_one('#materials-load-more')['href'].startswith('/materials?')
+    ids=[row['data-id'] for row in initial.select('#materials-rows tr[data-id]')]
+    for offset in (30,60):
+        response=member.get(f'/api/materials/requests?offset={offset}')
+        assert response.headers['X-Total-Count']=='70'
+        fragment=BeautifulSoup(response.data,'html.parser')
+        ids.extend(row['data-id'] for row in fragment.select('tr[data-id]'))
+        assert all(form.select_one('[name=csrf_token]') for form in fragment.select('form[method=post]'))
+    assert len(ids)==len(set(ids))==70 and ids[-1]=='request00'
+    result=member.get('/api/materials/requests?q=rare%20vendor&status_filter=declined')
+    assert result.headers['X-Total-Count']=='1' and b'request00' in result.data
+    token=csrf(member)
+    update=member.post('/api/materials/cell',json={'id':'request00','field':'quantity','value':'42'},
+                       headers={'X-CSRF-Token':token})
+    assert update.status_code==200
+    assert b'data-value="42"' in member.get('/api/materials/requests?q=rare%20vendor').data
+    fallback=BeautifulSoup(member.get('/materials?offset=30').data,'html.parser')
+    assert fallback.select_one('#materials-rows tr[data-id]')['data-id']==ids[30]
 
 
 def test_whiteboards_isolation_and_conflicts(website):

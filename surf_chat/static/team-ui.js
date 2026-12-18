@@ -8,6 +8,7 @@ state.scheduleTarget = null;
 state.scheduleJob = null;
 
 function showAuth() {
+  window.SurfCalls?.cleanup(true);
   SurfWorkspace.saveVisibleDrafts();
   closeMessageActions();
   closeThread();
@@ -74,6 +75,7 @@ function renderConversations() {
 
 function renderChatHeader(conversation) {
   renderLegacyChatHeader(conversation);
+  $('#call-start').classList.toggle('hidden', Boolean(window.SurfCalls?.active) || !conversation);
   const allowed = mayPost(conversation);
   $('#message-input').contentEditable = String(allowed);
   $('#message-input').setAttribute('aria-disabled', String(!allowed));
@@ -491,6 +493,7 @@ function openSocket() {
         for (const id of payload.message_ids || [payload.message_id]) removeMessage(payload.conversation_id, id);
       } else if (payload.type === 'presence') updateAvailability(Number(payload.user_id), Boolean(payload.available));
       else if (payload.type === 'typing') setRemoteTyping(Number(payload.conversation_id), Number(payload.user_id), payload.username || 'Someone', Boolean(payload.is_typing));
+      else if (payload.type?.startsWith('call_')) await window.SurfCalls?.handle(payload);
       else if (payload.type === 'avatar') updateUserAvatar(Number(payload.user_id));
       else if (payload.type === 'refresh') { await refreshConversations(); if (!state.activeId) closeThread(); }
     } catch { /* The next poll recovers missed updates. */ }

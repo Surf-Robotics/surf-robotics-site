@@ -1,0 +1,22 @@
+{% macro summary(metrics) %}
+<div class="scout-metrics">
+{% for metric in metrics %}
+  <div class="scout-metric"><h4>{{ metric.label }}</h4>
+  {% if metric.type in ['number', 'rating'] %}
+    <p class="scout-stat">{{ metric.average }}{% if metric.type == 'rating' %} / 5{% endif %} <small>average</small></p>
+    <p>{{ metric.count }} answer(s) · Min {{ metric.minimum }} · Max {{ metric.maximum }}</p>
+  {% else %}<ul>{% for label, count in metric.counts.items() %}<li>{{ label }}: <strong>{{ count }}</strong></li>{% endfor %}</ul>{% endif %}
+  </div>
+{% else %}<p>No scored answers yet. Results will appear after teams submit the form.</p>{% endfor %}
+</div>
+{% endmacro %}
+{% macro response(row, deletable=false) %}
+<article class="scout-response">
+  <h4>Team {{ row.team_number }} · {{ row.team_name }}</h4>
+  <time datetime="{{ row.submitted_at }}">{{ row.display_time }}</time>
+  <dl>{% for q in row.questions %}{% if q.type != 'section' %}
+    <dt>{{ q.label }}</dt><dd>{% set answer = row.answers.get(q.id, '') %}{% if answer is sequence and answer is not string %}{{ answer|join(', ') or '—' }}{% else %}{{ answer if answer != '' else '—' }}{% endif %}</dd>
+  {% endif %}{% endfor %}</dl>
+  {% if deletable %}<form method="post" action="/scouting/responses/{{ row.id }}/delete" data-scout-confirm="Delete this scouting response? This cannot be undone."><button class="scout-danger" type="submit">Delete response</button></form>{% endif %}
+</article>
+{% endmacro %}

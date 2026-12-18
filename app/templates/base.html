@@ -38,12 +38,13 @@
 {% if not hide_navigation %}
 <footer class="footer"><div class="container footer-inner">
   <div class="footer-brand">{{ footer.brand }}<p>{{ footer.description }}</p></div>
-  <nav class="footer-nav" aria-label="Footer">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}<a href="/surf-chat">Download Surf Chat</a></nav>
+  <nav class="footer-nav" aria-label="Footer">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>
   <p class="footer-copy">{{ footer.copyright }}</p>
 </div></footer>
 {% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}
 {% endif %}
 {% if terms_prompt %}<script src="/static/editor-terms.js?v=2" defer></script>{% endif %}
+{% if g.user %}<script src="/static/member-session-guard.js" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 <script>
   document.querySelectorAll('[data-comment-toast]').forEach(toast => {

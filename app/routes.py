@@ -54,6 +54,18 @@ def blog():
     return r._render_blog()
 
 
+def _paged_html(result):
+    response = Response(result['html'], mimetype='text/html')
+    response.headers['X-Total-Count'] = str(result['total'])
+    response.headers['X-Next-Offset'] = '' if result['next_offset'] is None else str(result['next_offset'])
+    return response
+
+
+@bp.get('/api/blog/posts')
+def blog_posts_page():
+    return _paged_html(r.blog_page(request.args))
+
+
 def _comment_rate_key():
     address = request.remote_addr or 'unknown'
     secret = str(current_app.config['SECRET_KEY']).encode('utf-8')
@@ -266,6 +278,12 @@ def members():
     return render_template('content-page.html', page=page, member_page=True)
 
 
+@bp.get('/team/outreach')
+@auth.member_required
+def member_outreach():
+    return render_template('member-outreach.html')
+
+
 @bp.get('/team-todo')
 @auth.member_required
 def team_todo():
@@ -401,6 +419,12 @@ def logout():
     return redirect('/team')
 
 
+@bp.get('/api/member-session')
+@auth.member_required
+def member_session_status():
+    return {'signed_in': True}
+
+
 @bp.post('/change-password')
 @auth.member_required
 def change_member_password():
@@ -477,6 +501,12 @@ def spreadsheet():
     updated=request.args.get('updated','')
     notice=f'Updated status for {updated} requests.' if updated.isdigit() and int(updated)>0 else ('Spreadsheet updated.' if request.args.get('status') else '')
     return materials.render_sheet(notice, can_edit=auth.has_full_member_access(g.user))
+
+
+@bp.get('/api/materials/requests')
+@auth.member_required
+def material_requests_page():
+    return _paged_html(materials.materials_page(request.args, can_edit=auth.has_full_member_access(g.user)))
 
 
 @bp.post('/update-materials-bulk')

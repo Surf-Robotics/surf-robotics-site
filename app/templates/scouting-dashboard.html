@@ -1,0 +1,45 @@
+{% from 'scouting-macros.html' import summary, response %}
+<section class="section section-sand scouting" id="scouting"><div class="container">
+  <p class="section-eyebrow">Outreach · Competition scouting</p>
+  <h2 class="section-title-sm">Scouting forms</h2>
+  <p>Create a form group for each competition or scouting day. Edit its questions, then start a handoff for visiting teams.</p>
+  <form class="cms-form scout-create" method="post" action="/scouting/groups">
+    <label>Group / competition name<input name="title" required maxlength="160" placeholder="Competition or practice name"></label>
+    <label>Competition / scouting date<input name="event_date" type="date" required data-scout-today></label>
+    <button type="submit">Create scouting form</button>
+  </form>
+  <p class="scout-note">Starting a handoff signs you out on this browser and your other devices. The visiting team can only submit to that form. On the next screen, choose “Enter fullscreen and begin.” Press Esc to exit fullscreen and return to sign-in.</p>
+  <div class="scout-group-list">
+  {% for group in groups %}
+    <article class="cms-panel scout-group" data-group-id="{{ group.id }}">
+      <div><time datetime="{{ group.event_date }}">{{ group.event_date }}</time><h3>{{ group.title }}</h3><p>{{ group.response_count }} response(s)</p></div>
+      <div class="cms-actions">
+        <a class="btn btn-ghost" href="/scouting/groups/{{ group.id }}/edit">Edit form</a>
+        <form method="post" action="/scouting/groups/{{ group.id }}/handoff"><button type="submit">Start team handoff &amp; log out</button></form>
+      </div>
+    </article>
+  {% else %}<p>No scouting groups yet. Create your first form above.</p>{% endfor %}
+  </div>
+</div></section>
+<section class="section scouting" id="scouting-results"><div class="container">
+  <p class="section-eyebrow">Outreach · Scouting results</p>
+  <h2 class="section-title-sm">Overall results</h2>
+  <p><strong>{{ scouting_rows|length }}</strong> response(s) · <strong>{{ team_profiles|length }}</strong> team(s) · <strong>{{ groups|length }}</strong> form group(s)</p>
+  <p class="scout-note">Averages include every submitted response; teams with multiple responses contribute more than once. Counts show answers selected. Responses keep their original questions when a form is edited.</p>
+  {{ summary(scouting_metrics) }}
+  <h3>Form groups · newest date first</h3>
+  <div class="scout-group-list">
+  {% for group in groups %}<article class="cms-panel scout-group">
+    <div><time datetime="{{ group.event_date }}">{{ group.event_date }}</time><h4>{{ group.title }}</h4><p>{{ group.response_count }} response(s)</p></div>
+    <div class="cms-actions"><a class="btn btn-primary" href="/scouting/groups/{{ group.id }}">View group results</a>
+    <form method="post" action="/scouting/groups/{{ group.id }}/delete" data-scout-confirm="Delete this form group and ALL its responses? This cannot be undone."><button class="scout-danger" type="submit">Delete group &amp; results</button></form></div>
+  </article>{% else %}<p>Scouting groups will be sorted here automatically by their competition date.</p>{% endfor %}
+  </div>
+  <h3>Team profiles</h3>
+  <p>Responses from every form group are combined by FTC team number.</p>
+  {% for team in team_profiles %}<details class="cms-panel scout-profile" id="scout-team-{{ team.number }}">
+    <summary>Team {{ team.number }} · {{ team.name }} <span>({{ team.rows|length }} response(s))</span></summary>
+    {{ summary(team.metrics) }}
+    {% for row in team.rows %}<details class="scout-detail"><summary>{{ row.display_date }} · {{ row.team_name }} · View response</summary>{{ response(row, true) }}<a href="/scouting/groups/{{ row.group_id }}">View form group</a></details>{% endfor %}
+  </details>{% else %}<p>No team profiles yet. They are created automatically when teams submit their number and name.</p>{% endfor %}
+</div></section>

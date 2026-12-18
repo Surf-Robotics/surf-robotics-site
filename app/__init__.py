@@ -129,12 +129,12 @@ def create_app(config=None):
                 if entry.get('season_label'):
                     entry['label'] = active_season.get('season_short', 'Current') + ' Season'
                 items.append(entry)
-        member_page = '/edit' in path or path.startswith(('/materials','/preview','/outreach-responses','/whiteboard','/media-library','/site-editor','/member-activity'))
+        member_page = '/edit' in path or path.startswith(('/materials','/preview','/outreach-responses','/whiteboard','/media-library','/site-editor','/member-activity','/scouting/groups','/team/outreach'))
         terms_prompt = bool(g.get('user')) and (
             path in {'/team', '/team.html', '/publish', '/delete-post', '/manage-blog-comment'}
             or path.startswith(('/materials', '/preview', '/outreach-responses', '/whiteboard',
                                 '/media-library', '/site-editor', '/member-activity', '/edit',
-                                '/blog/edit', '/pages/', '/team/edit', '/outreach/edit', '/ai/edit'))
+                                '/blog/edit', '/pages/', '/team/edit', '/outreach/edit', '/ai/edit', '/team/outreach'))
         )
         active = '/team' if member_page else path.removesuffix('.html')
         return dict(navigation=items, active_nav=active, csrf_token=auth.csrf_token,
@@ -158,8 +158,8 @@ def create_app(config=None):
             return {'error': str(error)}, 400
         return render_template('error.html', title='Could not save', message=str(error)), 400
 
-    from . import routes, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth
-    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp):
+    from . import routes, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth, scouting
+    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp, scouting.bp):
         app.register_blueprint(blueprint)
     commands.register(app)
     return app
