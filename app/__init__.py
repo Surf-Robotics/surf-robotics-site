@@ -124,7 +124,7 @@ def create_app(config=None):
         active_season = store.season(store.setting('active_season'), False)
         items = []
         for entry in navigation:
-            if entry.get('visible', True):
+            if entry.get('visible', True) and entry.get('url', '').rstrip('/').lower() != '/ai':
                 entry = dict(entry)
                 if entry.get('season_label'):
                     entry['label'] = active_season.get('season_short', 'Current') + ' Season'

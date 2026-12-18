@@ -90,6 +90,16 @@ def test_import_idempotency_and_public_routes(website):
     assert b'GEMINI_API_KEY' not in client.get('/AI').data
 
 
+def test_ai_link_is_hidden_from_existing_navigation(website):
+    app,_,_=website
+    with app.app_context():
+        navigation=store.setting('navigation',[])
+        navigation.append({'label':'AI','url':'/AI','visible':True})
+        store.set_setting('navigation',navigation)
+    soup=BeautifulSoup(app.test_client().get('/').data,'html.parser')
+    assert not soup.select('.nav-links a[href="/AI"]')
+
+
 def test_ai_requires_private_gemini_configuration(website,monkeypatch):
     app,_,_=website
     monkeypatch.delenv('GEMINI_API_KEY',raising=False)
