@@ -90,6 +90,18 @@ def test_import_idempotency_and_public_routes(website):
     assert b'GEMINI_API_KEY' not in client.get('/AI').data
 
 
+def test_ai_requires_private_gemini_configuration(website,monkeypatch):
+    app,_,_=website
+    monkeypatch.delenv('GEMINI_API_KEY',raising=False)
+    monkeypatch.delenv('GEMINI_MODEL',raising=False)
+    client=app.test_client()
+    login(client)
+    response=client.post('/api/ai',json={'contents':[{'role':'user','parts':[{'text':'Hello'}]}]},
+                         headers={'X-CSRF-Token':csrf(client)})
+    assert response.status_code==503
+    assert response.json=={'error':'Surf AI is not available yet.'}
+
+
 def test_auth_csrf_and_password_upgrade(website):
     app,_,_=website;client=app.test_client()
     assert client.get('/materials').status_code==302

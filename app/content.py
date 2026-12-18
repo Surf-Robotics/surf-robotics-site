@@ -182,7 +182,7 @@ def ai_page(): return render_template('AI.html',ai=store.page('ai'))
 @member_required
 def ai_request():
     if request.content_length and request.content_length>32000: abort(413)
-    key=os.environ.get('GEMINI_API_KEY','AQ.Ab8RN6Jz6nS9t92Jlb6sdxVGhbx_HAsqVvyNWZnEW2DOo9V0Ng')
+    key=os.environ.get('GEMINI_API_KEY','')
     model=os.environ.get('GEMINI_MODEL','')
     if not key or not model: return {'error':'Surf AI is not available yet.'},503
     data=request.get_json(silent=True)

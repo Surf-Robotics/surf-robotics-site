@@ -157,11 +157,13 @@ For a Dockerfile deployment, set these variables yourself. Keep these disabled
 for plain HTTP local development. `SURF_DATA_DIR` overrides the data directory
 for local development, testing, or other deployment arrangements.
 
-`GEMINI_API_KEY` and `GEMINI_MODEL` are optional private environment variables.
-Without them, the editable AI page is available but requests report that Surf
-AI is not available. Configured AI requests require member sign-in and go
+`GEMINI_API_KEY` and `GEMINI_MODEL` are optional private environment variables;
+configure them in your deployment's secret/environment settings, not in source
+files. Without them, the editable AI page is available but requests report that
+Surf AI is not available. Configured AI requests require member sign-in and go
 through Flask; no API key is sent to the browser. Retain these external service
-settings separately from the website data backup.
+settings separately from the website data backup. Rotate any Gemini key that
+has been committed or shared.
 
 Public blog comments appear immediately after submission. Signed-in members can
 remove comments from the blog editor.
