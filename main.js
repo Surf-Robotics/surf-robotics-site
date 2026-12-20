@@ -1,54 +1,29 @@
-// === SURF ROBOTICS — MAIN JS ===
+// Shared navigation. The script loads after the page markup.
+(() => {
+  const button = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  if (!button || !links) return;
 
-// Mobile nav toggle
-document.addEventListener("DOMContentLoaded", () => {
-  const navToggle = document.getElementById("navToggle");
-  const navLinks = document.getElementById("navLinks");
-
-  if (!navToggle || !navLinks) return;
-
-  navToggle.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    navLinks.classList.toggle("active");
-    navToggle.classList.toggle("active");
+  button.setAttribute('aria-controls', links.id);
+  links.querySelector('a.active')?.setAttribute('aria-current', 'page');
+  function setOpen(open) {
+    button.setAttribute('aria-expanded', String(open));
+    links.classList.toggle('active', open);
+    button.classList.toggle('active', open);
+  }
+  setOpen(false);
+  button.addEventListener('click', () => setOpen(!links.classList.contains('active')));
+  document.addEventListener('click', event => {
+    if (!button.contains(event.target)) setOpen(false);
   });
-
-  // Close menu after clicking a link
-  navLinks.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      navLinks.classList.remove("active");
-      navToggle.classList.remove("active");
-    });
-  });
-});
-
-// Nav background on scroll
-const nav = document.querySelector('.nav');
-if (nav) {
-  window.addEventListener('scroll', () => {
-    nav.style.background = window.scrollY > 40
-      ? 'rgba(13,31,40,0.98)'
-      : 'rgba(13,31,40,0.96)';
-  });
-}
-
-// Animate elements into view
-const observerOpts = { threshold: 0.1, rootMargin: '0px 0px -40px 0px' };
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = '1';
-      entry.target.style.transform = 'translateY(0)';
-      observer.unobserve(entry.target);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && links.classList.contains('active')) {
+      setOpen(false);
+      button.focus();
     }
   });
-}, observerOpts);
-
-document.querySelectorAll('.card, .team-card, .program-card, .blog-card, .blog-preview-card, .spec-card, .tl-item, .value-item, .mentor-card, .o-stat').forEach(el => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(24px)';
-  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-  observer.observe(el);
-});
+  links.closest('nav').addEventListener('focusout', event => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  });
+  matchMedia('(max-width: 1250px)').addEventListener('change', () => setOpen(false));
+})();

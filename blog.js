@@ -1,74 +1,82 @@
-// === SURF ROBOTICS — BLOG JS ===
+// Filters the blog cards already present in blog.html, including collapsed "Read more" text.
+(() => {
+  "use strict";
 
-// --- FILTER ---
-const filterBtns = document.querySelectorAll('.filter-btn');
-const blogCards = document.querySelectorAll('.blog-grid .blog-card');
-const featuredPost = document.querySelector('.featured-post');
+  const form = document.getElementById("blog-filters");
+  const grid = document.querySelector(".blog-grid");
+  if (!form || !grid) return;
 
+  const search = document.getElementById("blog-search");
+  const topic = document.getElementById("blog-topic");
+  const dateMode = document.getElementById("blog-date-mode");
+  const day = document.getElementById("blog-day");
+  const from = document.getElementById("blog-from");
+  const to = document.getElementById("blog-to");
+  const dayFields = document.getElementById("blog-day-fields");
+  const rangeFields = document.getElementById("blog-range-fields");
+  const count = document.getElementById("blog-results");
+  const empty = document.getElementById("blog-empty");
 
-    // Show/hide featured post
-    if (featuredPost) {
-      const featuredCat = featuredPost.dataset.category;
-      featuredPost.style.display = (filter === 'all' || featuredCat === filter) ? '' : 'none';
+  const normalize = (value) => value.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const posts = Array.from(grid.querySelectorAll(".blog-card")).map((card) => ({
+    card,
+    title: normalize(card.querySelector("h3")?.textContent || ""),
+    body: normalize(Array.from(card.querySelectorAll(":scope > p, .blog-details p"))
+      .map((paragraph) => paragraph.textContent).join(" ")),
+    topic: normalize(card.querySelector(".blog-category")?.textContent || ""),
+    date: card.querySelector("time[datetime]")?.getAttribute("datetime") || ""
+  }));
+
+  function applyFilters() {
+    const query = normalize(search.value);
+    const selectedTopic = normalize(topic.value);
+    const mode = dateMode.value;
+    const invalidRange = mode === "range" && from.value && to.value && from.value > to.value;
+    let visible = 0;
+
+    for (const post of posts) {
+      const matchesText = !query || post.title.includes(query) || post.body.includes(query);
+      const matchesTopic = selectedTopic === "all" || post.topic === selectedTopic;
+      const matchesDate = mode === "all" ||
+        (mode === "day" && (!day.value || post.date === day.value)) ||
+        (mode === "range" && ((!from.value && !to.value) ||
+          (!!post.date && (!from.value || post.date >= from.value) &&
+            (!to.value || post.date <= to.value))));
+      const show = !invalidRange && matchesText && matchesTopic && matchesDate;
+      post.card.hidden = !show;
+      if (show) visible++;
     }
+
+    count.textContent = visible + (visible === 1 ? " post" : " posts") + " found";
+    empty.hidden = visible !== 0;
+    empty.textContent = invalidRange
+      ? "The end date must be on or after the start date."
+      : "No posts match these filters. Try another search, date, or topic.";
+  }
+
+  function updateDateFields() {
+    dayFields.hidden = dateMode.value !== "day";
+    rangeFields.hidden = dateMode.value !== "range";
+    day.disabled = dateMode.value !== "day";
+    from.disabled = dateMode.value !== "range";
+    to.disabled = dateMode.value !== "range";
+    applyFilters();
+  }
+
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("input", applyFilters);
+  topic.addEventListener("change", applyFilters);
+  dateMode.addEventListener("change", updateDateFields);
+  form.addEventListener("reset", (event) => {
+    event.preventDefault();
+    search.value = "";
+    topic.value = "all";
+    dateMode.value = "all";
+    day.value = "";
+    from.value = "";
+    to.value = "";
+    updateDateFields();
   });
-});
 
-
-const posts = {
-  'post-mecanum': {
-    tag: 'Build Season',
-    date: 'May 2, 2026',
-    author: 'SURF Team',
-    readTime: '1 min read',
-    title: "Finalizing our name, why we chose SURF.",
-
-  },
-  'post-this is just a template to use for actual stuff': {
-    tag: 'Template',
-    date: 'Date: Sample',
-    author: 'SURF Team',
-    readTime: 'quick read',
-    title: 'Just a template',
-    content: `
-      <p> Insert text here.</p>
-    `
-  
-};
-
-// --- MODAL ---
-const postModal = document.getElementById('postModal');
-const modalBody = document.getElementById('modalBody');
-const modalClose = document.getElementById('modalClose');
-const modalOverlay = document.getElementById('modalOverlay');
-
-function openPost(postId) {
-  const post = posts[postId];
-  if (!post) return;
-
-  modalBody.innerHTML = `
-    <span class="blog-tag">${post.tag}</span>
-    <h2>${post.title}</h2>
-    <div class="post-meta">
-      <span>${post.author}</span>
-      <span>${post.date}</span>
-      <span>${post.readTime}</span>
-    </div>
-    ${post.content}
-  `;
-  postModal.classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeModal() {
-  postModal.classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-document.querySelectorAll('.read-more-btn').forEach(btn => {
-  btn.addEventListener('click', () => openPost(btn.dataset.post));
-});
-
-modalClose && modalClose.addEventListener('click', closeModal);
-modalOverlay && modalOverlay.addEventListener('click', closeModal);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  updateDateFields();
+})();

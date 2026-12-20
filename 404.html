@@ -5,10 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <script>
+    // Resolve navigation and assets from the site root on nested error URLs.
+    if (location.protocol !== 'file:') {
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    }
+  </script>
   <title>Error 404 Not Found | Surf Robotics</title>
 
   <link rel="icon" type="image/x-icon" href="SURF_Logo.png">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 
   <link
     href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap"
@@ -41,87 +49,18 @@
     <div class="page-hero-bg"></div>
 
     <div class="container">
-      <h1 class="page-hero-title">404</h1><p> Not Found | This page doesn't exist. <br></b></p><a href="index.html" class="btn btn-primary" title="Go Home">Go Home</a>
+      <p class="section-eyebrow">Error 404</p>
+      <h1 class="page-hero-title">Page not found</h1>
     </div>
   </header>
-
-
-  <main>
-
-    <!-- ERROR MESSAGE -->
-    <section class="section">
-
-      <div
-        class="container"
-        style="
-          text-align: center;
-          max-width: 760px;
-        "
-      >
-
-        <img
-          src="/SURF_Logo.png"
-          alt="Surf Robotics Logo"
-          style="
-            width: 180px;
-            max-width: 45%;
-            height: auto;
-            margin-bottom: 30px;
-          "
-        >
-
-        <h2 class="section-title-sm">
-          Page Not Found
-        </h2>
-
-        <p style="font-size: 1.05rem; margin-bottom: 15px;">
-          We're sorry, but the page you attempted to visit could not be found.
-        </p>
-
-        <p style="margin-bottom: 35px;">
-          The page may also be temporarily unavailable while the website is
-          undergoing maintenance.
-        </p>
-
-        <a href="index.html" class="btn btn-primary">
-          Go Home
-        </a>
-
-      </div>
-
-    </section>
-
-
-    <!-- MAINTENANCE NOTE -->
-    <section class="section section-sand">
-
-      <div
-        class="container"
-        style="
-          max-width: 760px;
-          text-align: center;
-        "
-      >
-
-        <h2 class="section-title-sm">
-          Website Maintenance
-        </h2>
-
-        <p>
-          This website is currently being updated, so this page may occasionally
-          appear while existing pages are being changed.
-        </p>
-
-        <p>
-          Please try again later or return to the homepage.
-        </p>
-
-      </div>
-
-    </section>
-
+  <main class="container section">
+    <p>The address may have changed. Try one of these pages.</p>
+    <div class="outreach-actions">
+      <a href="index.html" class="btn btn-primary">Go Home</a>
+      <a href="outreach.html" class="btn btn-primary">Find workshops</a>
+      <a href="live-media.html" class="btn btn-primary">Watch videos</a>
+    </div>
   </main>
-
 
   <!-- FOOTER -->
   <footer class="footer">
@@ -148,7 +87,7 @@
       </nav>
 
       <img
-        src="/FIRSTTech_iconHorz_RGB_reverse.png.webp"
+        src="FIRSTTech_iconHorz_RGB_reverse.png.webp"
         alt="FIRST® Tech Challenge Logo"
         width="200"
       >

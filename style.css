@@ -2992,3 +2992,12 @@ body:has(.notify[open]) { overflow: hidden; }
   .program-grid { grid-template-columns: minmax(0,1fr); }
   .program-links a { font-size: .84rem; padding: 8px 10px; }
 }
+
+.season-photo { width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--radius-lg); }
+.page-home .card a, .blog-teaser-header a { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--teal); }
+:focus-visible { outline: 3px solid #1683ad; outline-offset: 4px; }
+.nav :focus-visible, .footer-nav :focus-visible { outline-color: var(--sand); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

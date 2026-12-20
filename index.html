@@ -44,7 +44,7 @@
     }
 
     .btn-donate {
-      background-color: #20b2aa;
+      background-color: #08736e;
       color: #ffffff;
       text-decoration: none;
       padding: 6px 14px;
@@ -55,7 +55,7 @@
     }
 
     .btn-donate:hover {
-      background-color: #19948d;
+      background-color: #075851;
     }
 
     .btn-later {
@@ -97,20 +97,20 @@
     </button>
 
     <ul class="nav-links" id="navLinks">
-      <li><a href="index.html" class="active" title="Click me. Sends you home.">Home</a></li>
-      <li><a href="about.html" title="Click me.">About Us</a></li>
-      <li><a href="season.html" title="Click me.">2026–27 Season</a></li>
-      <li><a href="robot.html" title="Click me.">Robot</a></li>
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="season.html">2026–27 Season</a></li>
+      <li><a href="robot.html">Robot</a></li>
       <li><a href="outreach.html">Outreach</a></li>
       <li><a href="live-media.html">Live &amp; Media</a></li>
       <li><a href="sponsors.html">Sponsors</a></li>
-      <li><a href="blog.html" title="Click me.">Blog</a></li>
-      <li><a href="team.html" title="Click me.">Members Only</a></li>
-      <li><a href="AI.html" title="New!">AI</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="team.html">Members Only</a></li>
     </ul>
   </nav>
 
   <!-- DONATION BANNER -->
+  <main>
   <header class="hero">
     <div class="hero-bg"><div class="wave wave1"></div><div class="wave wave2"></div></div>
     <div class="container hero-content">
@@ -138,7 +138,7 @@
   </section>
 
   <div class="donation-banner" id="donationBanner" role="region" aria-label="Donation request">
-    <p>We're sorry, but please don't skip this banner. We need donations to continue sourcing parts and paying for fees. Every dollar counts! Time is running out.</p>
+    <p>Help our students buy robot parts and cover competition fees.</p>
     <div class="donation-actions">
       <a 
         href="https://hcb.hackclub.com/donations/start/surf-ftc-team" 
@@ -161,6 +161,8 @@
         <video
           class="responsive-media"
           controls
+          preload="metadata"
+          aria-label="Surf Robotics robot demonstration"
           loop
           playsinline
         >
@@ -172,8 +174,9 @@
       <div class="media-item">
         <img
           class="responsive-media"
+          loading="lazy"
           src="IMG_6177.jpg"
-          alt="FIRST Tech Challenge"
+          alt="SURF 4.0 robot"
         >
       </div>
 
@@ -224,28 +227,26 @@
       <div class="cards-grid">
 
         <div class="card card-teal">
-          <div class="card-icon"></div>
-
           <h3>Build</h3>
 
           <p>
-            We design and fabricate competitive robots using
-            Onshape CAD and hands-on fabrication.
+            We model parts in Onshape, build prototypes and test how they move game pieces.
           </p>
         </div>
 
         <div class="card card-sand">
-          <div class="card-icon"></div>
-
           <h3>Code</h3>
 
           <p>
-            Our software team will write autonomous routines
-            and driver-assist systems in Block using FTC SDK
-            and computer vision.
+            We use FTC Blocks and computer vision to help our robot navigate and track AprilTags.
           </p>
         </div>
 
+        <div class="card card-coral">
+          <h3>Teach</h3>
+          <p>Our free workshops will introduce students to CAD, 3D printing and robotics.</p>
+          <a href="outreach.html#workshops">Explore workshops</a>
+        </div>
       </div>
     </div>
   </section>
@@ -265,10 +266,10 @@
           BIOBUZZ
         </h2>
 
-        <p>Everyone is hard at work. Stay tuned for updates!</p>
+        <a class="btn btn-primary" href="season.html">Follow the season</a>
       </div>
 
-      <p class="robot-caption"></p>
+      <img class="season-photo" loading="lazy" src="10312026FullRobot.jpg" alt="Surf Robotics competition robot during the BIOBUZZ build season">
 
     </div>
   </section>
@@ -285,20 +286,23 @@
 
           <h2 class="section-title-sm">
             BIOBUZZ Game Animation
-            <iframe 
+          </h2>
+          <iframe loading="lazy"
               width="560" 
               height="315" 
               src="https://www.youtube.com/embed/sUH3z5a5S9I?start=1" 
-              title="YouTube video player" 
+              title="BIOBUZZ game animation by FIRST Tech Challenge"
               frameborder="0" 
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
               allowfullscreen>
-            </iframe>
-          </h2>
+          </iframe>
+          <a href="blog.html">Read the team’s build notes</a>
         </div>
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- FOOTER -->
   <footer class="footer">
@@ -312,14 +316,14 @@
       </div>
 
       <nav class="footer-nav">
-        <a href="index.html" title="Click me.">Home</a>
-        <a href="about.html" title="Click me.">About</a>
-        <a href="season.html" title="Click me.">Season</a>
-        <a href="outreach.html" title="Click me.">Outreach</a>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="season.html">Season</a>
+        <a href="outreach.html">Outreach</a>
         <a href="live-media.html">Live &amp; Media</a>
         <a href="sponsors.html">Sponsors</a>
-        <a href="robot.html" title="Click me.">Robot</a>
-        <a href="blog.html" title="Click me.">Blog</a>
+        <a href="robot.html">Robot</a>
+        <a href="blog.html">Blog</a>
       </nav>
 
       <img
@@ -343,13 +347,13 @@
     const donationBanner = document.getElementById('donationBanner');
     const dismissBtn = document.getElementById('dismissBannerBtn');
 
-    if (sessionStorage.getItem('hideDonationBanner') === 'true') {
-      donationBanner.style.display = 'none';
-    }
+    try {
+      if (sessionStorage.getItem('hideDonationBanner') === 'true') donationBanner.style.display = 'none';
+    } catch { /* Storage may be unavailable in private browsing. */ }
 
     dismissBtn.addEventListener('click', () => {
       donationBanner.style.display = 'none';
-      sessionStorage.setItem('hideDonationBanner', 'true');
+      try { sessionStorage.setItem('hideDonationBanner', 'true'); } catch { /* Hide for this visit. */ }
     });
   </script>
 

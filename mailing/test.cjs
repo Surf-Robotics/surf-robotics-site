@@ -78,5 +78,19 @@ test('confirmed subscribers, scheduled campaigns and opt-out', () => {
   assert.equal(data.Subscribers.length,3);
   post(parameter);
   assert.equal(data.Subscribers.length,2);
+  // An opt-out after the audience snapshot must cancel the queued email.
+  const live = ['live','Match','Details',new Date(0),'Ready'];
+  data.Announcements.push(live);
+  budget = 0;
+  app.dispatch();
+  assert.equal(live[5],1);
+  signup('a@example.org','workshops');
+  post({action:'unsubscribe', token:data.Subscribers[1][3]});
+  assert.equal(data.Pending.length,1);
+  budget = 10;
+  app.dispatch();
+  assert.equal(live[6],0);
+  assert.equal(live[4],'Complete');
+  assert.equal(data.Queue.at(-1)[2],'Skipped');
   assert.match(data.Statistics[1][1],/COUNTA/);
 });
