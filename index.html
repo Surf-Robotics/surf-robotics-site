@@ -100,8 +100,10 @@
       <li><a href="/" class="active" title="Click me. Sends you home.">Home</a></li>
       <li><a href="about" title="Click me.">About Us</a></li>
       <li><a href="season" title="Click me.">2026–27 Season</a></li>
-      <li><a href="outreach" title="Click me.">Outreach & Sponsors</a></li>
       <li><a href="robot" title="Click me.">Robot</a></li>
+      <li><a href="outreach">Outreach</a></li>
+      <li><a href="/#live-media">Live &amp; Media</a></li>
+      <li><a href="sponsors">Sponsors</a></li>
       <li><a href="blog" title="Click me.">Blog</a></li>
       <li><a href="team" title="Click me.">Members Only</a></li>
       <li><a href="AI" title="New!">AI</a></li>
@@ -109,6 +111,32 @@
   </nav>
 
   <!-- DONATION BANNER -->
+  <header class="hero">
+    <div class="hero-bg"><div class="wave wave1"></div><div class="wave wave2"></div></div>
+    <div class="container hero-content">
+      <p class="hero-eyebrow">Surf Robotics · FTC Team 37182</p>
+      <h1 class="hero-title">Building Robots.<br>Inspiring Futures.</h1>
+      <p class="hero-sub">Student-led robotics. Free STEM education. Community impact.</p>
+    </div>
+  </header>
+
+  <section class="container upcoming" id="live-media" aria-label="Live and upcoming events">
+    <article>
+      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#bb3434"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4z"/></svg>
+      <h2>Watch Us Live</h2>
+      <time datetime="2027-01-16">January 16, 2027</time>
+      <p>NorCal FTC League Meet 3</p>
+      <a href="https://www.youtube.com/@FTCTeamSurf">YouTube Channel</a>
+    </article>
+    <article>
+      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#176cc1"><path d="M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 9v8"/></svg>
+      <h2><a href="outreach#workshops">Free STEM Workshops</a></h2>
+      <span>Coming in early 2027</span>
+      <p>CAD · 3D printing · Robotics</p>
+      <a data-notify href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Get Notified</a>
+    </article>
+  </section>
+
   <div class="donation-banner" id="donationBanner" role="region" aria-label="Donation request">
     <p>We're sorry, but please don't skip this banner. We need donations to continue sourcing parts and paying for fees. Every dollar counts! Time is running out.</p>
     <div class="donation-actions">
@@ -126,62 +154,6 @@
     </div>
   </div>
 
-  <!-- HERO -->
-  <header class="hero">
-    <div class="hero-bg">
-      <div class="wave wave1"></div>
-      <div class="wave wave2"></div>
-      <div class="wave wave3"></div>
-    </div>
-
-    <div class="hero-content">
-      <p><br></p>
-
-      <p class="hero-eyebrow">
-        FIRST® Tech Challenge Robotics Team
-      </p>
-
-      <h1 class="hero-title">
-        SURF<br>
-        ROBOTICS
-      </h1>
-
-      <h2 class="hero-sub">
-        FTC Team 37182
-      </h2>
-
-      <p><br></p>
-
-      <div class="hero-actions">
-        <a href="season" class="btn btn-primary" title="Click me.">
-          2026–27 Season
-        </a>
-
-        <a href="robot" class="btn btn-primary" title="Click me.">
-          Our Robots
-        </a>
-
-        <a href="blog" class="btn btn-primary" title="Click me.">
-          Newest Updates
-        </a>
-        
-        <a
-          href="https://www.youtube.com/@FTCTeamSurf"
-          class="btn btn-ghost"
-          title="Click me."
-        >
-          Youtube channel
-        </a>
-      </div>
-    </div>
-
-    <div class="hero-scroll">
-      SCROLL DOWN
-    </div>
-  </header>
-
-  <!-- STATS BAR -->
-  <!-- ROBOT MEDIA -->
   <section class="home-media">
     <div class="container">
 
@@ -344,6 +316,8 @@
         <a href="about" title="Click me.">About</a>
         <a href="season" title="Click me.">Season</a>
         <a href="outreach" title="Click me.">Outreach</a>
+        <a href="/#live-media">Live &amp; Media</a>
+        <a href="sponsors">Sponsors</a>
         <a href="robot" title="Click me.">Robot</a>
         <a href="blog" title="Click me.">Blog</a>
       </nav>
@@ -363,6 +337,7 @@
   </footer>
 
   <script src="main.js"></script>
+  <script src="notifications.js"></script>
   <script>
     // Hide donation banner on click and remember during session
     const donationBanner = document.getElementById('donationBanner');
