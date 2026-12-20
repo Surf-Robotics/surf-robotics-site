@@ -42,6 +42,7 @@ function openNotifications() {
 document.querySelectorAll('[data-notify]').forEach(link => {
   link.addEventListener('click', event => {
     event.preventDefault();
+    if (link.closest("#streams")) { interests[0].checked = false; interests[1].checked = true; }
     openNotifications();
   });
 });

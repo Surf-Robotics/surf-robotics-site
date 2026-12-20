@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Live &amp; Media | Surf Robotics</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="SURF_Logo.png">
+  <link rel="apple-touch-icon" href="SURF_Logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+</head>
+
+<body class="page-inner">
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <img src="SURF_Logo.png" alt="SURF Robotics logo" class="nav-logo-image">
+      SURF ROBOTICS
+    </a>
+
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Toggle menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="season.html">2026–27 Season</a></li>
+      <li><a href="robot.html">Robot</a></li>
+      <li><a href="outreach.html">Outreach</a></li>
+      <li><a href="live-media.html" class="active">Live &amp; Media</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="team.html">Members Only</a></li>
+    </ul>
+  </nav>
+
+
+  <!-- HERO -->
+  <header class="page-hero">
+    <div class="page-hero-bg"></div>
+
+    <div class="container">
+      <p class="section-eyebrow">
+        FTC Team 37182
+      </p>
+
+      <h1 class="page-hero-title">
+        Live &amp; Media
+      </h1>
+    </div>
+  </header>
+
+
+  <main class="program">
+    <nav class="program-links container" aria-label="On this page">
+      <a href="#streams">Upcoming Livestreams</a>
+      <a href="#replays">Competition Replays</a>
+      <a href="#demos">Robot Demonstrations</a>
+      <a href="#tutorials">Engineering Tutorials</a>
+    </nav>
+
+    <section class="container program-grid">
+      <article id="streams">
+        <p class="section-eyebrow">January 16, 2027</p>
+        <h2>Upcoming Livestreams</h2>
+        <h3>NorCal FTC League Meet 3</h3>
+        <p>Start time and stream link pending. Subscribe to our channel for match coverage.</p>
+        <a class="btn btn-primary" href="https://www.youtube.com/@FTCTeamSurf?sub_confirmation=1">Subscribe on YouTube</a>
+        <a data-notify href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Get livestream reminders</a>
+      </article>
+      <article id="replays">
+        <h2>Competition Replays</h2>
+        <p>No match recordings are posted here yet. Watch FIRST Tech Challenge’s BIOBUZZ game animation to learn how matches work.</p>
+        <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/sUH3z5a5S9I?start=1" title="BIOBUZZ game animation by FIRST Tech Challenge" allowfullscreen></iframe>
+        <a href="https://www.youtube.com/@FTCTeamSurf/streams">Browse YouTube streams</a>
+      </article>
+    </section>
+    <section class="container program-grid">
+      <article id="demos">
+        <h2>Robot Demonstrations</h2>
+        <p>Watch the transfer prototype move game pieces toward the shooter.</p>
+        <video controls playsinline preload="metadata" aria-label="Game piece transfer prototype" src="10222026TransferPrototype.mp4"></video>
+        <a href="robot.html">Explore the robot</a>
+      </article>
+      <article id="tutorials">
+        <h2>Engineering Tutorials</h2>
+        <h3>Tracking an AprilTag</h3>
+        <video controls playsinline preload="metadata" aria-label="AprilTag tracking test" src="09262026ApriltagTracking.mp4"></video>
+        <p>Pause the clip and find the tag’s center. Compare it with the center of the camera frame. The horizontal difference tells the controller which way to turn. As the gap shrinks, reduce the turn speed to avoid overshooting.</p>
+        <a href="outreach.html#resources">Try the CAD tutorial</a>
+      </article>
+    </section>
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+
+      <div class="footer-brand">
+        <span class="logo-wave">~</span>
+        SURF ROBOTICS
+
+        <p>
+          teamwork, effort, and integrity
+        </p>
+      </div>
+
+
+      <nav class="footer-nav">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="season.html">Season</a>
+        <a href="outreach.html">Outreach</a>
+        <a href="live-media.html">Live &amp; Media</a>
+        <a href="sponsors.html">Sponsors</a>
+        <a href="robot.html">Robot</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+
+
+      <img
+        src="FIRSTTech_iconHorz_RGB_reverse.png.webp"
+        alt="FIRST® Tech Challenge Logo"
+        width="200"
+      >
+
+
+      <p class="footer-copy">
+        © 2026 Surf Robotics. The FIRST® Tech Challenge Logo is a trademark of FIRST®
+      </p>
+
+    </div>
+  </footer>
+
+
+  <script src="main.js"></script>
+  <script src="notifications.js"></script>
+
+</body>
+</html>
