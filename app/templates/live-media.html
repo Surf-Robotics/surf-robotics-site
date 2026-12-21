@@ -5,7 +5,7 @@
   <script defer src="/static/reminders.js"></script>
 {% endblock %}
 {% block content %}
-  <header class="page-hero">
+  <header class="page-hero media-hero">
     <div class="page-hero-bg"></div>
 
     <div class="container">
@@ -30,30 +30,34 @@
       <a href="/resources">FTC resources</a>
     </nav>
 
-    <section class="container program-grid">
-      <article id="streams">
-        {% include 'event-time.html' %}
-        <h2>{{ 'Past event' if event.state == 'ended' else 'Upcoming Livestreams' }}</h2>
-        <h3>{{ event.name }}</h3>
-        {% if event.state == 'ended' %}
-        <a href="#replays">Competition Replays</a>
-        {% elif registered %}
-        <a class="btn btn-primary" href="{{ 'https://www.youtube.com/watch?v=' ~ event.video if event.video else 'https://www.youtube.com/@FTCTeamSurf/live' }}" rel="noreferrer">Open team livestream on YouTube</a>
-        {% else %}
-        <p>Sign in with a Gmail or other Google account to access the livestream link.</p>
-        <a class="btn btn-primary" href="/live-media/register">Register to watch</a>
-        {% endif %}
-        {% include 'reminders.html' %}
+    <section class="container broadcast-section">
+      <article id="streams" aria-labelledby="stream-name">
+        <header class="stream-heading">
+          <p class="section-eyebrow">{{ 'Past event' if event.state == 'ended' else 'Upcoming Livestreams' }}</p>
+          <h2 id="stream-name">{{ event.name }}</h2>
+          {% include 'event-time.html' %}
+          {% if event.start %}<span class="viewer-local-time" data-local-time="{{ event.timestamp }}"></span>{% endif %}
+        </header>
+        <div class="stream-details">
+          {% if not registered and event.state != 'ended' %}
+          <p>Sign in with a Gmail or other Google account to access the livestream link.</p>
+          {% endif %}
+          {% include 'reminders.html' %}
+        </div>
       </article>
       <article id="replays">
-        <h2>Competition Replays</h2>
-        {% if event.state == 'ended' and event.replay %}
-        <a class="btn btn-primary" href="https://www.youtube.com/watch?v={{ event.replay }}">Watch match replay</a>
-        {% else %}
-        <p>No match recordings are posted here yet. Watch FIRST Tech Challenge’s BIOBUZZ game animation to learn how matches work.</p>
+        <div class="replay-info">
+          <h2>Competition Replays</h2>
+          {% if event.state == 'ended' and event.replay %}
+          <a class="btn btn-primary" href="https://www.youtube.com/watch?v={{ event.replay }}">Watch match replay</a>
+          {% else %}
+          <p>No match recordings are posted here yet. Watch FIRST Tech Challenge’s BIOBUZZ game animation to learn how matches work.</p>
+          {% endif %}
+          <a href="https://www.youtube.com/@FTCTeamSurf/videos">Browse team videos</a>
+        </div>
+        {% if event.state != 'ended' or not event.replay %}
         <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/sUH3z5a5S9I?start=1" title="BIOBUZZ game animation by FIRST Tech Challenge" allowfullscreen></iframe>
         {% endif %}
-        <a href="https://www.youtube.com/@FTCTeamSurf/videos">Browse team videos</a>
       </article>
     </section>
     <section class="container program-grid">

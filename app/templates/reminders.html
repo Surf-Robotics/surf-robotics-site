@@ -8,9 +8,6 @@
   <small>{{ 'One-hour calendar hold. End time is unconfirmed.' if event.start else 'All-day placeholder. Update your calendar when the start time is confirmed.' }}</small>
 </div>
 {% endmacro %}
-{% if event.start %}
-  <span class="viewer-local-time" data-local-time="{{ event.timestamp }}"></span>
-{% endif %}
 {% if reminder_status %}
 <p class="reminder-success" role="status"><span aria-hidden="true">✓</span>
   {{ 'Reminders cancelled' if reminder_status == 'cancelled' else 'Reminder preferences saved' }}
@@ -18,14 +15,23 @@
 {% elif prompt %}
 <p class="reminder-success" role="status"><span aria-hidden="true">✓</span> Registered to watch</p>
 {% endif %}
-{% if event.state != 'ended' or reminder.saved %}
-<a class="remind-open" href="#reminders" aria-haspopup="dialog">
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 21q2 2 4 0"/></svg>
-  {{ 'Manage reminders' if reminder.saved else 'Set my reminders' if registered else 'Remind me' }}
-</a>
+<div class="stream-actions">
+  {% if event.state == 'ended' %}
+  <a class="btn btn-primary" href="#replays">Competition Replays</a>
+  {% elif registered %}
+  <a class="btn btn-primary" href="{{ 'https://www.youtube.com/watch?v=' ~ event.video if event.video else 'https://www.youtube.com/@FTCTeamSurf/live' }}" rel="noreferrer">Open team livestream on YouTube</a>
+  {% else %}
+  <a class="btn btn-primary" href="/live-media/register">Register to watch</a>
+  {% endif %}
+  {% if event.state != 'ended' or reminder.saved %}
+  <a class="remind-open" href="#reminders" aria-haspopup="dialog">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 21q2 2 4 0"/></svg>
+    {{ 'Manage reminders' if reminder.saved else 'Set my reminders' if registered else 'Remind me' }}
+  </a>
+  {% endif %}
+</div>
 {% if reminder.saved and not reminder.enabled %}
   <small>Email delivery is off. Use your calendar for alerts.</small>
-{% endif %}
 {% endif %}
 {% if event.state != 'ended' %}{{ calendars() }}{% endif %}
 {% if registered %}
