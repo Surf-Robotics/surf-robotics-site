@@ -25,7 +25,10 @@ def test_showcase_uses_published_data(website):
     robots = BeautifulSoup(client.get('/robot').data, 'html.parser')
     assert len(robots.select('.version-rail a')) == count
     for link in robots.select('.version-rail a'):
-        assert robots.select_one(link['href']).h2.text in link.text
+        version = robots.select_one(link['href'])
+        assert version.h2.text in link.text
+        assert [label.text for label in version.select('p > strong')] == ['Problem:', 'Change:', 'Result:']
+        assert '→' in version.text
     for path in ('/resources', '/static/model.js', '/static/showcase.js', '/static/showcase.css'):
         assert client.get(path).status_code == 200
 

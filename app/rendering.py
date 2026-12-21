@@ -693,6 +693,9 @@ def _render_robot_page() -> bytes:
         for index, robot in enumerate(robots):
             title = _escape(str(robot.get("title", "Untitled robot")))
             description = _paragraphs(str(robot.get("description", "")))
+            description = re.sub(
+                r"(<p>|<br>)(Problem|Change|Result):", r"\1<strong>\2:</strong>", description
+            )
             media = robot.get("media", [])
             media_html = "".join(
                 _robot_media_html(item)

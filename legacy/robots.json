@@ -2,7 +2,7 @@
   {
     "id": "surf-4-0",
     "title": "Introducing SURF 4.0!",
-    "description": "We are excited to introduce a redesigned shooter, transfer, and intake; paired with a state-of-the-art drivetrain featuring MAX™ protection.",
+    "description": "Problem: Our prototype shooter sent pollen all the way to the ceiling.\n\nChange: We curved the shooter hood more sharply to bring the launch angle down and rebuilt the intake and transfer to feed the shooter.\n\nResult: Shots hitting the ceiling → a lower shot trajectory. We placed second at our first meet.",
     "media": [
       {
         "url": "/IMG_6177.jpg",
@@ -15,7 +15,7 @@
   {
     "id": "unnamed-robot-v3-5",
     "title": "Unnamed Robot v3.5",
-    "description": "This robot has been discontinued, deprecated, and dismantled. Please check out SURF 4.0.",
+    "description": "Problem: Our first intake sometimes threw balls back out instead of pulling them up the ramp.\n\nChange: We added side guides and a barrier to the ramp and shortened the rubber tubes so they cleared it.\n\nResult: Balls bouncing out → balls rolling up the ramp into the transfer.",
     "media": [
       {
         "url": "/robot.mp4",
@@ -28,19 +28,19 @@
   {
     "id": "surf-v1-6",
     "title": "Surf v1.6",
-    "description": "A robot that was used until summer 2026. Many new and radical ideas were prototyped on it. This robot directly led to the success of the legendary unnamed robot v3.5.",
+    "description": "Problem: Drivers had to turn the robot to line up with objects beside it.\n\nChange: We fitted mecanum wheels and rewrote the drive controls.\n\nResult: Turn and drive forward → slide sideways while facing the target.",
     "media": []
   },
   {
     "id": "surf-1-0",
     "title": "SURF 1.0",
-    "description": "Built from a semi-custom drivetrain, this robot paved the way for future innovations.",
+    "description": "Problem: We needed a drive base we could modify as we tested new mechanisms.\n\nChange: We kept parts of the kit drivetrain and customized the layout.\n\nResult: Fixed kit layout → a drive base we could adapt for new prototypes.",
     "media": []
   },
   {
     "id": "little-surf-starter-bot",
     "title": "Starter Bot (Little Surf)",
-    "description": "Our first go at building our robot, this robot served us well and received numerous upgrades. The robot was torn down in summer 2026.",
+    "description": "Problem: Wheel axles kept slipping out during assembly.\n\nChange: We secured the wheels with screws.\n\nResult: Loose axles → wheels held in place for drive testing.",
     "media": [
       {
         "url": "/starter.jpeg",
