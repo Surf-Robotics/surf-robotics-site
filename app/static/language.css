@@ -1,7 +1,7 @@
 .nav .language-switch {
   display:flex;
   flex:none;
-  margin-left:auto;
+  margin-left:16px;
   border:1px solid #64838c;
   border-radius:999px;
   padding:2px;
@@ -26,9 +26,6 @@ html:lang(zh) :is(h1,h2,h3,h4,.nav-links a,.section-eyebrow,.btn) {
   line-height:1.28;
 }
 html:lang(zh) .nav-links a { font-size:14px; }
-@media(min-width:1251px) {
-  .nav #navLinks { gap:clamp(12px,1.25vw,24px); margin-inline:16px; }
-}
 @media(max-width:1250px) {
   .nav .nav-toggle { margin-left:auto !important; }
   .nav .language-switch { margin-left:12px; }
