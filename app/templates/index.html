@@ -68,11 +68,7 @@
       border-color: #ffffff;
     }
 
-    /* Rounded Top Image Carousel */
-    .top-carousel-section {
-      padding: 1.5rem 0 1rem;
-    }
-
+    /* Rounded Image Carousel */
     .rounded-carousel {
       position: relative;
       border-radius: 16px;
@@ -156,7 +152,7 @@
       transform: scale(1.2);
     }
 
-    /* Community Section (Engineering Workshop + Livestream) */
+    /* Community Section */
     .community-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -197,33 +193,42 @@
 <!-- DYNAMIC_HOME_DONATION_END -->
 
 <main>
-<!-- TOP CAROUSEL (REPLACES LARGE TOP IMAGE; TOP TWO BOXES REMOVED) -->
-<section class="top-carousel-section" aria-label="Featured photos">
-<div class="container">
-<div class="rounded-carousel" id="topCarousel">
-<div class="carousel-track" id="carouselTrack">
-<figure class="carousel-slide">
-<img alt="FIRST Tech Challenge robot and team" src="/IMG_6177.jpg"/>
-</figure>
-<figure class="carousel-slide">
-<img alt="Surf Robotics team logo and branding" src="/SURF_Logo.png"/>
-</figure>
-<figure class="carousel-slide">
-<img alt="Surf Robotics engineering and build session" src="/IMG_6177.jpg"/>
-</figure>
+<!-- HERO -->
+<!-- DYNAMIC_HOME_HERO_START -->
+<header class="hero">
+<div class="hero-bg">
+<div class="wave wave1"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
 </div>
-<button aria-label="Previous slide" class="carousel-btn prev" id="carouselPrev" type="button">‹</button>
-<button aria-label="Next slide" class="carousel-btn next" id="carouselNext" type="button">›</button>
-<div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Slide selector">
-<button aria-label="Slide 1" aria-selected="true" class="carousel-dot" data-index="0" role="tab" type="button"></button>
-<button aria-label="Slide 2" aria-selected="false" class="carousel-dot" data-index="1" role="tab" type="button"></button>
-<button aria-label="Slide 3" aria-selected="false" class="carousel-dot" data-index="2" role="tab" type="button"></button>
+<div class="hero-content">
+<p class="hero-eyebrow">
+        FIRST® Tech Challenge Robotics Team
+      </p>
+<h1 class="hero-title">
+        SURF<br/>
+        ROBOTICS
+      </h1>
+<h2 class="hero-sub">
+        FTC Team 37182
+      </h2>
+<div class="hero-actions">
+<a class="btn btn-primary" href="/season" title="Click me.">
+          2026–27 Season
+        </a>
+<a class="btn btn-primary" href="/robot" title="Click me.">
+          Our Robots
+        </a>
+<a class="btn btn-primary" href="/blog" title="To click, or not to click, that is the question.">
+          Newest Updates
+        </a>
+<a class="btn btn-ghost" href="https://www.youtube.com/@FTCTeamSurf" title="Click me.">
+          Youtube channel
+        </a>
 </div>
 </div>
-</div>
-</section>
-
-<!-- DYNAMIC_HOME_HERO_START --><!-- DYNAMIC_HOME_HERO_END -->
+</header>
+<!-- DYNAMIC_HOME_HERO_END -->
 
 <!-- DYNAMIC_HOME_STATS_START -->
 <section class="stats-bar">
@@ -251,27 +256,41 @@
 
 {% include 'season-highlights.html' %}
 
-<!-- COMMUNITY SECTION (ENGINEERING WORKSHOP + LIVESTREAM) -->
-<section class="section section-sand" id="community">
+<!-- ROBOT MEDIA (CAROUSEL REPLACES THE LARGE IMAGE) -->
+<!-- DYNAMIC_HOME_MEDIA_START -->
+<section class="home-media">
 <div class="container">
-<p class="section-eyebrow">Community</p>
-<h2 class="section-title-sm">Workshops &amp; Streams</h2>
-<div class="community-grid">
-<article class="community-card">
-<h3>Engineering Workshop</h3>
-<p>Hands-on sessions covering CAD, 3D printing, and how motors and mechanisms move a robot.</p>
-<a class="btn btn-primary" href="/outreach#workshops">Explore Workshops</a>
-</article>
-<article class="community-card">
-<h3>Livestream</h3>
-<p>Tune in for live matches, builds, and team broadcasts on our stream page and YouTube channel.</p>
-<a class="btn btn-primary" href="/live-media#streams">Watch Livestream</a>
-</article>
+<div class="media-item">
+<video class="responsive-media" controls="" loop="" playsinline="">
+<source src="/robot.mp4" type="video/mp4"/>
+          Your browser does not support the video tag.
+        </video>
+</div>
+<div class="media-item">
+<div class="rounded-carousel" id="mediaCarousel" aria-label="Team photo carousel">
+<div class="carousel-track" id="carouselTrack">
+<figure class="carousel-slide">
+<img alt="FIRST Tech Challenge robot and team" src="/IMG_6177.jpg"/>
+</figure>
+<figure class="carousel-slide">
+<img alt="Surf Robotics team logo and branding" src="/SURF_Logo.png"/>
+</figure>
+<figure class="carousel-slide">
+<img alt="Surf Robotics engineering and build session" src="/IMG_6177.jpg"/>
+</figure>
+</div>
+<button aria-label="Previous slide" class="carousel-btn prev" id="carouselPrev" type="button">‹</button>
+<button aria-label="Next slide" class="carousel-btn next" id="carouselNext" type="button">›</button>
+<div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Slide selector">
+<button aria-label="Slide 1" aria-selected="true" class="carousel-dot" data-index="0" role="tab" type="button"></button>
+<button aria-label="Slide 2" aria-selected="false" class="carousel-dot" data-index="1" role="tab" type="button"></button>
+<button aria-label="Slide 3" aria-selected="false" class="carousel-dot" data-index="2" role="tab" type="button"></button>
+</div>
+</div>
 </div>
 </div>
 </section>
-
-<!-- DYNAMIC_HOME_MEDIA_START --><!-- DYNAMIC_HOME_MEDIA_END -->
+<!-- DYNAMIC_HOME_MEDIA_END -->
 
 <!-- HIGHLIGHTS -->
 <!-- DYNAMIC_HOME_HIGHLIGHTS_START -->
@@ -308,31 +327,49 @@
 </section>
 <!-- DYNAMIC_HOME_HIGHLIGHTS_END -->
 
-<!-- DYNAMIC_HOME_SEASON_START --><!-- DYNAMIC_HOME_SEASON_END -->
-
-<!-- LATEST BLOG -->
-<!-- DYNAMIC_HOME_UPDATES_START -->
-<section class="section blog-teaser">
-<div class="container">
-<div class="blog-teaser-header">
-<div>
-<p class="section-eyebrow">Latest Updates</p>
-<h2 class="section-title-sm">BIOBUZZ Kickoff</h2>
-</div>
-</div>
-<div class="kickoff-video" data-video-id="sUH3z5a5S9I" data-video-title="BIOBUZZ Kickoff" id="kickoffVideo">
-<button aria-label="Play BIOBUZZ kickoff video" class="kickoff-play" id="kickoffPlay" type="button">
-<span aria-hidden="true" class="kickoff-play-icon">▶</span>
-<span>Play kickoff video</span>
-</button>
+<!-- SEASON TEASER (WITH BUTTON TO SEASON PAGE) -->
+<!-- DYNAMIC_HOME_SEASON_START -->
+<section class="section season-teaser">
+<div class="container season-teaser-inner">
+<div class="season-teaser-text">
+<p class="section-eyebrow">
+          Current Season
+        </p>
+<h2 class="section-title">
+          2026<br/>
+          2027<br/>
+          BIOBUZZ
+        </h2>
+<p>Everyone is hard at work. Stay tuned for updates!</p>
+<a class="btn btn-primary" href="/season">View Current Season</a>
 </div>
 </div>
 </section>
-<!-- DYNAMIC_HOME_UPDATES_END -->
+<!-- DYNAMIC_HOME_SEASON_END -->
+
+<!-- COMMUNITY SECTION (ENGINEERING WORKSHOP + LIVESTREAM) -->
+<section class="section section-sand" id="community">
+<div class="container">
+<p class="section-eyebrow">Community</p>
+<h2 class="section-title-sm">Workshops &amp; Streams</h2>
+<div class="community-grid">
+<article class="community-card">
+<h3>Engineering Workshop</h3>
+<p>Hands-on sessions covering CAD, 3D printing, and how motors and mechanisms move a robot.</p>
+<a class="btn btn-primary" href="/outreach#workshops">Explore Workshops</a>
+</article>
+<article class="community-card">
+<h3>Livestream</h3>
+<p>Tune in for live matches, builds, and team broadcasts on our stream page and YouTube channel.</p>
+<a class="btn btn-primary" href="/live-media#streams">Watch Livestream</a>
+</article>
+</div>
+</div>
+</section>
 </main>
 
 <script>
-    // Top image carousel
+    // Rounded image carousel
     const track = document.getElementById('carouselTrack');
     const prevBtn = document.getElementById('carouselPrev');
     const nextBtn = document.getElementById('carouselNext');
@@ -353,21 +390,6 @@
     nextBtn?.addEventListener('click', () => goToSlide(currentSlide + 1));
     dots.forEach((dot, i) => {
       dot.addEventListener('click', () => goToSlide(i));
-    });
-
-    // Kickoff video player
-    const kickoffPlay = document.getElementById('kickoffPlay');
-    kickoffPlay?.addEventListener('click', () => {
-      const videoContainer = document.getElementById('kickoffVideo');
-      const videoId = videoContainer.dataset.videoId;
-      if (!videoId) return;
-      const frame = document.createElement('iframe');
-      frame.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?start=1&autoplay=1`;
-      frame.title = videoContainer.dataset.videoTitle || 'Surf Robotics video';
-      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      videoContainer.replaceChildren(frame);
     });
 
     // Hide donation banner on click and remember during session
