@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}FTC resources{% endblock %}
+{% block content %}
+<header class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="container"><p class="section-eyebrow">Engineering lab</p><h1 class="page-hero-title">FTC resources</h1></div>
+</header>
+<main class="container showcase">
+  <div class="podium resource-list">
+    <article><p class="section-eyebrow">01</p><h2>Competition</h2>
+      <a href="https://www.firstinspires.org/programs/ftc/game-and-season">Official rules and season materials</a>
+      <a href="/season">Engineering Notebook</a>
+      <a href="/live-media#replays">BIOBUZZ Game Animation</a>
+    </article>
+    <article><p class="section-eyebrow">02</p><h2>Programming</h2>
+      <a href="https://ftc-docs.firstinspires.org/en/latest/">FIRST programming documentation</a>
+      <a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController">FTC Android Studio SDK</a>
+      <a href="/live-media#tutorials">Tracking an AprilTag</a>
+    </article>
+    <article><p class="section-eyebrow">03</p><h2>Hardware and CAD</h2>
+      <a href="https://gm0.org/en/latest/">Game Manual 0 · Robot design</a>
+      <a href="https://learn.onshape.com/">Onshape Learning Center</a>
+      <a href="/outreach#resources">CAD exercise · Make a spacer</a>
+    </article>
+  </div>
+  <section class="model-lab" id="model">
+    <div>
+      <p class="section-eyebrow">Interactive model</p>
+      <h2 class="section-title-sm">Inside the feeder</h2>
+      <p>The feeder guides game pieces toward the shooter. Rotate the part to find the two mounting holes and the stepped edge. Watch the transfer prototype to see how the mechanism moves.</p>
+      <a href="/live-media#demos">Watch robot demonstrations</a>
+      <a download href="/static/feeder.stl">Download our feeder part for 3D printing (STL)</a>
+    </div>
+    <div class="model-stage">
+      <canvas tabindex="0" aria-label="Feeder model" aria-describedby="model-help"></canvas>
+      <p id="model-help">Drag or use arrow keys to rotate. Use + and − to zoom.</p>
+      <div class="tool-row">
+        <button type="button" data-tool="left" aria-label="Rotate left">↶</button>
+        <button type="button" data-tool="right" aria-label="Rotate right">↷</button>
+        <button type="button" data-tool="out" aria-label="Zoom out">−</button>
+        <button type="button" data-tool="in" aria-label="Zoom in">+</button>
+        <button type="button" data-tool="reset">Reset view</button>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script defer src="/static/model.js"></script>{% endblock %}

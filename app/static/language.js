@@ -58,7 +58,7 @@
       else record.addedNodes.forEach(walk);
     }
   });
-  const publicPage = /^\/(?:index|about|season|robot|outreach|live-media|sponsors|blog|team)?(?:\.html)?\/?$/.test(location.pathname)
+  const publicPage = /^\/(?:index|about|season|robot|resources|outreach|live-media|sponsors|blog|team)?(?:\.html)?\/?$/.test(location.pathname)
     || /^\/(?:outreach\/(?:join|reach-out|request-address)|live-media\/register)\/?$/.test(location.pathname);
   function render() {
     observer.disconnect();

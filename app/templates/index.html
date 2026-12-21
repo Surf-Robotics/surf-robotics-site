@@ -6,7 +6,6 @@
 
 <link href="/SURF_Logo.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="/SURF_Logo.png" rel="apple-touch-icon"/>
-<link href="/static/style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
     /* Donation Banner Styles */
@@ -130,9 +129,9 @@
     <article>
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#bb3434"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4z"/></svg>
       <h2><a href="/live-media#streams">Watch Us Live</a></h2>
-      <time datetime="2027-01-16">January 16, 2027</time>
-      <p>NorCal FTC League Meet 3</p>
-      <a href="/live-media#streams">Livestream registration</a>
+      {% include 'event-time.html' %}
+      <p>{{ event.name }}</p>
+      <a href="/live-media#streams">{{ 'Competition Replays' if event.state == 'ended' else 'Livestream registration' }}</a>
     </article>
     <article>
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#176cc1"><path d="M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 9v8"/></svg>
@@ -142,22 +141,6 @@
       <a data-notify="workshops" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Get Notified</a>
     </article>
   </section>
-<!-- ROBOT MEDIA -->
-<!-- DYNAMIC_HOME_MEDIA_START -->
-<section class="home-media">
-<div class="container">
-<div class="media-item">
-<video class="responsive-media" controls="" loop="" playsinline="">
-<source src="/robot.mp4" type="video/mp4"/>
-          Your browser does not support the video tag.
-        </video>
-</div>
-<div class="media-item">
-<img alt="FIRST Tech Challenge" class="responsive-media" src="/IMG_6177.jpg"/>
-</div>
-</div>
-</section>
-<!-- DYNAMIC_HOME_MEDIA_END -->
 <!-- DYNAMIC_HOME_STATS_START -->
 <section class="stats-bar">
 <div class="stat">
@@ -181,6 +164,24 @@
 </div>
 </section>
 <!-- DYNAMIC_HOME_STATS_END -->
+{% include 'season-highlights.html' %}
+<!-- ROBOT MEDIA -->
+<!-- DYNAMIC_HOME_MEDIA_START -->
+<section class="home-media">
+<div class="container">
+<div class="media-item">
+<video class="responsive-media" controls="" loop="" playsinline="">
+<source src="/robot.mp4" type="video/mp4"/>
+          Your browser does not support the video tag.
+        </video>
+</div>
+<div class="media-item">
+<img alt="FIRST Tech Challenge" class="responsive-media" src="/IMG_6177.jpg"/>
+</div>
+</div>
+</section>
+<!-- DYNAMIC_HOME_MEDIA_END -->
+
 <!-- HIGHLIGHTS -->
 <!-- DYNAMIC_HOME_HIGHLIGHTS_START -->
 <section class="section highlights">

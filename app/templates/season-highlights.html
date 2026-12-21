@@ -1,0 +1,39 @@
+<section class="container showcase" id="results">
+  <div class="show-heading">
+    <div><p class="section-eyebrow">FTC Team 37182</p><h2 class="section-title-sm">Season highlights</h2></div>
+    <a href="/season">Competition Results</a>
+  </div>
+  <div class="podium">
+    {% for result in results %}
+    <article>
+      <p class="section-eyebrow">{{ result.date }}</p>
+      {% if result.result %}<strong>{{ result.result }}</strong>{% endif %}
+      <h3>{{ result.event }}</h3>
+      {% if result.awards %}<p>{{ result.awards }}</p>{% endif %}
+    </article>
+    {% else %}
+    <article><h3>Competition results will be posted here.</h3></article>
+    {% endfor %}
+    <article class="lab-link">
+      <p class="section-eyebrow">Engineering lab</p>
+      <h3>How does a feeder work?</h3>
+      <a href="/resources#model">Explore the feeder in 3D</a>
+      <a href="/resources">FTC resources</a>
+    </article>
+  </div>
+  {% if robots %}
+  <div class="show-heading">
+    <div><p class="section-eyebrow">Robot evolution</p><h2 class="section-title-sm">{{ robots[0].title }}</h2></div>
+    <a href="/robot#evolution">Compare robot versions</a>
+  </div>
+  <p class="robot-lead">{{ robots[0].description|truncate(265) }}</p>
+  {% endif %}
+  {% if gallery %}
+  <div class="gallery-preview">
+    {% for image in gallery[:4] %}
+    <a href="/live-media#gallery"><img src="{{ image.url }}" loading="lazy" alt="{{ image.title }}"><span>{{ image.title }}</span></a>
+    {% endfor %}
+  </div>
+  <a class="show-more" href="/live-media#gallery">Photo gallery</a>
+  {% endif %}
+</section>

@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session, send_from_directory
-from . import activity, auth, materials, rendering as r, store
+from . import activity, auth, materials, rendering as r, store, showcase
 from .db import get_db, storage_lock
 from .media import serve_asset
 
@@ -255,9 +255,14 @@ def manage_seasons():
     return redirect('/season/edit?season_id='+ident)
 
 
+@bp.get('/resources')
+def resources():
+    return render_template('resources.html')
+
+
 @bp.get('/live-media')
 def live_media():
-    return render_template('live-media.html', registered=session.get('viewer_until', 0) > time.time())
+    return render_template('live-media.html', event=showcase.broadcast(), gallery=showcase.photos(store.records('robots')), registered=session.get('viewer_until', 0) > time.time())
 
 
 @bp.route('/live-media/register', methods=['GET', 'POST'])
@@ -271,7 +276,7 @@ def register_viewer():
         nonce = secrets.token_urlsafe(32)
         session['viewer_nonce'] = nonce
         session['viewer_deadline'] = time.time() + 600
-        return render_template('viewer-registration.html', nonce=nonce)
+        return render_template('viewer-registration.html', nonce=nonce, event=showcase.broadcast())
 
     nonce = session.pop('viewer_nonce', None)
     deadline = session.pop('viewer_deadline', 0)
@@ -309,7 +314,7 @@ def render_outreach(page):
     from .content import outreach_layout
     if page and outreach_layout(page) == 'custom':
         return render_template('content-page.html', page=page, member_page=False)
-    return render_template('outreach.html', outreach_programs=True)
+    return render_template('outreach.html', outreach_programs=True, outreach_hours=showcase.outreach_hours())
 
 
 @bp.get('/outreach')

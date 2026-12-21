@@ -27,6 +27,18 @@
 </div>
 </header>
 <main>
+{% if robots %}
+<section id="evolution" class="container showcase">
+  <p class="section-eyebrow">Robot evolution</p>
+  <h2 class="section-title-sm">From our first build to today</h2>
+  <nav class="version-rail" aria-label="Robot versions">
+    {% for robot in robots|reverse %}
+    <a href="#robot-{{ loop.revindex0 }}"><small>{{ '%02d'|format(loop.index) }}</small>{{ robot.title }}</a>
+    {% endfor %}
+  </nav>
+  <div class="tool-row" hidden><button type="button" id="show-versions">Show all versions</button><a href="/resources#model">Explore the feeder in 3D</a></div>
+</section>
+{% endif %}
 <!-- DYNAMIC_ROBOTS_START -->
 <!-- ROBOT V3.1 -->
 <section class="section">

@@ -1,0 +1,9 @@
+<div class="meet-time">
+  <time datetime="{{ event.timestamp if event.start else event.day }}">{{ event.date_label }}</time>
+  {% if event.start %}<span>{{ event.start }} PT</span>{% endif %}
+  {% if event.state == 'scheduled' %}
+    <strong data-countdown="{{ event.timestamp }}" data-day="{{ event.day }}" data-clock="{{ event.start }}"></strong>
+    {% if not event.start %}<small>Start time pending</small>{% endif %}
+  {% elif event.state == 'live' %}<strong class="on-air">Live now</strong>
+  {% else %}<strong>Event ended</strong>{% endif %}
+</div>

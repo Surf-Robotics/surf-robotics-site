@@ -287,3 +287,11 @@ Run the scouting browser regression check after installing Chromium:
 It uses synthetic data to exercise question editing, mobile/desktop layouts,
 handoff logout across tabs, real fullscreen entry/exit, validation, submission
 confirmation, the next-team reset, sign-in, team profiles, and deletion.
+
+### Public season features
+
+The first image in the homepage media list appears beside the headline. The first published robot is the featured build. Keep the robot list newest first. The timeline reverses that order, and the photo gallery uses images attached to those robot entries. A statistic labelled `Robots` displays the robot version count. Use `Outreach Hours` for the number shared with Outreach. Season highlights come from competition entries with a result or award.
+
+In Site Editor → Navigation & footer → Livestream, set the event date, optional Pacific start time and optional 11-character YouTube video ID. The day countdown uses Pacific dates. Select Live when the stream starts and Ended when it finishes. The site stops displaying the live link after the event date. The replay ID is for a public recording. A viewer session is required for the team's live link on SurfBots. Public YouTube videos remain accessible on YouTube.
+
+The resource center at `/resources` renders the team's binary STL directly in a canvas and keeps the download available without JavaScript. To add Chinese translations for new headings and descriptions, update `app/static/zh-CN.json`.

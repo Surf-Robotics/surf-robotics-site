@@ -10,7 +10,7 @@ from pathlib import Path
 import bleach
 from bs4 import BeautifulSoup
 from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request
-from . import activity, store
+from . import activity, store, showcase
 from .auth import member_required
 from .db import get_db
 from .media import save_upload
@@ -147,7 +147,7 @@ def edit_page(slug):
 @member_required
 def settings():
     if request.method=='GET':
-        return render_template('cms-settings.html',items=site_navigation(),footer_data=store.setting('footer',{'brand':'SURF ROBOTICS','description':'FTC Team · Coastal California','copyright':'© Surf Robotics.'}))
+        return render_template('cms-settings.html',items=site_navigation(),event=store.setting('broadcast', showcase.DEFAULT_EVENT),footer_data=store.setting('footer',{'brand':'SURF ROBOTICS','description':'FTC Team · Coastal California','copyright':'© Surf Robotics.'}))
     items=[]
     indices=list(dict.fromkeys(re.findall(r'nav__(\d+)__',' '.join(request.form.keys()))))
     if len(indices)>12: raise ValueError('Use no more than 12 navigation links.')
@@ -160,6 +160,8 @@ def settings():
     if not any(item['url']=='/team' and item['visible'] for item in items): raise ValueError('Keep a visible Members Only link so members can sign in.')
     footer={key:request.form.get('footer_'+key,'').strip() for key in ('brand','description','copyright')}
     if any(len(value)>1000 for value in footer.values()): raise ValueError('Footer text is too long.')
+    if 'event_name' in request.form:
+        store.set_setting('broadcast', showcase.event_fields(request.form))
     store.set_setting('navigation',items)
     store.set_setting('navigation_order_saved', True)
     store.set_setting('footer',footer)

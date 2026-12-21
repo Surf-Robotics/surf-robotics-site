@@ -1,0 +1,56 @@
+from bs4 import BeautifulSoup
+import pytest
+
+from app import store, showcase
+from test_flask_site import website, login, post
+
+
+def test_showcase_uses_published_data(website):
+    app, _, _ = website
+    with app.app_context():
+        home = store.page('home')
+        home['stats'] = [dict(label='Robots', value='2'), dict(label='Outreach Hours', value='10+')]
+        store.save_page('home', home)
+        season = store.season()
+        season['competition_records'] = [dict(event='League Meet', result='2nd Place')]
+        store.save_season(season)
+        store.save_season(dict(competition_records=[dict(event='Draft', result='Hidden')]), draft=True)
+        count = len(store.records('robots'))
+    client = app.test_client()
+    page = BeautifulSoup(client.get('/').data, 'html.parser')
+    assert '2nd Place' in page.select_one('#results').text
+    assert 'Hidden' not in page.select_one('#results').text
+    assert page.select_one('.stat-num').text == str(count)
+    assert b'10+' in client.get('/outreach').data
+    robots = BeautifulSoup(client.get('/robot').data, 'html.parser')
+    assert len(robots.select('.version-rail a')) == count
+    for link in robots.select('.version-rail a'):
+        assert robots.select_one(link['href']).h2.text in link.text
+    for path in ('/resources', '/static/model.js', '/static/showcase.js', '/static/showcase.css'):
+        assert client.get(path).status_code == 200
+
+
+def test_broadcast_status_and_viewer_access(website):
+    app, _, _ = website
+    viewer = app.test_client()
+    editor = app.test_client()
+    login(editor)
+    fields = dict(nav__0__label='Members Only', nav__0__url='/team', nav__0__visible='1',
+                  event_name='Test Meet', event_day='2099-07-01', event_start='09:00',
+                  event_state='scheduled', event_video='abcdef12345', event_replay='ghijkl12345')
+    assert post(editor, '/site-editor/settings', fields).status_code == 302
+    assert b'2099-07-01T09:00:00-07:00' in viewer.get('/').data
+    assert b'abcdef12345' not in viewer.get('/live-media').data
+    fields['event_state'] = 'live'
+    assert post(editor, '/site-editor/settings', fields).status_code == 302
+    assert b'Live now' in viewer.get('/live-media').data
+    with viewer.session_transaction() as state:
+        state['viewer_until'] = 9999999999
+    assert b'abcdef12345' in viewer.get('/live-media').data
+    assert b'ghijkl12345' not in viewer.get('/live-media').data
+    fields['event_state'] = 'ended'
+    assert post(editor, '/site-editor/settings', fields).status_code == 302
+    ended = viewer.get('/live-media').data
+    assert b'ghijkl12345' in ended and b'abcdef12345' not in ended
+    with pytest.raises(ValueError):
+        showcase.event_fields(dict(fields, event_video='https://other.example'))

@@ -10,7 +10,7 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 from flask import render_template, request
 from werkzeug.local import LocalProxy
 from outreach_forms import FORMS as DEFAULT_FORMS, RESPONSE_NOTE
-from . import store
+from . import store, showcase
 from .media import valid_media as _valid_site_media, ALLOWED_UPLOAD_TYPES
 from .db import get_db
 from .pagination import normalize_text, page_offset
@@ -82,8 +82,14 @@ def _safe_page_url(value: str) -> str:
     return ""
 
 def _render_home_page() -> bytes:
-    page = render_template("index.html")
     data = _load_home_data()
+    season = _load_season_data()
+    robots = _load_robots()
+    gallery = showcase.photos(robots)
+    results = [row for row in season.get('competition_records', [])
+               if isinstance(row, dict) and (row.get('result') or row.get('awards'))]
+    page = render_template('index.html', event=showcase.broadcast(), results=results,
+                           gallery=gallery, robots=robots)
     page = page.replace("<!-- HOME_PAGE_TITLE -->", _escape(_document_title(data.get("page_title"), "Home")), 1)
 
     if data.get("donation_banner_enabled"):
@@ -123,6 +129,12 @@ def _render_home_page() -> bytes:
             target = ' target="_blank" rel="noopener noreferrer"' if external else ""
             actions.append(f'<a href="{_escape(url)}" class="btn {style}"{target}>{_escape(label)}</a>')
     hero_title = "<br>".join(_escape(line) for line in str(data.get("hero_title", "")).splitlines())
+    cover = next((item for item in data.get('media', []) if isinstance(item, dict)
+                  and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
+    photo = ''
+    if cover:
+        photo = (f'<figure class="hero-photo"><img fetchpriority="high" src="{_escape(cover["url"])}" '
+                 f'alt="{_escape(cover.get("alt") or "Surf Robotics robot")}"></figure>')
     hero = f'''<header class="hero">
     <div class="hero-bg"><div class="wave wave1"></div><div class="wave wave2"></div><div class="wave wave3"></div></div>
     <div class="hero-content">
@@ -130,7 +142,7 @@ def _render_home_page() -> bytes:
       <h1 class="hero-title">{hero_title}</h1>
       <h2 class="hero-sub">{_escape(str(data.get("hero_subtitle", "")))}</h2>
       <div class="hero-actions">{"".join(actions)}</div>
-    </div>
+    </div>{photo}
   </header>'''
     page = _replace_dynamic_region(page, "HOME_HERO", hero)
 
@@ -138,7 +150,7 @@ def _render_home_page() -> bytes:
     media_items = []
     if isinstance(media_rows, list):
         for item in media_rows:
-            if not isinstance(item, dict) or not _valid_site_media(item):
+            if not isinstance(item, dict) or item is cover or not _valid_site_media(item):
                 continue
             url = _escape(str(item["url"]))
             media_type = _escape(str(item["type"]))
@@ -156,6 +168,8 @@ def _render_home_page() -> bytes:
     if isinstance(stats, list):
         for item in stats:
             if isinstance(item, dict) and (item.get("value") or item.get("label")):
+                if str(item.get('label', '')).lower() == 'robots' and robots:
+                    item = dict(item, label='Robot versions', value=len(robots))
                 stat_items.append(f'<div class="stat"><span class="stat-num">{_escape(str(item.get("value", "")))}</span><span class="stat-label">{_escape(str(item.get("label", "")))}</span></div>')
     stats_html = '<section class="stats-bar">' + '<div class="stat-divider"></div>'.join(stat_items) + '</section>' if stat_items else ""
     page = _replace_dynamic_region(page, "HOME_STATS", stats_html)
@@ -171,7 +185,6 @@ def _render_home_page() -> bytes:
     highlights_html = f'<section class="section highlights"><div class="container"><p class="section-eyebrow">{_escape(str(data.get("highlights_eyebrow", "")))}</p><h2 class="section-title">{highlights_title}</h2><div class="cards-grid">{"".join(cards)}</div></div></section>'
     page = _replace_dynamic_region(page, "HOME_HIGHLIGHTS", highlights_html)
 
-    season = _load_season_data()
     full_years = str(season.get("season_full", "2026–2027")).split("–")
     if len(full_years) != 2:
         full_years = str(season.get("season_full", "2026-2027")).split("-")
@@ -667,12 +680,12 @@ def _robot_media_html(media: dict) -> str:
     return f'<figure class="robot-record-figure">{element}{caption_html}</figure>'
 
 def _render_robot_page() -> bytes:
-    template = render_template("robot.html", page_meta=store.page("robot"))
+    robots = _load_robots()
+    template = render_template("robot.html", page_meta=store.page("robot"), robots=robots)
     marker_pattern = r"<!-- DYNAMIC_ROBOTS_START -->[\s\S]*?<!-- DYNAMIC_ROBOTS_END -->"
     if not re.search(marker_pattern, template):
         raise RuntimeError("The dynamic robot markers are missing from robot.html")
 
-    robots = _load_robots()
     if not robots:
         content = '<section class="section"><div class="container"><p class="manage-empty">Robot details will be added soon.</p></div></section>'
     else:
@@ -689,7 +702,7 @@ def _render_robot_page() -> bytes:
             media_section = f'<div class="robot-record-media">{media_html}</div>' if media_html else ""
             section_class = "section section-sand" if index % 2 else "section"
             sections.append(
-                f'<section class="{section_class}"><div class="container">'
+                f'<section class="{section_class} robot-version" id="robot-{index}"><div class="container">'
                 f'<h2 class="section-title-sm">{title}</h2>{description}{media_section}'
                 f'</div></section>'
             )
