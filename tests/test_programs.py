@@ -87,3 +87,42 @@ def test_outreach_layout_preview_and_publish(website):
     fields['layout'] = 'programs'
     assert post(editor, '/pages/outreach/edit', fields).status_code == 302
     assert b'surf-directory' in visitor.get('/outreach').data
+
+
+def test_viewer_registration_is_separate_from_member_access(website, monkeypatch):
+    from google.oauth2 import id_token
+    app, _, _ = website
+    app.config['GOOGLE_CLIENT_ID'] = 'viewer-test'
+    client = app.test_client()
+    watch = b'@FTCTeamSurf/live"'
+    assert watch not in client.get('/live-media').data
+    def register():
+        page = BeautifulSoup(client.get('/live-media/register').data, 'html.parser')
+        with client.session_transaction() as state:
+            claims['nonce'] = state['viewer_nonce']
+        return dict(credential='sample', csrf_token=page.select_one('form input[name=csrf_token]')['value'])
+
+    claims = dict(sub='viewer', email='viewer@example.org', email_verified=True)
+    def verify(token, transport, audience):
+        assert token == 'sample' and audience == 'viewer-test'
+        return claims
+    monkeypatch.setattr(id_token, 'verify_oauth2_token', verify)
+    assert client.post('/live-media/register', data={'credential':'sample'}).status_code == 400
+    form = register()
+    claims['nonce'] = 'different'
+    assert client.post('/live-media/register', data=form).status_code == 403
+    claims['email_verified'] = False
+    assert client.post('/live-media/register', data=register()).status_code == 403
+    claims['email_verified'] = True
+    form = register()
+    response = client.post('/live-media/register', data=form)
+    assert response.status_code == 303 and response.location == '/live-media#streams'
+    assert client.post('/live-media/register', data=form).status_code == 400
+    page = client.get('/live-media')
+    assert watch in page.data and page.cache_control.no_store
+    assert watch not in app.test_client().get('/live-media').data
+    with client.session_transaction() as state:
+        assert 'user_id' not in state and 'admin_version' not in state
+        assert 'viewer@example.org' not in str(state)
+    assert client.post('/live-media/sign-out', data=form).status_code == 303
+    assert watch not in client.get('/live-media').data

@@ -257,7 +257,47 @@ def manage_seasons():
 
 @bp.get('/live-media')
 def live_media():
-    return render_template('live-media.html')
+    return render_template('live-media.html', registered=session.get('viewer_until', 0) > time.time())
+
+
+@bp.route('/live-media/register', methods=['GET', 'POST'])
+def register_viewer():
+    """Verify a viewer independently of team membership and mailing preferences."""
+    client_id = current_app.config.get('GOOGLE_CLIENT_ID')
+    if not client_id:
+        return render_template('error.html', title='Registration unavailable',
+                               message='Google sign-in is currently unavailable. Please try later.'), 503
+    if request.method == 'GET':
+        nonce = secrets.token_urlsafe(32)
+        session['viewer_nonce'] = nonce
+        session['viewer_deadline'] = time.time() + 600
+        return render_template('viewer-registration.html', nonce=nonce)
+
+    nonce = session.pop('viewer_nonce', None)
+    deadline = session.pop('viewer_deadline', 0)
+    credential = request.form.get('credential', '')
+    if not nonce or deadline <= time.time() or not 0 < len(credential) <= 8192:
+        abort(400, 'Please reopen livestream registration and try again.')
+    from google.auth.transport.requests import Request as GoogleRequest
+    from google.auth.exceptions import GoogleAuthError
+    from google.oauth2 import id_token
+    from requests.exceptions import RequestException
+    try:
+        claims = id_token.verify_oauth2_token(credential, GoogleRequest(), client_id)
+    except (ValueError, GoogleAuthError, RequestException):
+        abort(401, 'Google sign-in failed. Please restart livestream registration.')
+    if (not claims.get('sub') or not claims.get('email') or claims.get('email_verified') is not True
+            or not hmac.compare_digest(str(claims.get('nonce', '')).encode(), nonce.encode())):
+        abort(403, 'Google could not verify this viewer. Please restart registration.')
+    session['viewer_until'] = time.time() + 8 * 3600
+    return redirect('/live-media#streams', code=303)
+
+
+@bp.post('/live-media/sign-out')
+def end_viewer_session():
+    for key in ('viewer_nonce', 'viewer_deadline', 'viewer_until'):
+        session.pop(key, None)
+    return redirect('/live-media#streams', code=303)
 
 
 @bp.get('/sponsors')

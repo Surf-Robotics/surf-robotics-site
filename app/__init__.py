@@ -60,7 +60,7 @@ def create_app(config=None):
             desktop_proof = request.endpoint in {'desktop_auth.start', 'desktop_auth.exchange'}
             if not desktop_proof and (not token or not hmac.compare_digest(str(token), str(session.get('csrf', '')))):
                 abort(400, 'Your form expired. Reload the page and try again.')
-            if request.endpoint in {'content.ai_request', 'admin_panel.create_archive', 'site.submit_blog_comment'}:
+            if request.endpoint in {'content.ai_request', 'admin_panel.create_archive', 'site.submit_blog_comment', 'site.register_viewer'}:
                 return
             g.write_lock = db.storage_lock()
             g.write_lock.acquire()
@@ -94,7 +94,7 @@ def create_app(config=None):
         if request.endpoint == 'site.google_callback':
             response.delete_cookie('surf_remember_device', path='/auth/google/callback', secure=True, samesite='None')
             response.delete_cookie('surf_desktop_google', path='/auth/google/callback', secure=True, httponly=True, samesite='None')
-        if request.path.startswith(('/api/', '/preview/', '/admin', '/auth/')) or g.get('user') or g.get('admin'):
+        if request.path.startswith(('/api/', '/preview/', '/admin', '/auth/', '/live-media')) or g.get('user') or g.get('admin'):
             response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'same-origin'

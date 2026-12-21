@@ -29,15 +29,20 @@
         <p class="section-eyebrow">January 16, 2027</p>
         <h2>Upcoming Livestreams</h2>
         <h3>NorCal FTC League Meet 3</h3>
-        <p>Start time and stream link pending. Subscribe to our channel for match coverage.</p>
-        <a class="btn btn-primary" href="https://www.youtube.com/@FTCTeamSurf?sub_confirmation=1">Subscribe on YouTube</a>
+        <p>Start time pending. Sign in with a Gmail or other Google account to access the livestream link.</p>
+        {% if registered %}
+        <a class="btn btn-primary" href="https://www.youtube.com/@FTCTeamSurf/live" rel="noreferrer">Open team livestream on YouTube</a>
+        <form method="post" action="/live-media/sign-out"><button class="btn btn-primary">End viewer session</button></form>
+        {% else %}
+        <a class="btn btn-primary" href="/live-media/register">Register with Google</a>
+        {% endif %}
         <a data-notify href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Get livestream reminders</a>
       </article>
       <article id="replays">
         <h2>Competition Replays</h2>
         <p>No match recordings are posted here yet. Watch FIRST Tech Challenge’s BIOBUZZ game animation to learn how matches work.</p>
         <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/sUH3z5a5S9I?start=1" title="BIOBUZZ game animation by FIRST Tech Challenge" allowfullscreen></iframe>
-        <a href="https://www.youtube.com/@FTCTeamSurf/streams">Browse YouTube streams</a>
+        <a href="https://www.youtube.com/@FTCTeamSurf/videos">Browse team videos</a>
       </article>
     </section>
     <section class="container program-grid">

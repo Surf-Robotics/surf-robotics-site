@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Livestream registration{% endblock %}
+{% block content %}
+<main class="container section">
+  <p class="section-eyebrow">NorCal FTC League Meet 3</p>
+  <h1 class="section-title-sm">Register to watch</h1>
+  <p>Use a Gmail or other Google account. Viewer access lasts up to eight hours in this browser.</p>
+  <p>Surf Robotics does not save your email address for this registration, add you to a mailing list or give you member access.</p>
+  <form id="viewer-registration" method="post" action="/live-media/register">
+    <input type="hidden" name="credential">
+    <div id="viewer-google"></div>
+    <p id="viewer-status" role="status">Enable JavaScript and allow Google sign-in to continue.</p>
+  </form>
+  <a href="/live-media#streams">Back to Live &amp; Media</a>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  function showViewerButton() {
+    const form = document.getElementById('viewer-registration');
+    google.accounts.id.initialize({
+      client_id: {{ google_client_id|tojson }},
+      nonce: {{ nonce|tojson }},
+      auto_select: false,
+      callback: ({credential}) => {
+        form.elements.credential.value = credential;
+        form.requestSubmit();
+      }
+    });
+    google.accounts.id.renderButton(document.getElementById('viewer-google'),
+      {theme: 'outline', size: 'large', text: 'signup_with'});
+    document.getElementById('viewer-status').textContent = '';
+  }
+</script>
+<script src="https://accounts.google.com/gsi/client" onload="showViewerButton()" async></script>
+{% endblock %}
