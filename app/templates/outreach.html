@@ -2,359 +2,646 @@
 {% block title %}Outreach{% endblock %}
 {% block body_class %}page-inner{% endblock %}
 {% block content %}
+
+  <style>
+    /* Scoped styles for the split events + calendar layout & modal */
+    .outreach-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 860px) {
+      .outreach-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .event-card {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      font: inherit;
+      color: inherit;
+    }
+
+    .event-card:hover,
+    .event-card:focus-visible {
+      border-color: #0d7377;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .event-card.is-selected {
+      border-color: #0d7377;
+      box-shadow: 0 0 0 2px rgba(13, 115, 119, 0.2);
+    }
+
+    .event-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0d7377;
+    }
+
+    .event-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+
+    .event-card p {
+      margin: 0;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    .event-card-hint {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0d7377;
+    }
+
+    /* Calendar Widget */
+    .calendar-panel {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      padding: 1.25rem;
+      position: sticky;
+      top: 1.5rem;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .calendar-nav-btn {
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .calendar-nav-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+    }
+
+    .calendar-weekdays span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.65;
+      padding-bottom: 0.35rem;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      font: inherit;
+      font-size: 0.9rem;
+      position: relative;
+    }
+
+    .cal-day.is-empty {
+      visibility: hidden;
+    }
+
+    .cal-day.has-event {
+      background: rgba(13, 115, 119, 0.1);
+      color: #0d7377;
+      font-weight: 700;
+      cursor: pointer;
+      border-color: rgba(13, 115, 119, 0.25);
+    }
+
+    .cal-day.has-event::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0d7377;
+      position: absolute;
+      bottom: 6px;
+    }
+
+    .cal-day.is-selected {
+      background: #0d7377;
+      color: #ffffff;
+      border-color: #0d7377;
+    }
+
+    .cal-day.is-selected::after {
+      background: #ffffff;
+    }
+
+    .calendar-legend {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+    /* Native Dialog Modal */
+    .event-dialog {
+      border: none;
+      border-radius: 14px;
+      padding: 0;
+      max-width: 520px;
+      width: calc(100% - 2rem);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .event-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .event-dialog-inner {
+      padding: 1.5rem;
+    }
+
+    .event-dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .event-dialog-close {
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .event-dialog-details {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.35rem 1rem;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .event-dialog-details dt {
+      font-weight: 700;
+      opacity: 0.75;
+    }
+
+    .event-dialog-details dd {
+      margin: 0;
+    }
+
+    .event-dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .event-dialog-note {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      opacity: 0.7;
+    }
+  </style>
+
   <!-- HERO -->
   <header class="page-hero">
     <div class="page-hero-bg"></div>
-
     <div class="container">
-      <p class="section-eyebrow">
-        Community programs
-      </p>
-
-      <h1 class="page-hero-title">
-        Outreach
-      </h1>
+      <p class="section-eyebrow">Community programs</p>
+      <h1 class="page-hero-title">Outreach</h1>
     </div>
   </header>
 
-
   <main class="program">
     <nav id="surf-directory" class="program-links container" aria-label="On this page">
-      <a href="#events">Upcoming Events</a>
-      <a href="#workshops">Free STEM Workshops</a>
-      <a href="#resources">Learning Resources</a>
+      <a href="#events">Events &amp; Calendar</a>
+      <a href="#past">Past Outreach</a>
       <a href="#impact">Community Impact</a>
-      <a href="#past">Past Outreach Events</a>
-      <a href="#partners">Partner With Us</a>
-      <a href="#notify">Get Notified</a>
+      <a href="#reach-out">Reach Out</a>
     </nav>
 
-    <section class="container program-grid">
-      <article id="events">
-        <p class="section-eyebrow">Early 2027 · Planned</p>
-        <h2>Upcoming Events</h2>
-        <h3>Free community robotics workshop</h3>
-        <p>Date, time and venue are pending. Registration will open once the details are confirmed.</p>
-        <a href="#notify">Get registration updates</a>
-      </article>
-      <article id="partners">
-        <p class="section-eyebrow">Schools · Libraries · FRC teams</p>
-        <h2>Partner With Us</h2>
-        <p>Host a workshop, arrange a robot demonstration or team up with us to teach CAD. Tell us your organization, available space and preferred dates.</p>
-        <a href="mailto:ftcsurf@gmail.com?subject=Outreach%20partnership">Propose a partnership</a>
-      </article>
-    </section>
-    <section class="section section-sand" id="workshops">
+    <!-- TOP SPLIT: EVENTS LIST (LEFT) + CALENDAR (RIGHT) -->
+    <section class="section" id="events">
       <div class="container">
-        <p class="section-eyebrow">Planned for early 2027</p>
-        <h2 class="section-title-sm">Free STEM Workshops</h2>
-        <p>Beginner level · Age range to be confirmed. Join our student team to explore how a robot goes from a drawing to a working machine.</p>
-        <div class="values-grid">
-          <div class="value-item"><span class="value-num">01</span><h3>CAD</h3><p>Sketch a robot part and turn it into a 3D model.</p></div>
-          <div class="value-item"><span class="value-num">02</span><h3>3D printing</h3><p>See how a printer builds a part one layer at a time.</p></div>
-          <div class="value-item"><span class="value-num">03</span><h3>Robotics</h3><p>Explore how motors and mechanisms move a robot.</p></div>
-        </div>
-        <div class="outreach-actions">
-          <a href="#notify" class="btn btn-primary">Get registration updates</a>
-          <a href="/sponsors" class="btn btn-primary">Support a workshop</a>
-        </div>
-      </div>
-    </section>
-    <section class="container program-grid">
-      <article id="resources">
-        <h2>Learning Resources</h2>
-        <a href="/resources">FTC resources</a>
-        <a href="/resources#model">Explore the feeder in 3D</a>
-        <h3>CAD exercise · Make a spacer</h3>
-        <p>Sketch two concentric circles with diameters of 16 and 6 mm. Select the ring between them and extrude it 5 mm. Export the spacer as an STL and inspect each layer in a slicer.</p>
-        <a download href="/static/feeder.stl">Download our feeder part for 3D printing (STL)</a>
-        <h3>Getting started with FTC</h3>
-        <p>In FIRST Tech Challenge, students design, build and program a robot for a season challenge. Start with the game, then see how our team tested a mechanism.</p>
-        <a href="/season">Explore the season</a>
-        <a href="/live-media#demos">Watch robot demonstrations</a>
-      </article>
-      <div class="program-stack">
-        <article id="impact">
-          <h2>Community Impact</h2>
-          <dl>
-            <dt>People served</dt><dd>Not reported</dd>
-            <dt>Free workshops held</dt><dd>Not reported</dd>
-            <dt>Outreach hours</dt><dd>{{ outreach_hours }}</dd>
-          </dl>
-        </article>
-        <article id="past">
-          <h2>Past Outreach Events</h2>
-          <p>No event reports yet. This archive will feature photos, videos and what participants built at each workshop.</p>
-        </article>
-      </div>
-    </section>
-    <section class="section section-sand" id="notify">
-      <div class="container">
-        <h2 class="section-title-sm">Get Notified</h2>
-        <p>Parents and guardians can request updates by email. Choose a topic, then send the draft from your email app. Leave out student details. This does not reserve a workshop spot.</p>
-        <div class="outreach-actions">
-          <a data-notify="workshops" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Sign Up for Email Updates</a>
-          <a data-notify="live" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Livestream reminders</a>
-          <a data-notify="both" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Workshop%20and%20livestream%20updates">Both topics</a>
-        </div>
-      </div>
-    </section>
+        <p class="section-eyebrow">Schedule &amp; Workshops</p>
+        <h2 class="section-title-sm">Upcoming Events</h2>
+        <p>Select an event to highlight it on the calendar, view details, reserve a spot, or request email updates.</p>
 
-    <!-- JOIN THE TEAM -->
-    <section class="section">
-      <div class="container two-col">
+        <div class="outreach-split">
+          <!-- LEFT: LIST OF EVENTS -->
+          <div class="events-list" id="events-list" role="list">
+            <button type="button" class="event-card" data-event-id="workshop-cad" role="listitem">
+              <div class="event-card-meta">
+                <span>CAD &amp; 3D Design</span>
+                <span>Jan 24, 2027 (Planned)</span>
+              </div>
+              <h3>Free Community Robotics Workshop: CAD</h3>
+              <p>Sketch a robot part and turn it into a 3D model with our student team. Beginner level; exact time and venue pending.</p>
+              <span class="event-card-hint">View on calendar &amp; options →</span>
+            </button>
 
-        <div class="two-col-text">
-          <p class="section-eyebrow">
-            Join Surf
-          </p>
+            <button type="button" class="event-card" data-event-id="workshop-print" role="listitem">
+              <div class="event-card-meta">
+                <span>3D Printing</span>
+                <span>Feb 14, 2027 (Planned)</span>
+              </div>
+              <h3>Free Community Robotics Workshop: 3D Printing</h3>
+              <p>See how a printer builds a part one layer at a time and learn how to slice a model. Exact time and venue pending.</p>
+              <span class="event-card-hint">View on calendar &amp; options →</span>
+            </button>
 
-          <h2 class="section-title-sm">
-            Become Part of the Team
-          </h2>
+            <button type="button" class="event-card" data-event-id="workshop-robotics" role="listitem">
+              <div class="event-card-meta">
+                <span>Motors &amp; Mechanisms</span>
+                <span>Mar 06, 2027 (Planned)</span>
+              </div>
+              <h3>Free Community Robotics Workshop: Robotics</h3>
+              <p>Explore how motors and mechanisms move a robot from drawing to working machine. Exact time and venue pending.</p>
+              <span class="event-card-hint">View on calendar &amp; options →</span>
+            </button>
+          </div>
 
-          <p>
-            Interested in robotics, engineering, programming, design,
-            or simply learning something new? You do not need previous
-            robotics experience to join Surf Robotics.
-          </p>
-
-          <p>
-            We are happy to help new members learn. What matters most
-            is commitment, effort, teamwork, and a willingness to improve.
-          </p>
-
-          <p>
-            Team members should be able to participate in meetings on
-            weekdays and weekends, especially during the FTC competition
-            season.
-          </p>
-
-          <a
-            href="/outreach/join"
-            class="btn btn-primary"
-          >
-            Join The Team
-          </a>
-        </div>
-
-
-        <div class="two-col-visual">
-          <div class="story-visual">
-
-            <div class="sv-block sv-block1">
-              Learn
+          <!-- RIGHT: CALENDAR -->
+          <div class="calendar-panel" aria-label="Outreach event calendar">
+            <div class="calendar-header">
+              <button type="button" class="calendar-nav-btn" id="cal-prev" aria-label="Previous month">‹</button>
+              <h3 id="cal-month-label">January 2027</h3>
+              <button type="button" class="calendar-nav-btn" id="cal-next" aria-label="Next month">›</button>
             </div>
-
-            <div class="sv-block sv-block2">
-              Build
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
             </div>
-
-            <div class="sv-block sv-block3">
-              Compete
-            </div>
-
+            <div class="calendar-days" id="cal-days"></div>
+            <p class="calendar-legend">Highlighted dates mark planned outreach events. Click a highlighted date to open details.</p>
           </div>
         </div>
-
       </div>
     </section>
 
-
-    <!-- WHAT WE LOOK FOR -->
-    <section class="section section-sand">
+    <!-- PAST OUTREACH -->
+    <section class="section section-sand" id="past">
       <div class="container">
+        <p class="section-eyebrow">Archive</p>
+        <h2 class="section-title-sm">Past Outreach</h2>
+        <p>No event reports yet. This archive will feature photos, videos, and what participants built at each workshop.</p>
 
-        <p class="section-eyebrow">
-          What We Look For
-        </p>
-
-        <h2 class="section-title-sm">
-          Joining Surf Robotics
-        </h2>
-
-
-        <div class="values-grid">
-
+        <div class="values-grid" id="impact" style="margin-top: 1.5rem;">
           <div class="value-item">
             <span class="value-num">01</span>
-
-            <h4>Commitment</h4>
-
-            <p>
-              Participate consistently in team meetings, discussions,
-              practices, and competition preparation.
-            </p>
+            <h4>People Served</h4>
+            <p>Not reported</p>
           </div>
-
-
           <div class="value-item">
             <span class="value-num">02</span>
-
-            <h4>Effort</h4>
-
-            <p>
-              You do not need to already understand robotics.
-              Come ready to learn, experiment, and give your best effort.
-            </p>
+            <h4>Free Workshops Held</h4>
+            <p>Not reported</p>
           </div>
-
-
           <div class="value-item">
             <span class="value-num">03</span>
-
-            <h4>Teamwork</h4>
-
-            <p>
-              Share ideas, help your teammates, communicate respectfully,
-              and contribute wherever the team needs you.
-            </p>
+            <h4>Outreach Hours</h4>
+            <p>{{ outreach_hours }}</p>
           </div>
-
         </div>
       </div>
     </section>
 
-
-    <!-- CONTACT -->
-    <section class="section">
+    <!-- REACH OUT (AT THE VERY BOTTOM) -->
+    <section class="section" id="reach-out">
       <div class="container">
-
-        <p class="section-eyebrow">
-          Contact Us
-        </p>
-
-        <h2 class="section-title-sm">
-          Let's Get In Touch
-        </h2>
-
+        <p class="section-eyebrow">Contact &amp; Partnerships</p>
+        <h2 class="section-title-sm">Reach Out</h2>
 
         <div class="team-grid">
-
-          <!-- GENERAL CONTACT -->
           <div class="team-card">
-
-            <div
-              class="team-avatar"
-              style="--avatar-hue:195"
-            >
-              ?
-            </div>
-
-            <h4>Questions & Comments</h4>
-
-            <span class="team-role">
-              General Contact
-            </span>
-
+            <div class="team-avatar" style="--avatar-hue:195">?</div>
+            <h4>Questions &amp; Partnerships</h4>
+            <span class="team-role">Schools · Libraries · FRC Teams</span>
             <p>
-              Have a question, comment, sponsorship idea,
-              or want to learn more about Surf Robotics?
+              Host a workshop, arrange a robot demonstration, team up with us to teach CAD,
+              or send a general question to Surf Robotics.
             </p>
-
-            <a
-              href="/outreach/reach-out"
-              class="btn btn-primary"
-            >
-              Contact Us
-            </a>
-
+            <a href="/outreach/reach-out" class="btn btn-primary">Contact Us</a>
           </div>
 
-
-          <!-- ADDRESS CONTACT -->
           <div class="team-card">
-
-            <div
-              class="team-avatar"
-              style="--avatar-hue:160"
-            >
-              CA
-            </div>
-
+            <div class="team-avatar" style="--avatar-hue:160">CA</div>
             <h4>Visit or Mail Us</h4>
-
-            <span class="team-role">
-              West San Jose Area
-            </span>
-
+            <span class="team-role">West San Jose Area</span>
             <p>
-              Surf Robotics is located in the West San Jose area.
-              For privacy, please contact us to request our mailing
-              or meeting address.
+              Surf Robotics is located in the West San Jose area. For privacy,
+              please contact us to request our mailing or meeting address.
             </p>
-
-            <a
-              href="/outreach/request-address"
-              class="btn btn-primary"
-            >
-              Request Address
-            </a>
-
+            <a href="/outreach/request-address" class="btn btn-primary">Request Address</a>
           </div>
 
-
-          <!-- EMAIL -->
           <div class="team-card">
-
-            <div
-              class="team-avatar"
-              style="--avatar-hue:30"
-            >
-              @
-            </div>
-
+            <div class="team-avatar" style="--avatar-hue:30">@</div>
             <h4>Email Us</h4>
-
-            <span class="team-role">
-              Direct Contact
-            </span>
-
+            <span class="team-role">Direct Contact</span>
             <p>
-              For direct communication with our team,
-              email us at ftcsurf@gmail.com.
+              For direct communication with our team, email us at ftcsurf@gmail.com.
+              Please do not email the owner of the notebook folder.
             </p>
-
-            <p>
-              Please do not email the owner of the notebook folder,
-              as messages sent there may not receive a response.
-            </p>
-
-            <a
-              href="mailto:ftcsurf@gmail.com"
-              class="btn btn-primary"
-            >
-              Email Surf Robotics
-            </a>
-
+            <a href="mailto:ftcsurf@gmail.com?subject=Outreach%20inquiry" class="btn btn-primary">Email Surf Robotics</a>
           </div>
-
         </div>
       </div>
     </section>
-
 
     <!-- CLOSING MESSAGE -->
     <section class="section section-teal">
       <div class="container mission-inner">
-
-        <p class="section-eyebrow">
-          FTC Team #37182
-        </p>
-
-        <h2 class="mission-quote">
-          Build. Learn. Share.
-        </h2>
-
-        <p class="mission-sub">
-          Thank you for considering joining or supporting Surf Robotics.
-        </p>
-
+        <p class="section-eyebrow">FTC Team #37182</p>
+        <h2 class="mission-quote">Build. Learn. Share.</h2>
+        <p class="mission-sub">Thank you for supporting Surf Robotics outreach.</p>
       </div>
     </section>
-
   </main>
 
+  <!-- EVENT DETAILS DIALOG -->
+  <dialog id="event-dialog" class="event-dialog" aria-labelledby="dialog-title">
+    <div class="event-dialog-inner">
+      <div class="event-dialog-header">
+        <div>
+          <p class="section-eyebrow" id="dialog-category" style="margin-bottom: 0.25rem;"></p>
+          <h3 id="dialog-title" style="margin: 0;"></h3>
+        </div>
+        <button type="button" class="event-dialog-close" id="dialog-close" aria-label="Close dialog">&times;</button>
+      </div>
 
+      <p id="dialog-description"></p>
+
+      <dl class="event-dialog-details">
+        <dt>Date</dt><dd id="dialog-date"></dd>
+        <dt>Time</dt><dd id="dialog-time"></dd>
+        <dt>Location</dt><dd id="dialog-location"></dd>
+        <dt>Level</dt><dd id="dialog-level"></dd>
+      </dl>
+
+      <div class="event-dialog-actions">
+        <a id="dialog-reserve-btn" class="btn btn-primary" href="#">Reserve a Spot</a>
+        <a id="dialog-updates-btn" class="btn btn-primary" href="#">Get Updates</a>
+      </div>
+
+      <p class="event-dialog-note">
+        Parents and guardians can send the pre-filled email draft from your email app. Please leave out student personal details. Sending an update request does not reserve a spot.
+      </p>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const EVENTS = [
+        {
+          id: "workshop-cad",
+          category: "CAD & 3D Design",
+          title: "Free Community Robotics Workshop: CAD",
+          date: "2027-01-24",
+          displayDate: "January 24, 2027 (Planned)",
+          time: "Pending confirmation",
+          location: "Pending confirmation",
+          level: "Beginner · Age range to be confirmed",
+          description: "Join our student team to explore how a robot part goes from a sketch to a 3D CAD model."
+        },
+        {
+          id: "workshop-print",
+          category: "3D Printing",
+          title: "Free Community Robotics Workshop: 3D Printing",
+          date: "2027-02-14",
+          displayDate: "February 14, 2027 (Planned)",
+          time: "Pending confirmation",
+          location: "Pending confirmation",
+          level: "Beginner · Age range to be confirmed",
+          description: "See how a 3D printer builds a robot part one layer at a time and learn how to inspect layers in a slicer."
+        },
+        {
+          id: "workshop-robotics",
+          category: "Motors & Mechanisms",
+          title: "Free Community Robotics Workshop: Robotics",
+          date: "2027-03-06",
+          displayDate: "March 6, 2027 (Planned)",
+          time: "Pending confirmation",
+          location: "Pending confirmation",
+          level: "Beginner · Age range to be confirmed",
+          description: "Explore how motors, gears, and mechanisms work together to move a competition robot."
+        }
+      ];
+
+      const EMAIL_TO = "ftcsurf@gmail.com";
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      // Start calendar on the first event's month
+      let currentYear = 2027;
+      let currentMonth = 0; // January
+      let selectedEventId = null;
+
+      const calMonthLabel = document.getElementById("cal-month-label");
+      const calDaysEl = document.getElementById("cal-days");
+      const dialog = document.getElementById("event-dialog");
+
+      function getEventById(id) {
+        return EVENTS.find((ev) => ev.id === id) || null;
+      }
+
+      function getEventByDateStr(dateStr) {
+        return EVENTS.find((ev) => ev.date === dateStr) || null;
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function renderCalendar() {
+        calMonthLabel.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        calDaysEl.innerHTML = "";
+
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement("span");
+          empty.className = "cal-day is-empty";
+          calDaysEl.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${currentYear}-${pad(currentMonth + 1)}-${pad(day)}`;
+          const ev = getEventByDateStr(dateStr);
+
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cal-day";
+          cell.textContent = day;
+
+          if (ev) {
+            cell.classList.add("has-event");
+            cell.setAttribute("aria-label", `${ev.title} on ${ev.displayDate}`);
+            if (ev.id === selectedEventId) {
+              cell.classList.add("is-selected");
+            }
+            cell.addEventListener("click", () => selectEvent(ev.id, true));
+          } else {
+            cell.disabled = true;
+            cell.setAttribute("aria-disabled", "true");
+          }
+
+          calDaysEl.appendChild(cell);
+        }
+      }
+
+      function buildReserveMailto(ev) {
+        const subject = encodeURIComponent(`Reservation Request: ${ev.title}`);
+        const body = encodeURIComponent(
+          `Hello Surf Robotics,\n\nI would like to request a reservation for:\n${ev.title}\nDate: ${ev.displayDate}\n\nNumber of attendees: \n(Please leave out student personal details.)\n`
+        );
+        return `mailto:${EMAIL_TO}?subject=${subject}&body=${body}`;
+      }
+
+      function buildUpdatesMailto(ev) {
+        const subject = encodeURIComponent(`Event Updates: ${ev.title}`);
+        const body = encodeURIComponent(
+          `Hello Surf Robotics,\n\nPlease notify me when date, time, and venue details are confirmed for:\n${ev.title}\n\n(Please leave out student personal details. This does not reserve a spot.)\n`
+        );
+        return `mailto:${EMAIL_TO}?subject=${subject}&body=${body}`;
+      }
+
+      function openEventDialog(ev) {
+        document.getElementById("dialog-category").textContent = ev.category;
+        document.getElementById("dialog-title").textContent = ev.title;
+        document.getElementById("dialog-description").textContent = ev.description;
+        document.getElementById("dialog-date").textContent = ev.displayDate;
+        document.getElementById("dialog-time").textContent = ev.time;
+        document.getElementById("dialog-location").textContent = ev.location;
+        document.getElementById("dialog-level").textContent = ev.level;
+
+        document.getElementById("dialog-reserve-btn").href = buildReserveMailto(ev);
+        document.getElementById("dialog-updates-btn").href = buildUpdatesMailto(ev);
+
+        if (typeof dialog.showModal === "function") {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute("open", "");
+        }
+      }
+
+      function selectEvent(eventId, shouldOpenDialog) {
+        const ev = getEventById(eventId);
+        if (!ev) return;
+
+        selectedEventId = ev.id;
+        const [y, m] = ev.date.split("-").map(Number);
+        currentYear = y;
+        currentMonth = m - 1;
+
+        document.querySelectorAll(".event-card").forEach((card) => {
+          card.classList.toggle("is-selected", card.dataset.eventId === ev.id);
+        });
+
+        renderCalendar();
+
+        if (shouldOpenDialog) {
+          openEventDialog(ev);
+        }
+      }
+
+      // Wire up event cards
+      document.querySelectorAll(".event-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectEvent(card.dataset.eventId, true);
+        });
+      });
+
+      // Wire up calendar navigation
+      document.getElementById("cal-prev").addEventListener("click", () => {
+        currentMonth -= 1;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById("cal-next").addEventListener("click", () => {
+        currentMonth += 1;
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear += 1;
+        }
+        renderCalendar();
+      });
+
+      // Wire up dialog close
+      document.getElementById("dialog-close").addEventListener("click", () => {
+        dialog.close();
+      });
+
+      dialog.addEventListener("click", (e) => {
+        const rect = dialog.getBoundingClientRect();
+        const isInDialog =
+          rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
+        if (!isInDialog) {
+          dialog.close();
+        }
+      });
+
+      // Initial render
+      renderCalendar();
+    })();
+  </script>
 
 {% endblock %}
