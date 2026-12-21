@@ -28,3 +28,16 @@ def test_program_pages(website):
             assert page.select_one('a[href^="https://hcb.hackclub.com/"]')
     with app.app_context():
         assert store.setting('navigation') == navigation
+
+
+def test_home_events_and_missing_page(website):
+    app, _, _ = website
+    client = app.test_client()
+    home = BeautifulSoup(client.get('/').data, 'html.parser')
+    assert home.select_one('main .upcoming a[href="/live-media#streams"]')
+    assert home.select_one('.upcoming [data-notify="workshops"]')
+    missing = client.get('/missing-page')
+    assert missing.status_code == 404
+    page = BeautifulSoup(missing.data, 'html.parser')
+    assert [a['href'] for a in page.select('main a')] == ['/', '/outreach#workshops', '/live-media']
+    assert client.get('/api/missing-page').is_json

@@ -37,7 +37,7 @@
     }
 
     .btn-donate {
-      background-color: #20b2aa;
+      background-color: #08736e;
       color: #ffffff;
       text-decoration: none;
       padding: 6px 14px;
@@ -48,7 +48,7 @@
     }
 
     .btn-donate:hover {
-      background-color: #19948d;
+      background-color: #075851;
     }
 
     .btn-later {
@@ -87,6 +87,7 @@
 </div>
 </div>
 <!-- DYNAMIC_HOME_DONATION_END -->
+<main>
 <!-- HERO -->
 <!-- DYNAMIC_HOME_HERO_START -->
 <header class="hero">
@@ -123,6 +124,22 @@
 </div>
 </header>
 <!-- DYNAMIC_HOME_HERO_END -->
+  <section class="container upcoming" id="live-media" aria-label="Live and upcoming events">
+    <article>
+      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#bb3434"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4z"/></svg>
+      <h2><a href="/live-media#streams">Watch Us Live</a></h2>
+      <time datetime="2027-01-16">January 16, 2027</time>
+      <p>NorCal FTC League Meet 3</p>
+      <a href="https://www.youtube.com/@FTCTeamSurf">YouTube Channel</a>
+    </article>
+    <article>
+      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#176cc1"><path d="M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 9v8"/></svg>
+      <h2><a href="/outreach#workshops">Free STEM Workshops</a></h2>
+      <span>Coming in early 2027</span>
+      <p>CAD · 3D printing · Robotics</p>
+      <a data-notify="workshops" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Get Notified</a>
+    </article>
+  </section>
 <!-- ROBOT MEDIA -->
 <!-- DYNAMIC_HOME_MEDIA_START -->
 <section class="home-media">
@@ -233,7 +250,7 @@
 </div>
 </section>
 <!-- DYNAMIC_HOME_UPDATES_END -->
-<!-- FOOTER -->
+</main>
 
 
 <script>
@@ -255,13 +272,14 @@
     const donationBanner = document.getElementById('donationBanner');
     const dismissBtn = document.getElementById('dismissBannerBtn');
 
-    if (donationBanner && dismissBtn && sessionStorage.getItem('hideDonationBanner') === 'true') {
-      donationBanner.style.display = 'none';
+    if (donationBanner && dismissBtn) {
+      try {
+        donationBanner.hidden = sessionStorage.getItem('hideDonationBanner') === 'true';
+      } catch { /* Storage may be disabled. */ }
+      dismissBtn.addEventListener('click', () => {
+        donationBanner.hidden = true;
+        try { sessionStorage.setItem('hideDonationBanner', 'true'); } catch { /* This visit only. */ }
+      });
     }
-
-    dismissBtn?.addEventListener('click', () => {
-      donationBanner.style.display = 'none';
-      sessionStorage.setItem('hideDonationBanner', 'true');
-    });
   </script>
 {% endblock %}

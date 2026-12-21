@@ -144,7 +144,7 @@ def _render_home_page() -> bytes:
             media_type = _escape(str(item["type"]))
             alt = _escape(str(item.get("alt", "Surf Robotics media")))
             if str(item["type"]).startswith("video/"):
-                element = f'<video class="responsive-media" controls loop playsinline preload="metadata"><source src="{url}" type="{media_type}">Your browser does not support the video tag.</video>'
+                element = f'<video class="responsive-media" aria-label="{alt}" controls loop playsinline preload="metadata"><source src="{url}" type="{media_type}">Your browser does not support the video tag.</video>'
             else:
                 element = f'<img class="responsive-media" src="{url}" alt="{alt}" loading="lazy">'
             media_items.append(f'<div class="media-item">{element}</div>')
