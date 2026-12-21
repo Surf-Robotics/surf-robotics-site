@@ -1,20 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Livestream registration{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/sign-in.css">{% endblock %}
 {% block content %}
-<main class="container section">
-  <p class="section-eyebrow">{{ event.name }}</p>
-  <h1 class="section-title-sm">Register to watch</h1>
-  <p>Use a Gmail or other Google account. Viewer access lasts up to eight hours in this browser.</p>
-  <p>Surf Robotics does not save your email address for this registration, add you to a mailing list or give you member access.</p>
-  <form id="viewer-registration" method="post" action="/live-media/register">
-    <input type="hidden" name="credential">
-    <div id="viewer-google"></div>
-    <p id="viewer-status" role="status">Enable JavaScript and allow Google sign-in to continue.</p>
-  </form>
-  <a href="/live-media#streams">Back to Live &amp; Media</a>
+<header class="page-hero viewer-hero">
+  <div class="page-hero-bg"></div>
+  <div class="container">
+    <p class="section-eyebrow">Live &amp; Media</p>
+    <h1 class="page-hero-title">Register to watch</h1>
+  </div>
+</header>
+<main class="section section-sand viewer-section">
+  <div class="container">
+    <section class="member-login-card viewer-card" aria-labelledby="event-name">
+      <div class="viewer-event">
+        <p class="section-eyebrow">FTC Team 37182</p>
+        <h2 id="event-name">{{ event.name }}</h2>
+        <p class="viewer-date"><time datetime="{{ event.day }}">{{ event.date_label }}</time>
+          {% if event.state == 'ended' %}<span>Event ended</span>
+          {% elif event.state == 'live' %}<span>Live now</span>
+          {% elif event.start %}<span>{{ event.start }} PT</span>
+          {% else %}<span>Start time pending</span>{% endif %}
+        </p>
+      </div>
+      <div class="member-login-auth">
+        {% if event.state == 'ended' %}
+        <a class="btn btn-primary" href="/live-media#replays">Competition Replays</a>
+        {% else %}
+        <h3>Viewer sign-in</h3>
+        <p>Use a Gmail or other Google account. Viewer access lasts up to eight hours in this browser.</p>
+        <form id="viewer-registration" method="post" action="/live-media/register">
+          <input type="hidden" name="credential">
+          <div id="viewer-google" class="member-google-signin"></div>
+          <p id="viewer-status" role="status">Enable JavaScript and allow Google sign-in to continue.</p>
+        </form>
+        <p class="viewer-privacy">Surf Robotics does not save your email address for this registration, add you to a mailing list or give you member access.</p>
+        {% endif %}
+      </div>
+    </section>
+    <a class="viewer-back" href="/live-media#streams"><span aria-hidden="true">←</span> Back to Live &amp; Media</a>
+  </div>
 </main>
 {% endblock %}
 {% block scripts %}
+{% if event.state != 'ended' %}
 <script>
   function showViewerButton() {
     const form = document.getElementById('viewer-registration');
@@ -27,10 +55,22 @@
         form.requestSubmit();
       }
     });
-    google.accounts.id.renderButton(document.getElementById('viewer-google'),
-      {theme: 'outline', size: 'large', text: 'signup_with'});
+    const host = document.getElementById('viewer-google');
+    let previousWidth;
+    function renderButton() {
+      const width = Math.min(400, Math.max(200, host.clientWidth));
+      if (width === previousWidth) return;
+      previousWidth = width;
+      host.replaceChildren();
+      google.accounts.id.renderButton(host, {
+        theme: 'outline', size: 'large', text: 'continue_with', width
+      });
+    }
+    renderButton();
+    window.addEventListener('resize', renderButton);
     document.getElementById('viewer-status').textContent = '';
   }
 </script>
 <script src="https://accounts.google.com/gsi/client" onload="showViewerButton()" async></script>
+{% endif %}
 {% endblock %}

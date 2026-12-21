@@ -7,18 +7,13 @@
 <link href="/SURF_Logo.png" rel="icon" type="image/png"/>
 <link href="/style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/sign-in.css">
 <style>
     {% if surf_chat_desktop %}
     :root { --nav-h: 0px; }
     body.page-inner { padding-top: 0; }
     {% endif %}
     .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
-    .member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
-    .member-login-card > :not(.member-login-auth) { grid-column: 1; }
-    .member-login-card .member-login-auth { grid-column: 2; grid-row: 1 / span 4; }
-    .member-login-card h2 { font: clamp(2.25rem, 5vw, 3.25rem)/1 'Bebas Neue', sans-serif; color: var(--teal); margin-bottom: 12px; }
-    .member-login-card > p { margin-bottom: 24px; color: var(--text-mid); }
-    .member-login-auth { display: grid; gap: 18px; min-width: 0; align-content: start; }
     .member-login-form { display: grid; gap: 18px; min-width: 0; }
     .member-login-form label { display: grid; gap: 7px; font-weight: 700; }
     .member-legacy-field { padding: 14px 16px; border: 2px solid #e6c200; border-radius: 8px; background: #fffdf0; }
@@ -31,7 +26,6 @@
     .member-login-form .remember-device { display: flex; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-weight: 500; }
     .member-login-form .remember-device input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--teal); }
     .member-login-actions a { color: var(--teal); font-weight: 700; }
-    .member-google-signin { display: flex; justify-content: center; min-width: 0; }
     .member-login-divider { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: .85rem; }
     .member-login-divider::before, .member-login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .member-login-error { width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 12px 14px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
@@ -42,7 +36,6 @@
     .member-legacy-warning-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .member-btn-warn { padding: 8px 14px; border: 1px solid #b58900; border-radius: 6px; background: #ffdf5d; color: #3d2f00; font: 700 .88rem 'DM Sans', sans-serif; cursor: pointer; }
     .member-btn-warn-cancel { padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 700 .88rem 'DM Sans', sans-serif; cursor: pointer; }
-    @media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-auth), .member-login-card .member-login-auth { grid-column: 1; grid-row: auto; } }
   </style>
 {% endblock %}
 {% block body_class %}page-inner{% endblock %}

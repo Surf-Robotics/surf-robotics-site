@@ -451,5 +451,6 @@
   "Zoom out": "缩小",
   "Zoom in": "放大",
   "Reset view": "重置视图",
-  "Model unavailable. Try the STL download.": "模型暂时无法加载，请下载 STL 文件。"
+  "Model unavailable. Try the STL download.": "模型暂时无法加载，请下载 STL 文件。",
+  "Viewer sign-in": "观众登录"
 }

@@ -98,6 +98,10 @@ def test_viewer_registration_is_separate_from_member_access(website, monkeypatch
     assert watch not in client.get('/live-media').data
     def register():
         page = BeautifulSoup(client.get('/live-media/register').data, 'html.parser')
+        assert page.select_one('.viewer-card #viewer-google')
+        assert page.select_one('.viewer-date time')['datetime']
+        assert page.select_one('a[href="/live-media#streams"]')
+        assert not page.select_one('input[type=password]')
         with client.session_transaction() as state:
             claims['nonce'] = state['viewer_nonce']
         return dict(credential='sample', csrf_token=page.select_one('form input[name=csrf_token]')['value'])
