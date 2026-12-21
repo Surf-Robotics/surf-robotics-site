@@ -2,20 +2,18 @@
 {% block title %}<!-- HOME_PAGE_TITLE -->{% endblock %}
 {% block head %}
 
-
-
 <link href="/SURF_Logo.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="/SURF_Logo.png" rel="apple-touch-icon"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <style>
-    /* Donation Banner Styles */
+    /* Donation Banner Styles (Centered) */
     .donation-banner {
       background-color: #0d2b36;
       color: #ffffff;
       padding: 12px 20px;
       display: flex;
-      justify-content: flex-end;
-      text-align: right;
+      justify-content: center;
+      text-align: center;
       padding-inline: clamp(14px, 2vw, 28px);
       align-items: center;
       gap: 16px;
@@ -35,6 +33,7 @@
       display: flex;
       gap: 10px;
       align-items: center;
+      justify-content: center;
     }
 
     .btn-donate {
@@ -68,6 +67,114 @@
       color: #ffffff;
       border-color: #ffffff;
     }
+
+    /* Rounded Top Image Carousel */
+    .top-carousel-section {
+      padding: 1.5rem 0 1rem;
+    }
+
+    .rounded-carousel {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0d2b36;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      width: 100%;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.35s ease;
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      margin: 0;
+      position: relative;
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(13, 43, 54, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .carousel-btn:hover {
+      background: rgba(8, 115, 110, 0.9);
+    }
+
+    .carousel-btn.prev {
+      left: 14px;
+    }
+
+    .carousel-btn.next {
+      right: 14px;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+
+    .carousel-dot[aria-selected="true"] {
+      background: #ffffff;
+      transform: scale(1.2);
+    }
+
+    /* Community Section (Engineering Workshop + Livestream) */
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .community-card {
+      background: #ffffff;
+      border: 1px solid rgba(13, 43, 54, 0.14);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .community-card h3 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+    }
   </style>
 {% endblock %}
 {% block body_class %}page-home{% endblock %}
@@ -88,59 +195,34 @@
 </div>
 </div>
 <!-- DYNAMIC_HOME_DONATION_END -->
+
 <main>
-<!-- HERO -->
-<!-- DYNAMIC_HOME_HERO_START -->
-<header class="hero">
-<div class="hero-bg">
-<div class="wave wave1"></div>
-<div class="wave wave2"></div>
-<div class="wave wave3"></div>
+<!-- TOP CAROUSEL (REPLACES LARGE TOP IMAGE; TOP TWO BOXES REMOVED) -->
+<section class="top-carousel-section" aria-label="Featured photos">
+<div class="container">
+<div class="rounded-carousel" id="topCarousel">
+<div class="carousel-track" id="carouselTrack">
+<figure class="carousel-slide">
+<img alt="FIRST Tech Challenge robot and team" src="/IMG_6177.jpg"/>
+</figure>
+<figure class="carousel-slide">
+<img alt="Surf Robotics team logo and branding" src="/SURF_Logo.png"/>
+</figure>
+<figure class="carousel-slide">
+<img alt="Surf Robotics engineering and build session" src="/IMG_6177.jpg"/>
+</figure>
 </div>
-<div class="hero-content">
-<p class="hero-eyebrow">
-        FIRST® Tech Challenge Robotics Team
-      </p>
-<h1 class="hero-title">
-        SURF<br/>
-        ROBOTICS
-      </h1>
-<h2 class="hero-sub">
-        FTC Team 37182
-      </h2>
-<div class="hero-actions">
-<a class="btn btn-primary" href="/season" title="Click me.">
-          2026–27 Season
-        </a>
-<a class="btn btn-primary" href="/robot" title="Click me.">
-          Our Robots
-        </a>
-<a class="btn btn-primary" href="/blog" title="To click, or not to click, that is the question.">
-          Newest Updates
-        </a>
-<a class="btn btn-ghost" href="https://www.youtube.com/@FTCTeamSurf" title="Click me.">
-          Youtube channel
-        </a>
+<button aria-label="Previous slide" class="carousel-btn prev" id="carouselPrev" type="button">‹</button>
+<button aria-label="Next slide" class="carousel-btn next" id="carouselNext" type="button">›</button>
+<div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Slide selector">
+<button aria-label="Slide 1" aria-selected="true" class="carousel-dot" data-index="0" role="tab" type="button"></button>
+<button aria-label="Slide 2" aria-selected="false" class="carousel-dot" data-index="1" role="tab" type="button"></button>
+<button aria-label="Slide 3" aria-selected="false" class="carousel-dot" data-index="2" role="tab" type="button"></button>
 </div>
 </div>
-</header>
-<!-- DYNAMIC_HOME_HERO_END -->
-  <section class="container upcoming" id="live-media" aria-label="Live and upcoming events">
-    <article>
-      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#bb3434"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4z"/></svg>
-      <h2><a href="/live-media#streams">Watch Us Live</a></h2>
-      {% include 'event-time.html' %}
-      <p>{{ event.name }}</p>
-      <a href="/live-media#streams">{{ 'Competition Replays' if event.state == 'ended' else 'Livestream registration' }}</a>
-    </article>
-    <article>
-      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="#176cc1"><path d="M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 9v8"/></svg>
-      <h2><a href="/outreach#workshops">Free STEM Workshops</a></h2>
-      <span>Coming in early 2027</span>
-      <p>CAD · 3D printing · Robotics</p>
-      <a data-notify="workshops" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Get Notified</a>
-    </article>
-  </section>
+</div>
+</section>
+
 <!-- DYNAMIC_HOME_STATS_START -->
 <section class="stats-bar">
 <div class="stat">
@@ -164,23 +246,28 @@
 </div>
 </section>
 <!-- DYNAMIC_HOME_STATS_END -->
+
 {% include 'season-highlights.html' %}
-<!-- ROBOT MEDIA -->
-<!-- DYNAMIC_HOME_MEDIA_START -->
-<section class="home-media">
+
+<!-- COMMUNITY SECTION (ENGINEERING WORKSHOP + LIVESTREAM) -->
+<section class="section section-sand" id="community">
 <div class="container">
-<div class="media-item">
-<video class="responsive-media" controls="" loop="" playsinline="">
-<source src="/robot.mp4" type="video/mp4"/>
-          Your browser does not support the video tag.
-        </video>
-</div>
-<div class="media-item">
-<img alt="FIRST Tech Challenge" class="responsive-media" src="/IMG_6177.jpg"/>
+<p class="section-eyebrow">Community</p>
+<h2 class="section-title-sm">Workshops &amp; Streams</h2>
+<div class="community-grid">
+<article class="community-card">
+<h3>Engineering Workshop</h3>
+<p>Hands-on sessions covering CAD, 3D printing, and how motors and mechanisms move a robot.</p>
+<a class="btn btn-primary" href="/outreach#workshops">Explore Workshops</a>
+</article>
+<article class="community-card">
+<h3>Livestream</h3>
+<p>Tune in for live matches, builds, and team broadcasts on our stream page and YouTube channel.</p>
+<a class="btn btn-primary" href="/live-media#streams">Watch Livestream</a>
+</article>
 </div>
 </div>
 </section>
-<!-- DYNAMIC_HOME_MEDIA_END -->
 
 <!-- HIGHLIGHTS -->
 <!-- DYNAMIC_HOME_HIGHLIGHTS_START -->
@@ -216,24 +303,7 @@
 </div>
 </section>
 <!-- DYNAMIC_HOME_HIGHLIGHTS_END -->
-<!-- SEASON TEASER -->
-<!-- DYNAMIC_HOME_SEASON_START -->
-<section class="section season-teaser">
-<div class="container season-teaser-inner">
-<div class="season-teaser-text">
-<p class="section-eyebrow">
-          Current Season
-        </p>
-<h2 class="section-title">
-          2026<br/>
-          2027<br/>
-          BIOBUZZ
-        </h2>
-<p>Everyone is hard at work. Stay tuned for updates!</p>
-</div>
-</div>
-</section>
-<!-- DYNAMIC_HOME_SEASON_END -->
+
 <!-- LATEST BLOG -->
 <!-- DYNAMIC_HOME_UPDATES_START -->
 <section class="section blog-teaser">
@@ -255,8 +325,31 @@
 <!-- DYNAMIC_HOME_UPDATES_END -->
 </main>
 
-
 <script>
+    // Top image carousel
+    const track = document.getElementById('carouselTrack');
+    const prevBtn = document.getElementById('carouselPrev');
+    const nextBtn = document.getElementById('carouselNext');
+    const dots = Array.from(document.querySelectorAll('.carousel-dot'));
+    const slideCount = track ? track.children.length : 0;
+    let currentSlide = 0;
+
+    function goToSlide(index) {
+      if (!track || slideCount === 0) return;
+      currentSlide = (index + slideCount) % slideCount;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.setAttribute('aria-selected', String(i === currentSlide));
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn?.addEventListener('click', () => goToSlide(currentSlide + 1));
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => goToSlide(i));
+    });
+
+    // Kickoff video player
     const kickoffPlay = document.getElementById('kickoffPlay');
     kickoffPlay?.addEventListener('click', () => {
       const videoContainer = document.getElementById('kickoffVideo');
