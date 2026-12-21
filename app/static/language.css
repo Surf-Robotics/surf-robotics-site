@@ -1,0 +1,41 @@
+.nav .language-switch {
+  display:flex;
+  flex:none;
+  margin-left:auto;
+  border:1px solid #64838c;
+  border-radius:999px;
+  padding:2px;
+  background:#0d1f28;
+}
+.language-switch button {
+  border:none;
+  background:transparent;
+  border-radius:999px;
+  color:white;
+  cursor:pointer;
+  font:700 13px/1 system-ui,sans-serif;
+  min-height:32px;
+  min-width:40px;
+  padding:0 8px;
+}
+.language-switch button:hover { background:#20525b; }
+.language-switch button[aria-pressed=true] { background:#9ae7dd; color:#092c36; }
+.language-switch button:focus-visible { outline:2px solid white; outline-offset:2px; }
+html:lang(zh) :is(h1,h2,h3,h4,.nav-links a,.section-eyebrow,.btn) {
+  letter-spacing:normal;
+  line-height:1.28;
+}
+html:lang(zh) .nav-links a { font-size:14px; }
+@media(min-width:1251px) {
+  .nav #navLinks { gap:clamp(12px,1.25vw,24px); margin-inline:16px; }
+}
+@media(max-width:1250px) {
+  .nav .nav-toggle { order:2; margin-left:10px; }
+  .nav .language-switch { margin-left:auto; }
+}
+@media(max-width:360px) {
+  .nav .nav-logo { font-size:0 !important; gap:0 !important; }
+}
+@media(max-width:360px) {
+  .page-home .section-title { font-size:9vw; }
+}

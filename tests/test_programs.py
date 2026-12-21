@@ -126,3 +126,16 @@ def test_viewer_registration_is_separate_from_member_access(website, monkeypatch
         assert 'viewer@example.org' not in str(state)
     assert client.post('/live-media/sign-out', data=form).status_code == 303
     assert watch not in client.get('/live-media').data
+
+
+def test_bilingual_navigation_and_watch_label(website):
+    app, _, _ = website
+    client = app.test_client()
+    page = BeautifulSoup(client.get('/live-media').data, 'html.parser')
+    assert [button.text for button in page.select('.language-switch button')] == ['EN', '中文']
+    link = page.select_one('#streams a[href="/live-media/register"]')
+    assert link.text == 'Register to watch'
+    labels = client.get('/static/zh-CN.json').get_json()
+    assert labels[link.text] == '报名观看'
+    assert labels['Outreach'] == '社区活动'
+    assert labels['Upcoming Livestreams'] == '近期直播'
