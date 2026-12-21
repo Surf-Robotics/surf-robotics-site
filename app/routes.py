@@ -254,6 +254,16 @@ def manage_seasons():
     return redirect('/season/edit?season_id='+ident)
 
 
+@bp.get('/live-media')
+def live_media():
+    return render_template('live-media.html')
+
+
+@bp.get('/sponsors')
+def sponsors():
+    return render_template('sponsors.html')
+
+
 @bp.get('/outreach')
 @bp.get('/outreach.html')
 def outreach():

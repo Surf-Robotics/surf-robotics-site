@@ -16,7 +16,7 @@ from .db import get_db
 from .media import save_upload
 
 bp=Blueprint('content',__name__)
-DEFAULT_NAV=[{'label':label,'url':url,'visible':True,'season_label':url=='/season'} for label,url in [('Home','/'),('About Us','/about'),('Season','/season'),('Outreach & Sponsors','/outreach'),('Robot','/robot'),('Blog','/blog'),('Members Only','/team')]]
+DEFAULT_NAV=[{'label':label,'url':url,'visible':True,'season_label':url=='/season'} for label,url in [('Home','/'),('About Us','/about'),('Season','/season'),('Outreach','/outreach'),('Live & Media','/live-media'),('Sponsors','/sponsors'),('Robot','/robot'),('Blog','/blog'),('Members Only','/team')]]
 PAGE_NAMES={'home':'Home','about':'About Us','season':'Season','outreach':'Outreach & Sponsors','robot':'Robot page heading','blog':'Blog page heading','team':'Members Only','ai':'AI'}
 
 

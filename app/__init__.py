@@ -126,6 +126,10 @@ def create_app(config=None):
         for entry in navigation:
             if entry.get('visible', True) and entry.get('url', '').rstrip('/').lower() != '/ai':
                 entry = dict(entry)
+                # Resolve the original CMS shortcuts without rewriting saved settings.
+                if entry['url'].split('#', 1)[0] == '/outreach':
+                    entry['url'] = {'Outreach': '/outreach', 'Live & Media': '/live-media',
+                                    'Sponsors': '/sponsors'}.get(entry['label'], entry['url'])
                 if entry.get('season_label'):
                     entry['label'] = active_season.get('season_short', 'Current') + ' Season'
                 items.append(entry)

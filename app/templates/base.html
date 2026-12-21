@@ -7,6 +7,15 @@
   <link rel="icon" type="image/png" href="/SURF_Logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="/static/style.css">
+  {% if request.endpoint in ('site.home', 'site.outreach', 'site.live_media', 'site.sponsors') %}
+  <link rel="stylesheet" href="/static/programs.css">
+  {% if request.endpoint in ('site.home', 'site.outreach') %}
+  <script defer src="/static/programs.js"></script>
+  {% endif %}
+  {% if request.endpoint != 'site.sponsors' %}
+  <script defer src="/static/notifications.js"></script>
+  {% endif %}
+  {% endif %}
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/cms.css">
   <link rel="stylesheet" href="/static/comment-toast.css">
