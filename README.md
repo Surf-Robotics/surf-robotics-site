@@ -295,3 +295,19 @@ The first image in the homepage media list appears beside the headline. The firs
 In Site Editor → Navigation & footer → Livestream, set the event date, optional Pacific start time and optional 11-character YouTube video ID. The day countdown uses Pacific dates. Select Live when the stream starts and Ended when it finishes. The site stops displaying the live link after the event date. The replay ID is for a public recording. A viewer session is required for the team's live link on SurfBots. Public YouTube videos remain accessible on YouTube.
 
 The resource center at `/resources` renders the team's binary STL directly in a canvas and keeps the download available without JavaScript. To add Chinese translations for new headings and descriptions, update `app/static/zh-CN.json`.
+
+### Livestream reminders
+
+Visitors can use **Remind me** on Live & Media. Sign-in alone does not subscribe a viewer. A viewer can use the same Google account to edit preferences or cancel them at `/live-media#reminders`. A signed browser session stores an encrypted Google address temporarily. Opting in stores an encrypted address and a Google account identifier digest in the website database. Protect the existing website secret and backups. Changing the session secret invalidates access to existing encrypted addresses. The worker removes one-event subscriptions seven days after the event. Recurring preferences remain until cancelled.
+
+Site Editor → Navigation, livestream & footer shows the current subscriber, future competition and sent counts. The event name and date identify a competition. Set the Pacific start time before timed alerts are due, and mark Live only when broadcasting. Set Ended when finished. Only recurring subscriptions carry over to a new event.
+
+Google Calendar and calendar downloads work without SMTP. Without a start time they use an all-day placeholder with no timed alarms. Once a start time is known they reserve one hour and state that the end time is unconfirmed. Download a new copy after changes. A signed-in viewer's timed preferences are included as display alarms in the timed .ics download. Google Calendar uses the visitor's calendar defaults.
+
+To enable email, configure these private environment variables on the Coolify website service and redeploy. Use an SMTP account supporting implicit TLS on port 465.
+
+- `SURF_SMTP_HOST` is the hostname.
+- `SURF_SMTP_USER` and `SURF_SMTP_PASSWORD` are the service credentials.
+- `SURF_SMTP_FROM` is the approved sender address.
+
+The combined Uvicorn service starts the reminder worker. It checks for due alerts every 30 seconds when configured. The worker skips elapsed alert times, retries failed submissions within a five-minute window, and records SMTP acceptance separately for each event, viewer and timing. Live alerts depend on the editor's Live status. Verify delivery on a staging copy using a test mailbox before enabling production mail. The CMS count records SMTP acceptance, which does not guarantee inbox delivery.

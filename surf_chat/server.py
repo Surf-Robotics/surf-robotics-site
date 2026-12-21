@@ -241,13 +241,18 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
 
     @asynccontextmanager
     async def lifespan(application):
-        worker = asyncio.create_task(team.scheduler())
+        workers = [asyncio.create_task(team.scheduler())]
+        if website_app is not None and not website_app.testing:
+            from app.reminders import scheduler as reminder_scheduler
+            workers.append(asyncio.create_task(reminder_scheduler(website_app)))
         try:
             yield
         finally:
-            worker.cancel()
-            with suppress(asyncio.CancelledError):
-                await worker
+            for worker in workers:
+                worker.cancel()
+            for worker in workers:
+                with suppress(asyncio.CancelledError):
+                    await worker
 
     app = FastAPI(title="Surf Robotics Members Chat", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=lifespan if not base_path else None)

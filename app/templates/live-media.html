@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Live &amp; Media{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/reminders.css">
+  <script defer src="/static/reminders.js"></script>
+{% endblock %}
 {% block content %}
   <header class="page-hero">
     <div class="page-hero-bg"></div>
@@ -39,10 +43,7 @@
         <p>Sign in with a Gmail or other Google account to access the livestream link.</p>
         <a class="btn btn-primary" href="/live-media/register">Register to watch</a>
         {% endif %}
-        {% if registered %}
-        <form method="post" action="/live-media/sign-out"><button class="btn btn-primary">End viewer session</button></form>
-        {% endif %}
-        <a data-notify href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Get livestream reminders</a>
+        {% include 'reminders.html' %}
       </article>
       <article id="replays">
         <h2>Competition Replays</h2>

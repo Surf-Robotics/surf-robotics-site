@@ -157,8 +157,8 @@ def create_app(config=None):
             return {'error': str(error)}, 400
         return render_template('error.html', title='Could not save', message=str(error)), 400
 
-    from . import routes, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth, scouting
-    for blueprint in (routes.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp, scouting.bp):
+    from . import routes, reminders, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth, scouting
+    for blueprint in (routes.bp, reminders.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp, scouting.bp):
         app.register_blueprint(blueprint)
     commands.register(app)
     return app

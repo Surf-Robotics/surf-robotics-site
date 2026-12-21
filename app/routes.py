@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session, send_from_directory
-from . import activity, auth, materials, rendering as r, store, showcase
+from . import activity, auth, materials, rendering as r, store, showcase, reminders
 from .db import get_db, storage_lock
 from .media import serve_asset
 
@@ -262,7 +262,14 @@ def resources():
 
 @bp.get('/live-media')
 def live_media():
-    return render_template('live-media.html', event=showcase.broadcast(), gallery=showcase.photos(store.records('robots')), registered=session.get('viewer_until', 0) > time.time())
+    event = showcase.broadcast()
+    return render_template('live-media.html', event=event, gallery=showcase.photos(store.records('robots')),
+                           registered=session.get('viewer_until', 0) > time.time(),
+                           reminder=reminders.preferences(event),
+                           reminder_status=session.pop('reminder_status', ''),
+                           prompt=session.pop('reminder_prompt', False),
+                           google_calendar=reminders.google_calendar(event),
+                           google_calendar_zh=reminders.google_calendar(event, True))
 
 
 @bp.route('/live-media/register', methods=['GET', 'POST'])
@@ -274,6 +281,7 @@ def register_viewer():
                                message='Google sign-in is currently unavailable. Please try later.'), 503
     if request.method == 'GET':
         nonce = secrets.token_urlsafe(32)
+        session['viewer_reminders'] = request.args.get('reminders') == '1'
         session['viewer_nonce'] = nonce
         session['viewer_deadline'] = time.time() + 600
         return render_template('viewer-registration.html', nonce=nonce, event=showcase.broadcast())
@@ -294,13 +302,15 @@ def register_viewer():
     if (not claims.get('sub') or not claims.get('email') or claims.get('email_verified') is not True
             or not hmac.compare_digest(str(claims.get('nonce', '')).encode(), nonce.encode())):
         abort(403, 'Google could not verify this viewer. Please restart registration.')
+    reminders.viewer_login(claims)
     session['viewer_until'] = time.time() + 8 * 3600
-    return redirect('/live-media#streams', code=303)
+    return redirect('/live-media#reminders' if session.pop('viewer_reminders', False) else '/live-media#streams', code=303)
 
 
 @bp.post('/live-media/sign-out')
 def end_viewer_session():
-    for key in ('viewer_nonce', 'viewer_deadline', 'viewer_until'):
+    for key in ('viewer_nonce', 'viewer_deadline', 'viewer_until', 'viewer_id', 'viewer_contact',
+                'reminder_prompt', 'reminder_status', 'viewer_reminders'):
         session.pop(key, None)
     return redirect('/live-media#streams', code=303)
 
