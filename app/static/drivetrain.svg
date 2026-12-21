@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" fill="none" stroke="#88dcd8" stroke-width="1.3" opacity=".65">
+  <defs>
+    <g id="wheel">
+      <rect width="48" height="94" rx="14"/>
+      <rect x="5" y="4" width="38" height="86" rx="10"/>
+      <path d="M5 22 25 4M5 40 42 7M5 58 43 24M5 76 43 42M10 89 43 60M30 90 43 78"/>
+      <path d="M48 40h28v14H48M58 34v26M64 34v26"/>
+    </g>
+    <g id="rail">
+      <rect x="72" y="18" width="25" height="252" rx="4"/>
+      <path d="M84 24v240" stroke-dasharray="1 12" stroke-linecap="round" stroke-width="5"/>
+      <use href="#wheel" x="8" y="26"/>
+      <use href="#wheel" transform="translate(8 262) scale(1 -1)"/>
+    </g>
+  </defs>
+  <g transform="translate(240 160) rotate(28) translate(-170 -144)">
+    <use href="#rail"/>
+    <use href="#rail" transform="translate(340) scale(-1 1)"/>
+    <path d="M97 33h146v17H97zM97 238h146v17H97zM97 86h146M97 202h146"/>
+    <circle cx="170" cy="144" r="83" stroke-dasharray="4 6"/>
+    <circle cx="170" cy="144" r="70"/>
+    <circle cx="170" cy="144" r="62" stroke-width="4" stroke-dasharray="2 6"/>
+    <circle cx="170" cy="144" r="53"/>
+    <circle cx="170" cy="144" r="24"/>
+    <path d="M-60 144h460M170 -90v470" stroke-dasharray="20 5 3 5"/>
+    <path d="M147 142V-15h46v157M157 142V-15m26 157V-15" stroke="#f3d592" stroke-width="2"/>
+  </g>
+</svg>

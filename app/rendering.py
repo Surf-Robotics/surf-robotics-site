@@ -681,38 +681,16 @@ def _robot_media_html(media: dict) -> str:
 
 def _render_robot_page() -> bytes:
     robots = _load_robots()
-    template = render_template("robot.html", page_meta=store.page("robot"), robots=robots)
-    marker_pattern = r"<!-- DYNAMIC_ROBOTS_START -->[\s\S]*?<!-- DYNAMIC_ROBOTS_END -->"
-    if not re.search(marker_pattern, template):
-        raise RuntimeError("The dynamic robot markers are missing from robot.html")
-
-    if not robots:
-        content = '<section class="section"><div class="container"><p class="manage-empty">Robot details will be added soon.</p></div></section>'
-    else:
-        sections = []
-        for index, robot in enumerate(robots):
-            title = _escape(str(robot.get("title", "Untitled robot")))
-            description = _paragraphs(str(robot.get("description", "")))
-            description = re.sub(
-                r"(<p>|<br>)(Problem|Change|Result):", r"\1<strong>\2:</strong>", description
-            )
-            media = robot.get("media", [])
-            media_html = "".join(
-                _robot_media_html(item)
-                for item in media
-                if isinstance(item, dict)
-            ) if isinstance(media, list) else ""
-            media_section = f'<div class="robot-record-media">{media_html}</div>' if media_html else ""
-            section_class = "section section-sand" if index % 2 else "section"
-            sections.append(
-                f'<section class="{section_class} robot-version" id="robot-{index}"><div class="container">'
-                f'<h2 class="section-title-sm">{title}</h2>{description}{media_section}'
-                f'</div></section>'
-            )
-        content = "\n".join(sections)
-
-    page = re.sub(marker_pattern, lambda _match: content, template, count=1)
-    return page.encode("utf-8")
+    for robot in robots:
+        description = _paragraphs(str(robot.get("description", "")))
+        robot["description_html"] = re.sub(
+            r"(<p>|<br>)(Problem|Change|Result):", r'\1<strong class="robot-\2">\2:</strong>', description
+        )
+        media = robot.get("media", [])
+        robot["media_html"] = "".join(
+            _robot_media_html(item) for item in media if isinstance(item, dict)
+        ) if isinstance(media, list) else ""
+    return render_template("robot.html", page_meta=store.page("robot"), robots=robots).encode("utf-8")
 
 def _render_season_page() -> bytes:
     page = render_template("season.html")

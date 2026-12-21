@@ -16,7 +16,7 @@
 
 **Result:** Exposed shooter → rear protection that fit within the size limit.
 
-## Surf v4
+## SURF V4
 
 **Problem:** Our prototype shooter sent pollen all the way to the ceiling.
 
@@ -24,7 +24,7 @@
 
 **Result:** Shots hitting the ceiling → a lower shot trajectory. We placed second at our first meet.
 
-## Surf v3
+## SURF V3
 
 **Problem:** Our first intake sometimes threw balls back out instead of pulling them up the ramp.
 
@@ -32,7 +32,7 @@
 
 **Result:** Balls bouncing out → balls rolling up the ramp into the transfer.
 
-## Surf 2
+## SURF V2
 
 **Problem:** Drivers had to turn the robot to line up with objects beside it.
 
@@ -40,7 +40,7 @@
 
 **Result:** Turn and drive forward → slide sideways while facing the target.
 
-## SURF 1.0
+## SURF V1
 
 **Problem:** We needed a drive base we could modify as we tested new mechanisms.
 
@@ -48,7 +48,7 @@
 
 **Result:** Fixed kit layout → a drive base we could adapt for new prototypes.
 
-## Starter Bot
+## SURF V0
 
 **Problem:** Wheel axles kept slipping out during assembly.
 

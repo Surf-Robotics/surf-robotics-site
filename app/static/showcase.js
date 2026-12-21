@@ -49,7 +49,7 @@
     const versions = [...document.querySelectorAll('.robot-version')];
     const links = [...rail.querySelectorAll('a')];
     const all = document.querySelector('#show-versions');
-    all.parentElement.hidden = false;
+    all.hidden = false;
     function choose(hash) {
       const selected = links.find(a => a.hash === hash);
       for (const a of links) a.setAttribute('aria-current', String(a === selected));
@@ -57,10 +57,10 @@
         section.hidden = !!selected && '#' + section.id !== hash;
         if (section.hidden) section.querySelectorAll('video').forEach(video => video.pause());
       }
-      all.disabled = !selected;
+      all.setAttribute('aria-pressed', String(!selected));
     }
     function select(hash) {
-      history.pushState(null, '', hash);
+      if (location.hash !== hash) history.pushState(null, '', hash);
       choose(hash);
       document.querySelector('#evolution').scrollIntoView();
     }

@@ -23,7 +23,11 @@ def test_showcase_uses_published_data(website):
     assert page.select_one('.stat-num').text == str(count)
     assert b'10+' in client.get('/outreach').data
     robots = BeautifulSoup(client.get('/robot').data, 'html.parser')
-    assert len(robots.select('.version-rail a')) == count
+    assert [link.text for link in robots.select('.version-rail a')] == [
+        f'SURF V{i}' for i in reversed(range(count))
+    ]
+    assert page.select_one('.robot-lead').text == robots.select_one('.robot-Change').parent.text.removeprefix('Change: ')
+    assert robots.select_one('.robot-version header span').text == 'Latest build'
     for link in robots.select('.version-rail a'):
         version = robots.select_one(link['href'])
         assert version.h2.text in link.text

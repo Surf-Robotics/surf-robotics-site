@@ -26,7 +26,11 @@
     <div><p class="section-eyebrow">Robot evolution</p><h2 class="section-title-sm">{{ robots[0].title }}</h2></div>
     <a href="/robot#evolution">Compare robot versions</a>
   </div>
-  <p class="robot-lead">{{ robots[0].description|truncate(265) }}</p>
+  {% set description = robots[0].description %}
+  {% if description.startswith('Problem:') and 'Change:' in description %}
+    {% set description = description.split('Change:', 1)[1].split('Result:', 1)[0].strip() %}
+  {% endif %}
+  <p class="robot-lead">{{ description|truncate(265) }}</p>
   {% endif %}
   {% if gallery %}
   <div class="gallery-preview">
