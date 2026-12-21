@@ -139,3 +139,19 @@ def test_bilingual_navigation_and_watch_label(website):
     assert labels[link.text] == '报名观看'
     assert labels['Outreach'] == '社区活动'
     assert labels['Upcoming Livestreams'] == '近期直播'
+
+
+def test_navigation_order_preserves_cms_customization(website):
+    from app.content import DEFAULT_NAV, site_navigation
+    app, _, _ = website
+    expected = ['/', '/about', '/season', '/robot', '/live-media', '/blog', '/outreach', '/sponsors', '/team']
+    old = [DEFAULT_NAV[i] for i in (0, 1, 2, 3, 6, 4, 7, 5, 8)]
+    with app.app_context():
+        store.set_setting('navigation', old)
+    page = BeautifulSoup(app.test_client().get('/').data, 'html.parser')
+    for selector in ['#navLinks a', '.footer-nav a']:
+        assert [link['href'] for link in page.select(selector)] == expected
+    with app.app_context():
+        assert store.setting('navigation') == old
+        store.set_setting('navigation_order_saved', True)
+        assert site_navigation() == old

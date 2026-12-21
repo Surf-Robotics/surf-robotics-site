@@ -119,17 +119,12 @@ def create_app(config=None):
         if path == '/admin-password-setter' or path == '/admin' or path.startswith('/admin/'):
             return dict(navigation=[], active_nav='', csrf_token=auth.csrf_token,
                         footer={}, hide_navigation=True, whiteboard_page=False, page_meta={})
-        from .content import DEFAULT_NAV
-        navigation = store.setting('navigation', DEFAULT_NAV)
+        from .content import site_navigation
+        navigation = site_navigation()
         active_season = store.season(store.setting('active_season'), False)
         items = []
         for entry in navigation:
             if entry.get('visible', True) and entry.get('url', '').rstrip('/').lower() != '/ai':
-                entry = dict(entry)
-                # Resolve the original CMS shortcuts without rewriting saved settings.
-                if entry['url'].split('#', 1)[0] == '/outreach':
-                    entry['url'] = {'Outreach': '/outreach', 'Live & Media': '/live-media',
-                                    'Sponsors': '/sponsors'}.get(entry['label'], entry['url'])
                 if entry.get('season_label'):
                     entry['label'] = active_season.get('season_short', 'Current') + ' Season'
                 items.append(entry)

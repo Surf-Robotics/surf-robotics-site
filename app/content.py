@@ -16,7 +16,35 @@ from .db import get_db
 from .media import save_upload
 
 bp=Blueprint('content',__name__)
-DEFAULT_NAV=[{'label':label,'url':url,'visible':True,'season_label':url=='/season'} for label,url in [('Home','/'),('About Us','/about'),('Season','/season'),('Outreach','/outreach'),('Live & Media','/live-media'),('Sponsors','/sponsors'),('Robot','/robot'),('Blog','/blog'),('Members Only','/team')]]
+DEFAULT_NAV = [
+    dict(label=label, url=url, visible=True, season_label=url == '/season')
+    for label, url in [
+        ('Home', '/'), ('About Us', '/about'), ('Season', '/season'), ('Robot', '/robot'),
+        ('Live & Media', '/live-media'), ('Blog', '/blog'), ('Outreach', '/outreach'),
+        ('Sponsors', '/sponsors'), ('Members Only', '/team'),
+    ]
+]
+
+
+def site_navigation():
+    items = [dict(entry) for entry in store.setting('navigation', DEFAULT_NAV)]
+    shortcuts = {'Outreach': '/outreach', 'Live & Media': '/live-media', 'Sponsors': '/sponsors'}
+    for item in items:
+        if item['url'].split('#', 1)[0] == '/outreach':
+            item['url'] = shortcuts.get(item['label'], item['url'])
+
+    # Upgrade only the old public menu. Preserve hidden entries and later editor choices.
+    indices = [i for i, item in enumerate(items)
+               if item.get('visible', True) and item['url'].rstrip('/').lower() != '/ai']
+    old_order = ['/', '/about', '/season', '/robot', '/outreach', '/live-media',
+                 '/sponsors', '/blog', '/team']
+    if [items[i]['url'] for i in indices] == old_order and not store.setting('navigation_order_saved', False):
+        by_url = {items[i]['url']: items[i] for i in indices}
+        for i, default in zip(indices, DEFAULT_NAV):
+            items[i] = by_url[default['url']]
+    return items
+
+
 PAGE_NAMES={'home':'Home','about':'About Us','season':'Season','outreach':'Outreach','robot':'Robot page heading','blog':'Blog page heading','team':'Members Only','ai':'AI'}
 
 
@@ -119,7 +147,7 @@ def edit_page(slug):
 @member_required
 def settings():
     if request.method=='GET':
-        return render_template('cms-settings.html',items=store.setting('navigation',DEFAULT_NAV),footer_data=store.setting('footer',{'brand':'SURF ROBOTICS','description':'FTC Team · Coastal California','copyright':'© Surf Robotics.'}))
+        return render_template('cms-settings.html',items=site_navigation(),footer_data=store.setting('footer',{'brand':'SURF ROBOTICS','description':'FTC Team · Coastal California','copyright':'© Surf Robotics.'}))
     items=[]
     indices=list(dict.fromkeys(re.findall(r'nav__(\d+)__',' '.join(request.form.keys()))))
     if len(indices)>12: raise ValueError('Use no more than 12 navigation links.')
@@ -133,6 +161,7 @@ def settings():
     footer={key:request.form.get('footer_'+key,'').strip() for key in ('brand','description','copyright')}
     if any(len(value)>1000 for value in footer.values()): raise ValueError('Footer text is too long.')
     store.set_setting('navigation',items)
+    store.set_setting('navigation_order_saved', True)
     store.set_setting('footer',footer)
     activity.record('navigation_updated', 'Navigation and footer')
     flash('Navigation and footer saved.')
