@@ -211,6 +211,7 @@ def draft_controls(html, slug):
 def preview(slug):
     renderers={'home':r._render_home_page,'about':r._render_about_page,'season':r._render_season_page,'blog':r._render_blog,'robot':r._render_robot_page}
     if slug in renderers: return renderers[slug]()
+    if slug == 'outreach': return render_outreach(store.page('outreach', True))
     if slug=='ai': return render_template('AI.html',ai=store.page('ai',True))
     if slug not in {'outreach','team','ai','blog','robot'}: abort(404)
     return render_template('content-page.html', page=store.page(slug, True), member_page=slug=='team')
@@ -264,12 +265,18 @@ def sponsors():
     return render_template('sponsors.html')
 
 
+def render_outreach(page):
+    from .content import outreach_layout
+    if page and outreach_layout(page) == 'custom':
+        return render_template('content-page.html', page=page, member_page=False)
+    return render_template('outreach.html', outreach_programs=True)
+
+
 @bp.get('/outreach')
 @bp.get('/outreach.html')
 def outreach():
-    if store.setting('outreach_cms_published', False):
-        return render_template('content-page.html', page=store.page('outreach', False), member_page=False)
-    return render_template('outreach.html')
+    page = store.page('outreach', False) if store.setting('outreach_cms_published', False) else None
+    return render_outreach(page)
 
 
 @bp.get('/team')

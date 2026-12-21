@@ -17,7 +17,17 @@ from .media import save_upload
 
 bp=Blueprint('content',__name__)
 DEFAULT_NAV=[{'label':label,'url':url,'visible':True,'season_label':url=='/season'} for label,url in [('Home','/'),('About Us','/about'),('Season','/season'),('Outreach','/outreach'),('Live & Media','/live-media'),('Sponsors','/sponsors'),('Robot','/robot'),('Blog','/blog'),('Members Only','/team')]]
-PAGE_NAMES={'home':'Home','about':'About Us','season':'Season','outreach':'Outreach & Sponsors','robot':'Robot page heading','blog':'Blog page heading','team':'Members Only','ai':'AI'}
+PAGE_NAMES={'home':'Home','about':'About Us','season':'Season','outreach':'Outreach','robot':'Robot page heading','blog':'Blog page heading','team':'Members Only','ai':'AI'}
+
+
+# The original combined page predates the separate Sponsors and Live & Media routes.
+# Keep that page in the editor so the team can switch back without losing its copy.
+def outreach_layout(page):
+    if page.get('layout') in ('programs', 'custom'):
+        return page['layout']
+    if page.get('title') == 'Outreach & Sponsors':
+        return 'programs'
+    return 'custom'
 
 
 def safe_url(value, navigation=False):
@@ -63,11 +73,17 @@ def dashboard(): return render_template('cms-dashboard.html',page_names=PAGE_NAM
 @member_required
 def edit_page(slug):
     if slug not in {'outreach','team','blog','robot','ai'}: abort(404)
-    if request.method=='GET': return render_template('cms-editor.html',slug=slug,name=PAGE_NAMES[slug],page=store.page(slug,True),assets=assets())
+    if request.method == 'GET':
+        page = store.page(slug, True)
+        if slug == 'outreach':
+            page['layout'] = outreach_layout(page)
+        return render_template('cms-editor.html', slug=slug, name=PAGE_NAMES[slug], page=page, assets=assets())
     form=request.form
     data={field:form.get(field,'').strip() for field in ('title','eyebrow','intro')}
     if not data['title'] or len(data['title'])>200 or len(data['eyebrow'])>120 or len(data['intro'])>4000:
         raise ValueError('Enter a page title and keep the introduction under 4,000 characters.')
+    if slug == 'outreach':
+        data['layout'] = 'programs' if form.get('layout') == 'programs' else 'custom'
     data['blocks']=[]
     indices=list(dict.fromkeys(re.findall(r'block__(\d+)__', ' '.join(form.keys()))))
     if len(indices)>100: raise ValueError('Use no more than 100 sections.')

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Outreach & Sponsors{% endblock %}
+{% block title %}Outreach{% endblock %}
 {% block body_class %}page-inner{% endblock %}
 {% block content %}
   <!-- HERO -->
@@ -8,92 +8,95 @@
 
     <div class="container">
       <p class="section-eyebrow">
-        Sponsors & Applications
+        Community programs
       </p>
 
       <h1 class="page-hero-title">
-        Outreach & Sponsors
+        Outreach
       </h1>
     </div>
   </header>
 
 
-  <main>
+  <main class="program">
+    <nav id="surf-directory" class="program-links container" aria-label="On this page">
+      <a href="#events">Upcoming Events</a>
+      <a href="#workshops">Free STEM Workshops</a>
+      <a href="#resources">Learning Resources</a>
+      <a href="#impact">Community Impact</a>
+      <a href="#past">Past Outreach Events</a>
+      <a href="#partners">Partner With Us</a>
+      <a href="#notify">Get Notified</a>
+    </nav>
 
-    <!-- GET INVOLVED -->
-    <section class="section">
-      <div class="container two-col">
-
-        <div class="two-col-text">
-          <p class="section-eyebrow">
-            Get Involved
-          </p>
-
-          <h2 class="section-title-sm">
-            Help Us Build Something Bigger
-          </h2>
-
-          <p>
-            Surf Robotics is powered by teamwork, curiosity, and support from
-            our community. Whether you are interested in sponsoring our team,
-            asking us a question, or simply getting in touch, we would love
-            to hear from you.
-          </p>
-
-          <p>
-            Your support helps us purchase robot parts, tools, competition
-            materials, and other resources that allow our team to keep
-            learning and improving.
-          </p>
-
-          <div class="outreach-actions">
-
-            <a
-              href="/outreach/reach-out"
-              class="btn btn-primary"
-            >
-              Reach Out
-            </a>
-          </div>
+    <section class="container program-grid">
+      <article id="events">
+        <p class="section-eyebrow">Early 2027 · Planned</p>
+        <h2>Upcoming Events</h2>
+        <h3>Free community robotics workshop</h3>
+        <p>Date, time and venue are pending. Registration will open once the details are confirmed.</p>
+        <a href="#notify">Get registration updates</a>
+      </article>
+      <article id="partners">
+        <p class="section-eyebrow">Schools · Libraries · FRC teams</p>
+        <h2>Partner With Us</h2>
+        <p>Host a workshop, arrange a robot demonstration or team up with us to teach CAD. Tell us your organization, available space and preferred dates.</p>
+        <a href="mailto:ftcsurf@gmail.com?subject=Outreach%20partnership">Propose a partnership</a>
+      </article>
+    </section>
+    <section class="section section-sand" id="workshops">
+      <div class="container">
+        <p class="section-eyebrow">Planned for early 2027</p>
+        <h2 class="section-title-sm">Free STEM Workshops</h2>
+        <p>Beginner level · Age range to be confirmed. Join our student team to explore how a robot goes from a drawing to a working machine.</p>
+        <div class="values-grid">
+          <div class="value-item"><span class="value-num">01</span><h3>CAD</h3><p>Sketch a robot part and turn it into a 3D model.</p></div>
+          <div class="value-item"><span class="value-num">02</span><h3>3D printing</h3><p>See how a printer builds a part one layer at a time.</p></div>
+          <div class="value-item"><span class="value-num">03</span><h3>Robotics</h3><p>Explore how motors and mechanisms move a robot.</p></div>
         </div>
-
-
-        <div class="two-col-visual">
-          <div class="story-visual">
-            <div class="sv-block sv-block1">
-              Sponsor
-            </div>
-
-            <div class="sv-block sv-block2">
-              Support
-            </div>
-
-            <div class="sv-block sv-block3">
-              Connect
-            </div>
-          </div>
+        <div class="outreach-actions">
+          <a href="#notify" class="btn btn-primary">Get registration updates</a>
+          <a href="/sponsors" class="btn btn-primary">Support a workshop</a>
         </div>
-
       </div>
     </section>
-
-
-    <!-- COMMUNITY -->
-    <section class="section section-teal">
-      <div class="container mission-inner">
-
-        <h2 class="mission-quote">
-          "Robotics is stronger when the community builds together."
-        </h2>
-
-        <p class="mission-sub">
-          We appreciate every mentor, parent, sponsor, organization,
-          and community member who supports our journey.
-        </p>
-
+    <section class="container program-grid">
+      <article id="resources">
+        <h2>Learning Resources</h2>
+        <h3>CAD exercise · Make a spacer</h3>
+        <p>Sketch two concentric circles with diameters of 16 and 6 mm. Select the ring between them and extrude it 5 mm. Export the spacer as an STL and inspect each layer in a slicer.</p>
+        <a download href="/static/feeder.stl">Download our feeder part for 3D printing (STL)</a>
+        <h3>Getting started with FTC</h3>
+        <p>In FIRST Tech Challenge, students design, build and program a robot for a season challenge. Start with the game, then see how our team tested a mechanism.</p>
+        <a href="/season">Explore the season</a>
+        <a href="/live-media#demos">Watch robot demonstrations</a>
+      </article>
+      <div class="program-stack">
+        <article id="impact">
+          <h2>Community Impact</h2>
+          <dl>
+            <dt>People served</dt><dd>Not reported</dd>
+            <dt>Free workshops held</dt><dd>Not reported</dd>
+            <dt>Outreach hours</dt><dd>0</dd>
+          </dl>
+        </article>
+        <article id="past">
+          <h2>Past Outreach Events</h2>
+          <p>No event reports yet. This archive will feature photos, videos and what participants built at each workshop.</p>
+        </article>
       </div>
     </section>
-
+    <section class="section section-sand" id="notify">
+      <div class="container">
+        <h2 class="section-title-sm">Get Notified</h2>
+        <p>Parents and guardians can request updates by email. Choose a topic, then send the draft from your email app. Leave out student details. This does not reserve a workshop spot.</p>
+        <div class="outreach-actions">
+          <a data-notify="workshops" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Sign Up for Email Updates</a>
+          <a data-notify="live" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Livestream reminders</a>
+          <a data-notify="both" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Workshop%20and%20livestream%20updates">Both topics</a>
+        </div>
+      </div>
+    </section>
 
     <!-- JOIN THE TEAM -->
     <section class="section">

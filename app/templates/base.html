@@ -7,9 +7,9 @@
   <link rel="icon" type="image/png" href="/SURF_Logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="/static/style.css">
-  {% if request.endpoint in ('site.home', 'site.outreach', 'site.live_media', 'site.sponsors') %}
+  {% if outreach_programs or request.endpoint in ('site.home', 'site.live_media', 'site.sponsors') %}
   <link rel="stylesheet" href="/static/programs.css">
-  {% if request.endpoint in ('site.home', 'site.outreach') %}
+  {% if request.endpoint == 'site.home' %}
   <script defer src="/static/programs.js"></script>
   {% endif %}
   {% if request.endpoint != 'site.sponsors' %}
