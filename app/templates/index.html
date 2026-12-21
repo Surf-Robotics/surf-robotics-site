@@ -352,16 +352,22 @@
 <div class="container">
 <p class="section-eyebrow">Community</p>
 <h2 class="section-title-sm">Workshops &amp; Streams</h2>
-<div class="community-grid">
+<div class="community-grid upcoming">
 <article class="community-card">
 <h3>Engineering Workshop</h3>
 <p>Hands-on sessions covering CAD, 3D printing, and how motors and mechanisms move a robot.</p>
-<a class="btn btn-primary" href="/outreach#workshops">Explore Workshops</a>
+<div class="community-actions">
+  <a class="btn btn-primary" href="/outreach#workshops">Explore Workshops</a>
+  <a data-notify="workshops" href="mailto:ftcsurf@gmail.com?subject=Workshop%20updates">Get Notified</a>
+</div>
 </article>
 <article class="community-card">
-<h3>Livestream</h3>
+<h3>{{ event.name }}</h3>
+{% include 'event-time.html' %}
 <p>Tune in for live matches, builds, and team broadcasts on our stream page and YouTube channel.</p>
-<a class="btn btn-primary" href="/live-media#streams">Watch Livestream</a>
+<div class="community-actions">
+  <a class="btn btn-primary" href="/live-media#streams">{{ 'Watch the replay' if event.state == 'ended' and event.replay else 'Watch Livestream' }}</a>
+</div>
 </article>
 </div>
 </div>

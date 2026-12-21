@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" fill="none" stroke="#75ded0" stroke-width="1.4">
+  <defs>
+    <path id="wave" d="M-50 230C120 320 184 6 402 116S612 180 760 32"/>
+    <g id="swell">
+      <use href="#wave"/>
+      <use href="#wave" y="12"/>
+      <use href="#wave" y="24"/>
+      <use href="#wave" y="36"/>
+    </g>
+  </defs>
+  <use href="#swell" y="-96" opacity=".14"/>
+  <use href="#swell" y="-48" opacity=".26"/>
+  <use href="#swell" opacity=".54"/>
+  <use href="#swell" y="48" opacity=".34"/>
+  <use href="#swell" y="96" opacity=".18"/>
+  <use href="#wave" y="-12" stroke="#edcf8a" stroke-width="2"/>
+</svg>

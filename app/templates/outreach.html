@@ -265,9 +265,12 @@
 
   <main class="program">
     <nav id="surf-directory" class="program-links container" aria-label="On this page">
-      <a href="#events">Events &amp; Calendar</a>
+      <a href="#events">Upcoming Events</a>
+      <a href="#workshops">Free STEM Workshops</a>
+      <a href="#resources">Learning Resources</a>
       <a href="#past">Past Outreach</a>
       <a href="#impact">Community Impact</a>
+      <a href="#notify">Get Notified</a>
       <a href="#reach-out">Reach Out</a>
     </nav>
 
@@ -280,8 +283,9 @@
 
         <div class="outreach-split">
           <!-- LEFT: LIST OF EVENTS -->
-          <div class="events-list" id="events-list" role="list">
-            <button type="button" class="event-card" data-event-id="workshop-cad" role="listitem">
+          <div class="events-list" id="workshops">
+            <h2>Free STEM Workshops</h2>
+            <button type="button" class="event-card value-item" data-event-id="workshop-cad">
               <div class="event-card-meta">
                 <span>CAD &amp; 3D Design</span>
                 <span>Jan 24, 2027 (Planned)</span>
@@ -291,7 +295,7 @@
               <span class="event-card-hint">View on calendar &amp; options →</span>
             </button>
 
-            <button type="button" class="event-card" data-event-id="workshop-print" role="listitem">
+            <button type="button" class="event-card value-item" data-event-id="workshop-print">
               <div class="event-card-meta">
                 <span>3D Printing</span>
                 <span>Feb 14, 2027 (Planned)</span>
@@ -301,7 +305,7 @@
               <span class="event-card-hint">View on calendar &amp; options →</span>
             </button>
 
-            <button type="button" class="event-card" data-event-id="workshop-robotics" role="listitem">
+            <button type="button" class="event-card value-item" data-event-id="workshop-robotics">
               <div class="event-card-meta">
                 <span>Motors &amp; Mechanisms</span>
                 <span>Mar 06, 2027 (Planned)</span>
@@ -329,6 +333,25 @@
       </div>
     </section>
 
+    <section class="container outreach-exercise" id="resources">
+      <h2 class="section-title-sm">Learning Resources</h2>
+      <div class="program-grid">
+        <article>
+          <h3>CAD exercise · Make a spacer</h3>
+          <p>Sketch two concentric circles with diameters of 16 and 6 mm. Select the ring between them and extrude it 5 mm. Export the spacer as an STL and inspect each layer in a slicer.</p>
+          <a href="/resources#model">Explore the feeder in 3D</a>
+          <a download href="/static/feeder.stl">Download our feeder part for 3D printing (STL)</a>
+        </article>
+        <article>
+          <h3>Getting started with FTC</h3>
+          <p>In FIRST Tech Challenge, students design, build and program a robot for a season challenge. Start with the game, then see how our team tested a mechanism.</p>
+          <a href="/season">Explore the season</a>
+          <a href="/live-media#demos">Watch robot demonstrations</a>
+          <a href="/resources">FTC resources</a>
+        </article>
+      </div>
+    </section>
+
     <!-- PAST OUTREACH -->
     <section class="section section-sand" id="past">
       <div class="container">
@@ -336,22 +359,25 @@
         <h2 class="section-title-sm">Past Outreach</h2>
         <p>No event reports yet. This archive will feature photos, videos, and what participants built at each workshop.</p>
 
-        <div class="values-grid" id="impact" style="margin-top: 1.5rem;">
-          <div class="value-item">
-            <span class="value-num">01</span>
-            <h4>People Served</h4>
-            <p>Not reported</p>
-          </div>
-          <div class="value-item">
-            <span class="value-num">02</span>
-            <h4>Free Workshops Held</h4>
-            <p>Not reported</p>
-          </div>
-          <div class="value-item">
-            <span class="value-num">03</span>
-            <h4>Outreach Hours</h4>
-            <p>{{ outreach_hours }}</p>
-          </div>
+        <section id="impact">
+          <h2 class="section-title-sm">Community Impact</h2>
+          <dl class="values-grid">
+            <div><dt>People Served</dt><dd>Not reported</dd></div>
+            <div><dt>Free Workshops Held</dt><dd>Not reported</dd></div>
+            <div><dt>Outreach Hours</dt><dd>{{ outreach_hours }}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="section section-sand" id="notify">
+      <div class="container">
+        <h2 class="section-title-sm">Get Notified</h2>
+        <p>Parents and guardians can request updates by email. Choose a topic, then send the draft from your email app. Leave out student details. This does not reserve a workshop spot.</p>
+        <div class="outreach-actions">
+          <a data-notify="workshops" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Sign Up for Email Updates</a>
+          <a data-notify="live" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Livestream reminders</a>
+          <a data-notify="both" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Workshop%20and%20livestream%20updates">Both topics</a>
         </div>
       </div>
     </section>
@@ -361,6 +387,7 @@
       <div class="container">
         <p class="section-eyebrow">Contact &amp; Partnerships</p>
         <h2 class="section-title-sm">Reach Out</h2>
+        <a class="btn btn-primary" href="/outreach/join">Join the team</a>
 
         <div class="team-grid">
           <div class="team-card">
