@@ -39,6 +39,15 @@ def broadcast():
     return event
 
 
+def newest_first(robots):
+    def version(robot):
+        # Ranges like V3.6-v3.8 are filed under their starting version.
+        match = re.search(r'\bv(\d+(?:\.\d+)*)', robot['title'], re.I)
+        return tuple(map(int, match[1].split('.'))) if match else ()
+
+    return sorted(robots, key=version, reverse=True)
+
+
 def photos(robots):
     gallery = []
     seen = set()

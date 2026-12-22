@@ -14,6 +14,8 @@ ALLOWED_UPLOAD_TYPES = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': 
 
 def valid_media(value):
     url = str(value.get('url', ''))
+    if url in {'/static/robots/surf-v3-8.jpg', '/static/robots/surf-v3-5.jpg'}:
+        return value.get('type') == 'image/jpeg'
     if url.startswith('/media/'):
         return bool(get_db().execute('SELECT 1 FROM assets WHERE id=?', (url.split('/')[-1],)).fetchone())
     return bool(get_db().execute('SELECT 1 FROM asset_aliases WHERE url=?', (url,)).fetchone())

@@ -74,7 +74,7 @@ def test_existing_section_can_be_removed_and_restored(website):
     login(editor)
     html = visitor.get('/sponsors').get_data(as_text=True)
     sections = page_editor.sections_from_html(html).sections
-    first = sections[0]['key']
+    first = next(item['key'] for item in sections if 'Help Us Build Something Bigger' in html[item['start']:item['end']])
     assert save(editor, 'sponsors', {'section_order':[item['key'] for item in sections],
                                      'visibility__' + first:'remove', 'intent':'publish'}).status_code == 303
     removed = visitor.get('/sponsors').get_data(as_text=True)

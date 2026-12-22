@@ -61,3 +61,51 @@ def test_broadcast_status_and_viewer_access(website):
     assert b'ghijkl12345' in ended and b'abcdef12345' not in ended
     with pytest.raises(ValueError):
         showcase.event_fields(dict(fields, event_video='https://other.example'))
+
+
+def test_robot_history_and_v5_cover(website):
+    app, _, _ = website
+    titles = ['SURF V6', 'SURF V5', 'SURF V4', 'SURF V3.6-v3.8',
+              'SURF Unnamed Robot v3-v3.5', 'SURF Unnamed V2', 'SURF Unnamed v1', 'SURF Starter 1']
+    with app.app_context():
+        robots = [dict(id=str(i), title=title, description=title) for i, title in enumerate(titles)]
+        robots[1]['media'] = [dict(type='image/jpeg', url='/missing.jpg'),
+                              dict(type='image/png', url='/SURF_Logo.png')]
+        home = store.page('home')
+        home['media'] = [dict(type='image/webp', url='/FIRSTTech_iconHorz_RGB_reverse.png.webp'),
+                         dict(type='image/png', url='/SURF_Logo.png')]
+        store.save_page('home', home)
+        robots.insert(0, robots.pop(3))
+        store.save_records('robots', robots)
+    client = app.test_client()
+    page = BeautifulSoup(client.get('/robot').data, 'html.parser')
+    assert [heading.text for heading in page.select('.robot-version h2')] == titles
+    assert [link.text for link in page.select('.version-rail a')] == titles
+    home = BeautifulSoup(client.get('/').data, 'html.parser')
+    assert home.select_one('.robot-lead').text == 'SURF V6'
+    assert home.select_one('.hero-photo img')['src'] == '/SURF_Logo.png'
+    assert home.select_one('.hero-photo img')['alt'] == 'SURF V5 robot'
+    assert not home.select('.home-media img')
+
+
+def test_robot_photos_migration(website):
+    from app.db import get_db
+    from test_flask_site import ROOT
+
+    app, _, _ = website
+    with app.app_context():
+        store.save_records('robots', [
+            dict(id='38', title='SURF V3.6-v3.8'),
+            dict(id='35', title='SURF Unnamed Robot v3-v3.5', media=[]),
+        ])
+        sql = (ROOT / 'migrations/020_robot_photos.sql').read_text()
+        get_db().executescript(sql)
+        get_db().executescript(sql)
+    client = app.test_client()
+    page = BeautifulSoup(client.get('/robot').data, 'html.parser')
+    images = page.select('.robot-version img')
+    assert [img['src'] for img in images] == [
+        '/static/robots/surf-v3-8.jpg', '/static/robots/surf-v3-5.jpg']
+    for img in images:
+        response = client.get(img['src'])
+        assert response.status_code == 200 and response.mimetype == 'image/jpeg'

@@ -88,7 +88,7 @@ def _render_home_page() -> bytes:
 
     data = _load_home_data()
     season = _load_season_data()
-    robots = _load_robots()
+    robots = showcase.newest_first(_load_robots())
     gallery = showcase.photos(robots)
     results = [row for row in season.get('competition_records', [])
                if isinstance(row, dict) and (row.get('result') or row.get('awards'))]
@@ -133,8 +133,10 @@ def _render_home_page() -> bytes:
             target = ' target="_blank" rel="noopener noreferrer"' if external else ""
             actions.append(f'<a href="{_escape(url)}" class="btn {style}"{target}>{_escape(label)}</a>')
     hero_title = "<br>".join(_escape(line) for line in str(data.get("hero_title", "")).splitlines())
-    cover = next((item for item in data.get('media', []) if isinstance(item, dict)
-                  and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
+    default_cover = next((item for item in data.get('media', []) if isinstance(item, dict)
+                          and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
+    cover = next((dict(url=image['url'], alt='SURF V5 robot') for image in gallery
+                  if image['title'].strip().casefold() == 'surf v5'), default_cover)
     photo = ''
     if cover:
         photo = (f'<figure class="hero-photo"><img fetchpriority="high" src="{_escape(cover["url"])}" '
@@ -154,7 +156,9 @@ def _render_home_page() -> bytes:
     media_items = []
     if isinstance(media_rows, list):
         for item in media_rows:
-            if not isinstance(item, dict) or item is cover or not _valid_site_media(item):
+            if not isinstance(item, dict) or item is default_cover or not _valid_site_media(item):
+                continue
+            if cover and item['url'] == cover['url']:
                 continue
             url = _escape(str(item["url"]))
             media_type = _escape(str(item["type"]))
@@ -288,6 +292,13 @@ def _render_about_page() -> bytes:
 </div></section>
 <section class="section"><div class="container"><p class="section-eyebrow">{_escape(str(data.get("team_eyebrow", "The People")))}</p>
   <h2 class="section-title-sm">{_escape(str(data.get("team_title", "Meet the Team")))}</h2><div class="team-grid">{people_cards(data.get("team_members"))}</div>
+</div></section>
+<section class="section" id="team-photos"><div class="container">
+  <h2 class="section-title-sm">Team Photos</h2>
+  <div class="event-photos">
+    <a href="/static/photos/surf-field.jpg"><img loading="lazy" width="1800" height="1350" src="/static/photos/surf-field.jpg" alt="SURF teammates positioning their robot on the competition field"></a>
+    <a href="/static/photos/surf-team.jpg"><img loading="lazy" width="1800" height="1350" src="/static/photos/surf-team.jpg" alt="The SURF Robotics team in blue hoodies holding their robot"></a>
+  </div>
 </div></section>
 <section class="section section-sand"><div class="container"><p class="section-eyebrow">{_escape(str(data.get("mentors_eyebrow", "Guidance")))}</p>
   <h2 class="section-title-sm">{_escape(str(data.get("mentors_title", "Our Mentors")))}</h2><div class="mentors-grid">{people_cards(data.get("mentors"), mentors=True)}</div>
@@ -705,7 +716,7 @@ def _robot_media_html(media: dict) -> str:
     return f'<figure class="robot-record-figure">{element}{caption_html}</figure>'
 
 def _render_robot_page() -> bytes:
-    robots = _load_robots()
+    robots = showcase.newest_first(_load_robots())
     for robot in robots:
         description = _paragraphs(str(robot.get("description", "")))
         robot["description_html"] = re.sub(
