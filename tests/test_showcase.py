@@ -86,3 +86,26 @@ def test_robot_history_and_v5_cover(website):
     assert home.select_one('.hero-photo img')['src'] == '/SURF_Logo.png'
     assert home.select_one('.hero-photo img')['alt'] == 'SURF V5 robot'
     assert not home.select('.home-media img')
+
+
+def test_robot_photos_migration(website):
+    from app.db import get_db
+    from test_flask_site import ROOT
+
+    app, _, _ = website
+    with app.app_context():
+        store.save_records('robots', [
+            dict(id='38', title='SURF V3.6-v3.8'),
+            dict(id='35', title='SURF Unnamed Robot v3-v3.5', media=[]),
+        ])
+        sql = (ROOT / 'migrations/020_robot_photos.sql').read_text()
+        get_db().executescript(sql)
+        get_db().executescript(sql)
+    client = app.test_client()
+    page = BeautifulSoup(client.get('/robot').data, 'html.parser')
+    images = page.select('.robot-version img')
+    assert [img['src'] for img in images] == [
+        '/static/robots/surf-v3-8.jpg', '/static/robots/surf-v3-5.jpg']
+    for img in images:
+        response = client.get(img['src'])
+        assert response.status_code == 200 and response.mimetype == 'image/jpeg'
