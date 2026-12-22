@@ -8,6 +8,7 @@
 <link href="/SURF_Logo.png" rel="apple-touch-icon"/>
 <link href="/static/style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <!-- Blog page only -->
 <style>
     /* Thinner blog header */
@@ -352,6 +353,11 @@
       line-height: 1.45;
     }
 
+    .comment-turnstile {
+      margin-bottom: 16px;
+      min-height: 65px;
+    }
+
     .comment-split-buttons {
       display: flex;
       gap: 10px;
@@ -376,9 +382,14 @@
       color: var(--white);
     }
 
-    .comment-btn-yes:hover,
+    .comment-btn-yes:hover:not(:disabled),
     .comment-error-close:hover {
       background: var(--teal-mid, var(--teal));
+    }
+
+    .comment-btn-yes:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .comment-btn-no {
@@ -575,8 +586,9 @@
 <p class="comment-split-eyebrow">Surf Robotics FTC</p>
 <h3 id="comment-confirm-title">Are You Sure You Want To Post?</h3>
 <p>Please review our comment terms on the right before submitting your comment.</p>
+<div class="comment-turnstile" id="comment-turnstile-widget"></div>
 <div class="comment-split-buttons">
-<button class="comment-btn-yes" id="comment-confirm-yes" type="button">Yes</button>
+<button class="comment-btn-yes" id="comment-confirm-yes" type="button" disabled>Yes</button>
 <button class="comment-btn-no" id="comment-confirm-no" type="button">No</button>
 </div>
 </div>
@@ -760,19 +772,55 @@
   window.addEventListener("hashchange", () => { followPostLink().finally(observeMore); });
 })();
 
-// Intercepts .blog-comment-form submissions with the split Terms of Service confirmation modal.
+// Intercepts .blog-comment-form submissions with the split ToS modal + Cloudflare Turnstile.
 (() => {
   "use strict";
+
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAG9KSSz3MywBilf8";
 
   const confirmModal = document.getElementById("comment-confirm-modal");
   const errorModal = document.getElementById("comment-error-modal");
   const yesBtn = document.getElementById("comment-confirm-yes");
   const noBtn = document.getElementById("comment-confirm-no");
   const closeErrorBtn = document.getElementById("comment-error-close");
+  const turnstileContainer = document.getElementById("comment-turnstile-widget");
 
-  if (!confirmModal || !errorModal || !yesBtn || !noBtn || !closeErrorBtn) return;
+  if (!confirmModal || !errorModal || !yesBtn || !noBtn || !closeErrorBtn || !turnstileContainer) return;
 
   let pendingForm = null;
+  let widgetId = null;
+  let turnstileToken = "";
+
+  function resetTurnstile() {
+    turnstileToken = "";
+    yesBtn.disabled = true;
+    if (window.turnstile && widgetId !== null) {
+      window.turnstile.reset(widgetId);
+    }
+  }
+
+  function renderTurnstile() {
+    if (!window.turnstile) return;
+    if (widgetId === null) {
+      widgetId = window.turnstile.render(turnstileContainer, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (token) => {
+          turnstileToken = token;
+          yesBtn.disabled = false;
+        },
+        "expired-callback": () => {
+          turnstileToken = "";
+          yesBtn.disabled = true;
+        },
+        "error-callback": () => {
+          turnstileToken = "";
+          yesBtn.disabled = true;
+        }
+      });
+    } else {
+      window.turnstile.reset(widgetId);
+    }
+  }
 
   document.addEventListener("submit", (event) => {
     const commentForm = event.target.closest(".blog-comment-form");
@@ -786,16 +834,30 @@
 
     event.preventDefault();
     pendingForm = commentForm;
+    turnstileToken = "";
+    yesBtn.disabled = true;
     confirmModal.hidden = false;
-    yesBtn.focus();
+    renderTurnstile();
+    noBtn.focus();
   });
 
   yesBtn.addEventListener("click", () => {
-    confirmModal.hidden = true;
-    if (!pendingForm) return;
+    if (!pendingForm || !turnstileToken) return;
 
+    // Attach the Turnstile token to the form being submitted
+    let tokenInput = pendingForm.querySelector('input[name="cf-turnstile-response"]');
+    if (!tokenInput) {
+      tokenInput = document.createElement("input");
+      tokenInput.type = "hidden";
+      tokenInput.name = "cf-turnstile-response";
+      pendingForm.appendChild(tokenInput);
+    }
+    tokenInput.value = turnstileToken;
+
+    confirmModal.hidden = true;
     const formToSubmit = pendingForm;
     pendingForm = null;
+    resetTurnstile();
     formToSubmit.dataset.tosConfirmed = "true";
 
     if (typeof formToSubmit.requestSubmit === "function") {
@@ -808,6 +870,7 @@
   noBtn.addEventListener("click", () => {
     confirmModal.hidden = true;
     pendingForm = null;
+    resetTurnstile();
     errorModal.hidden = false;
     closeErrorBtn.focus();
   });
