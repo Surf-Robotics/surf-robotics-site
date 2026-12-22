@@ -71,6 +71,10 @@ def test_robot_history_and_v5_cover(website):
         robots = [dict(id=str(i), title=title, description=title) for i, title in enumerate(titles)]
         robots[1]['media'] = [dict(type='image/jpeg', url='/missing.jpg'),
                               dict(type='image/png', url='/SURF_Logo.png')]
+        home = store.page('home')
+        home['media'] = [dict(type='image/webp', url='/FIRSTTech_iconHorz_RGB_reverse.png.webp'),
+                         dict(type='image/png', url='/SURF_Logo.png')]
+        store.save_page('home', home)
         robots.insert(0, robots.pop(3))
         store.save_records('robots', robots)
     client = app.test_client()
@@ -81,3 +85,4 @@ def test_robot_history_and_v5_cover(website):
     assert home.select_one('.robot-lead').text == 'SURF V6'
     assert home.select_one('.hero-photo img')['src'] == '/SURF_Logo.png'
     assert home.select_one('.hero-photo img')['alt'] == 'SURF V5 robot'
+    assert not home.select('.home-media img')

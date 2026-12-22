@@ -24,7 +24,7 @@
     {"initials": "VL", "name": "Victor Lai", "role": "CAD/hardware", "bio": "Victor is a seventh grader in Queen Of Apostles School that is excited to do robotics. He is excited to join and learn about Java. He joined SURF because he loves robotics.", "hue": "160"},
     {"initials": "RL", "name": "Robinson Li", "role": "software", "bio": "Robinson Li is a seventh grader at Sam H. Lawson Middle School who has three years of Python coding experience to the team. He is attending FTC to transition his advanced software skills into the world of robotics.", "hue": "270"},
     {"initials": "LW", "name": "Lucas Wang", "role": "CAD/hardware", "bio": "Lucas Pan Wang is a 7th grader at Joaquin Miller Middle School. He enjoys building robots and using Onshape (CAD).", "hue": "340"},
-    {"initials": "JW", "name": "Jason Wang", "role": "CAD/hardware", "bio": "Jason enjoys making hardware and building the robot. He has experience coding with languages like C and is learning Java.", "hue": "50"}
+    {"initials": "JW", "name": "Jason Wang", "role": "CAD/hardware", "bio": "Jason is an eighth grader at Sam H. Lawson Middle School and a hardware designer for SURF Robotics. He used Onshape to design the drivetrain that moves the robot across the field and the shooter that launches balls into the goal.", "hue": "50"}
   ],
   "mentors_eyebrow": "Guidance",
   "mentors_title": "Our Mentors",

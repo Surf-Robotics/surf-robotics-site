@@ -129,11 +129,10 @@ def _render_home_page() -> bytes:
             target = ' target="_blank" rel="noopener noreferrer"' if external else ""
             actions.append(f'<a href="{_escape(url)}" class="btn {style}"{target}>{_escape(label)}</a>')
     hero_title = "<br>".join(_escape(line) for line in str(data.get("hero_title", "")).splitlines())
+    default_cover = next((item for item in data.get('media', []) if isinstance(item, dict)
+                          and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
     cover = next((dict(url=image['url'], alt='SURF V5 robot') for image in gallery
-                  if image['title'].strip().casefold() == 'surf v5'), None)
-    if not cover:
-        cover = next((item for item in data.get('media', []) if isinstance(item, dict)
-                      and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
+                  if image['title'].strip().casefold() == 'surf v5'), default_cover)
     photo = ''
     if cover:
         photo = (f'<figure class="hero-photo"><img fetchpriority="high" src="{_escape(cover["url"])}" '
@@ -153,7 +152,9 @@ def _render_home_page() -> bytes:
     media_items = []
     if isinstance(media_rows, list):
         for item in media_rows:
-            if not isinstance(item, dict) or item is cover or not _valid_site_media(item):
+            if not isinstance(item, dict) or item is default_cover or not _valid_site_media(item):
+                continue
+            if cover and item['url'] == cover['url']:
                 continue
             url = _escape(str(item["url"]))
             media_type = _escape(str(item["type"]))
