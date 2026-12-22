@@ -273,6 +273,13 @@ def _render_about_page() -> bytes:
 <section class="section"><div class="container"><p class="section-eyebrow">{_escape(str(data.get("team_eyebrow", "The People")))}</p>
   <h2 class="section-title-sm">{_escape(str(data.get("team_title", "Meet the Team")))}</h2><div class="team-grid">{people_cards(data.get("team_members"))}</div>
 </div></section>
+<section class="section" id="team-photos"><div class="container">
+  <h2 class="section-title-sm">Team Photos</h2>
+  <div class="event-photos">
+    <a href="/static/photos/surf-field.jpg"><img loading="lazy" width="1800" height="1350" src="/static/photos/surf-field.jpg" alt="SURF teammates positioning their robot on the competition field"></a>
+    <a href="/static/photos/surf-team.jpg"><img loading="lazy" width="1800" height="1350" src="/static/photos/surf-team.jpg" alt="The SURF Robotics team in blue hoodies holding their robot"></a>
+  </div>
+</div></section>
 <section class="section section-sand"><div class="container"><p class="section-eyebrow">{_escape(str(data.get("mentors_eyebrow", "Guidance")))}</p>
   <h2 class="section-title-sm">{_escape(str(data.get("mentors_title", "Our Mentors")))}</h2><div class="mentors-grid">{people_cards(data.get("mentors"), mentors=True)}</div>
 </div></section>

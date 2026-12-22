@@ -164,3 +164,11 @@ html:lang(zh) .public-site :is(.stat-label,.section-eyebrow,.robot-notes strong)
 @media(prefers-reduced-motion:reduce) {
   .public-site *, .public-site *::before, .public-site *::after { transition:none !important; animation:none !important; }
 }
+
+.public-site .event-photos {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+  gap:20px;
+  margin-top:20px;
+}
+.public-site .event-photos img { display:block; width:100%; height:auto; border-radius:14px; }
