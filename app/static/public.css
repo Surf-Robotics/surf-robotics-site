@@ -172,3 +172,28 @@ html:lang(zh) .public-site :is(.stat-label,.section-eyebrow,.robot-notes strong)
   margin-top:20px;
 }
 .public-site .event-photos img { display:block; width:100%; height:auto; border-radius:14px; }
+
+.sponsor-list {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:20px;
+  list-style:none;
+  margin-top:24px;
+}
+.sponsor-list a {
+  display:grid;
+  grid-template-rows:112px auto;
+  place-items:center;
+  padding:16px 12px 24px;
+  border:1px solid #0a4a5e20;
+  border-radius:16px;
+  background:white;
+  color:var(--teal);
+  text-decoration:none;
+  font-weight:700;
+}
+.sponsor-list img { max-width:100%; object-fit:contain; }
+.sponsor-list a:is(:hover,:focus-visible) { border-color:var(--teal); text-decoration:underline; }
+@media (max-width:680px) {
+  .sponsor-list { grid-template-columns:1fr; gap:14px; }
+}
