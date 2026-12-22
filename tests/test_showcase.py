@@ -61,3 +61,23 @@ def test_broadcast_status_and_viewer_access(website):
     assert b'ghijkl12345' in ended and b'abcdef12345' not in ended
     with pytest.raises(ValueError):
         showcase.event_fields(dict(fields, event_video='https://other.example'))
+
+
+def test_robot_history_and_v5_cover(website):
+    app, _, _ = website
+    titles = ['SURF V6', 'SURF V5', 'SURF V4', 'SURF V3.6-v3.8',
+              'SURF Unnamed Robot v3-v3.5', 'SURF Unnamed V2', 'SURF Unnamed v1', 'SURF Starter 1']
+    with app.app_context():
+        robots = [dict(id=str(i), title=title, description=title) for i, title in enumerate(titles)]
+        robots[1]['media'] = [dict(type='image/jpeg', url='/missing.jpg'),
+                              dict(type='image/png', url='/SURF_Logo.png')]
+        robots.insert(0, robots.pop(3))
+        store.save_records('robots', robots)
+    client = app.test_client()
+    page = BeautifulSoup(client.get('/robot').data, 'html.parser')
+    assert [heading.text for heading in page.select('.robot-version h2')] == titles
+    assert [link.text for link in page.select('.version-rail a')] == titles
+    home = BeautifulSoup(client.get('/').data, 'html.parser')
+    assert home.select_one('.robot-lead').text == 'SURF V6'
+    assert home.select_one('.hero-photo img')['src'] == '/SURF_Logo.png'
+    assert home.select_one('.hero-photo img')['alt'] == 'SURF V5 robot'

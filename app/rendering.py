@@ -84,7 +84,7 @@ def _safe_page_url(value: str) -> str:
 def _render_home_page() -> bytes:
     data = _load_home_data()
     season = _load_season_data()
-    robots = _load_robots()
+    robots = showcase.newest_first(_load_robots())
     gallery = showcase.photos(robots)
     results = [row for row in season.get('competition_records', [])
                if isinstance(row, dict) and (row.get('result') or row.get('awards'))]
@@ -129,8 +129,11 @@ def _render_home_page() -> bytes:
             target = ' target="_blank" rel="noopener noreferrer"' if external else ""
             actions.append(f'<a href="{_escape(url)}" class="btn {style}"{target}>{_escape(label)}</a>')
     hero_title = "<br>".join(_escape(line) for line in str(data.get("hero_title", "")).splitlines())
-    cover = next((item for item in data.get('media', []) if isinstance(item, dict)
-                  and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
+    cover = next((dict(url=image['url'], alt='SURF V5 robot') for image in gallery
+                  if image['title'].strip().casefold() == 'surf v5'), None)
+    if not cover:
+        cover = next((item for item in data.get('media', []) if isinstance(item, dict)
+                      and str(item.get('type', '')).startswith('image/') and _valid_site_media(item)), None)
     photo = ''
     if cover:
         photo = (f'<figure class="hero-photo"><img fetchpriority="high" src="{_escape(cover["url"])}" '
@@ -680,7 +683,7 @@ def _robot_media_html(media: dict) -> str:
     return f'<figure class="robot-record-figure">{element}{caption_html}</figure>'
 
 def _render_robot_page() -> bytes:
-    robots = _load_robots()
+    robots = showcase.newest_first(_load_robots())
     for robot in robots:
         description = _paragraphs(str(robot.get("description", "")))
         robot["description_html"] = re.sub(
