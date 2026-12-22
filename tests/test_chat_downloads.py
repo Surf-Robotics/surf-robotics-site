@@ -17,7 +17,7 @@ def test_release_requires_confirmation_and_downloads_packaged_zip(website, platf
     site, _, _ = website
     client = TestClient(attach_chat(site), base_url='https://www.surfbots.org')
     homepage = BeautifulSoup(client.get('/').text, 'html.parser')
-    assert homepage.select_one('a[href="/surf-chat"]')
+    assert not homepage.select_one('a[href="/surf-chat"]')
     landing = BeautifulSoup(client.get('/surf-chat').text, 'html.parser')
     url = '/surf-chat/download/' + platform
     assert landing.select_one(f'a[href="{url}"]')
@@ -55,3 +55,12 @@ def test_missing_or_unknown_download_has_no_broken_download_button(website, tmp_
     token = soup.select_one('meta[name="csrf-token"]')['content']
     assert client.post('/surf-chat/download/mac', data={'csrf_token':token}).status_code == 404
     assert client.post('/surf-chat/download/mac', data={'csrf_token':token}, headers={'Origin':'https://unrelated.example'}).status_code == 403
+
+
+def test_public_pages_do_not_link_to_surf_chat(website):
+    site, _, _ = website
+    client = site.test_client()
+    for path in ('/', '/about', '/season', '/robot', '/blog', '/outreach', '/sponsors',
+                 '/live-media', '/resources', '/team', '/workshops/register', '/workshops/complete'):
+        page = BeautifulSoup(client.get(path).data, 'html.parser')
+        assert not page.select('a[href^="/surf-chat"], a[href^="/chat/"]'), path

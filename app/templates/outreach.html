@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Outreach{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
 {% block body_class %}page-inner{% endblock %}
 {% block content %}
 
@@ -81,108 +82,6 @@
       font-size: 0.85rem;
       font-weight: 600;
       color: #0d7377;
-    }
-
-    /* Calendar Widget */
-    .calendar-panel {
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      border-radius: 12px;
-      padding: 1.25rem;
-      position: sticky;
-      top: 1.5rem;
-    }
-
-    .calendar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .calendar-header h3 {
-      margin: 0;
-      font-size: 1.1rem;
-    }
-
-    .calendar-nav-btn {
-      background: transparent;
-      border: 1px solid rgba(0, 0, 0, 0.18);
-      border-radius: 8px;
-      padding: 0.35rem 0.7rem;
-      cursor: pointer;
-      font: inherit;
-    }
-
-    .calendar-nav-btn:hover {
-      background: rgba(0, 0, 0, 0.05);
-    }
-
-    .calendar-weekdays,
-    .calendar-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 0.35rem;
-      text-align: center;
-    }
-
-    .calendar-weekdays span {
-      font-size: 0.75rem;
-      font-weight: 700;
-      opacity: 0.65;
-      padding-bottom: 0.35rem;
-    }
-
-    .cal-day {
-      aspect-ratio: 1 / 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      font: inherit;
-      font-size: 0.9rem;
-      position: relative;
-    }
-
-    .cal-day.is-empty {
-      visibility: hidden;
-    }
-
-    .cal-day.has-event {
-      background: rgba(13, 115, 119, 0.1);
-      color: #0d7377;
-      font-weight: 700;
-      cursor: pointer;
-      border-color: rgba(13, 115, 119, 0.25);
-    }
-
-    .cal-day.has-event::after {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #0d7377;
-      position: absolute;
-      bottom: 6px;
-    }
-
-    .cal-day.is-selected {
-      background: #0d7377;
-      color: #ffffff;
-      border-color: #0d7377;
-    }
-
-    .cal-day.is-selected::after {
-      background: #ffffff;
-    }
-
-    .calendar-legend {
-      margin-top: 1rem;
-      font-size: 0.85rem;
-      opacity: 0.75;
     }
 
     /* Native Dialog Modal */
@@ -285,49 +184,27 @@
           <!-- LEFT: LIST OF EVENTS -->
           <div class="events-list" id="workshops">
             <h2>Free STEM Workshops</h2>
-            <button type="button" class="event-card value-item" data-event-id="workshop-cad">
-              <div class="event-card-meta">
-                <span>CAD &amp; 3D Design</span>
-                <span>Jan 24, 2027 (Planned)</span>
-              </div>
-              <h3>Free Community Robotics Workshop: CAD</h3>
-              <p>Sketch a robot part and turn it into a 3D model with our student team. Beginner level; exact time and venue pending.</p>
-              <span class="event-card-hint">View on calendar &amp; options →</span>
+            {% for event in workshop_events %}
+            <button type="button" class="event-card value-item" data-event-id="{{ event.id }}">
+              <div class="event-card-meta"><span>{{ event.category }}</span><span>{{ event.event_date }}</span></div>
+              <h3>{{ event.title }}</h3><p>{{ event.description }}</p>
+              <span class="event-card-hint">View on calendar &amp; options &rarr;</span>
             </button>
-
-            <button type="button" class="event-card value-item" data-event-id="workshop-print">
-              <div class="event-card-meta">
-                <span>3D Printing</span>
-                <span>Feb 14, 2027 (Planned)</span>
-              </div>
-              <h3>Free Community Robotics Workshop: 3D Printing</h3>
-              <p>See how a printer builds a part one layer at a time and learn how to slice a model. Exact time and venue pending.</p>
-              <span class="event-card-hint">View on calendar &amp; options →</span>
-            </button>
-
-            <button type="button" class="event-card value-item" data-event-id="workshop-robotics">
-              <div class="event-card-meta">
-                <span>Motors &amp; Mechanisms</span>
-                <span>Mar 06, 2027 (Planned)</span>
-              </div>
-              <h3>Free Community Robotics Workshop: Robotics</h3>
-              <p>Explore how motors and mechanisms move a robot from drawing to working machine. Exact time and venue pending.</p>
-              <span class="event-card-hint">View on calendar &amp; options →</span>
-            </button>
+            {% else %}<p>No upcoming workshops are scheduled yet. Please check back soon.</p>{% endfor %}
           </div>
 
           <!-- RIGHT: CALENDAR -->
           <div class="calendar-panel" aria-label="Outreach event calendar">
             <div class="calendar-header">
               <button type="button" class="calendar-nav-btn" id="cal-prev" aria-label="Previous month">‹</button>
-              <h3 id="cal-month-label">January 2027</h3>
+              <h3 id="cal-month-label">Events</h3>
               <button type="button" class="calendar-nav-btn" id="cal-next" aria-label="Next month">›</button>
             </div>
             <div class="calendar-weekdays" aria-hidden="true">
               <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
             </div>
             <div class="calendar-days" id="cal-days"></div>
-            <p class="calendar-legend">Highlighted dates mark planned outreach events. Click a highlighted date to open details.</p>
+            <p class="calendar-legend">Highlighted dates mark planned outreach events. Click a highlighted date to open details.</p><p id="workshop-calendar-status" role="status"></p>
           </div>
         </div>
       </div>
@@ -462,49 +339,14 @@
       </div>
 
       <p class="event-dialog-note">
-        Parents and guardians can send the pre-filled email draft from your email app. Please leave out student personal details. Sending an update request does not reserve a spot.
+        Reserve a spot online. We will email you when the event details change.
       </p>
     </div>
   </dialog>
 
   <script>
     (function () {
-      const EVENTS = [
-        {
-          id: "workshop-cad",
-          category: "CAD & 3D Design",
-          title: "Free Community Robotics Workshop: CAD",
-          date: "2027-01-24",
-          displayDate: "January 24, 2027 (Planned)",
-          time: "Pending confirmation",
-          location: "Pending confirmation",
-          level: "Beginner · Age range to be confirmed",
-          description: "Join our student team to explore how a robot part goes from a sketch to a 3D CAD model."
-        },
-        {
-          id: "workshop-print",
-          category: "3D Printing",
-          title: "Free Community Robotics Workshop: 3D Printing",
-          date: "2027-02-14",
-          displayDate: "February 14, 2027 (Planned)",
-          time: "Pending confirmation",
-          location: "Pending confirmation",
-          level: "Beginner · Age range to be confirmed",
-          description: "See how a 3D printer builds a robot part one layer at a time and learn how to inspect layers in a slicer."
-        },
-        {
-          id: "workshop-robotics",
-          category: "Motors & Mechanisms",
-          title: "Free Community Robotics Workshop: Robotics",
-          date: "2027-03-06",
-          displayDate: "March 6, 2027 (Planned)",
-          time: "Pending confirmation",
-          location: "Pending confirmation",
-          level: "Beginner · Age range to be confirmed",
-          description: "Explore how motors, gears, and mechanisms work together to move a competition robot."
-        }
-      ];
-
+      const EVENTS = {{ calendar_events|tojson }};
       const EMAIL_TO = "ftcsurf@gmail.com";
       const monthNames = [
         "January", "February", "March", "April", "May", "June",
@@ -512,20 +354,18 @@
       ];
 
       // Start calendar on the first event's month
-      let currentYear = 2027;
-      let currentMonth = 0; // January
+      const initial = EVENTS.length ? EVENTS[0].date.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
+      let currentYear = initial[0];
+      let currentMonth = initial[1] - 1;
       let selectedEventId = null;
 
       const calMonthLabel = document.getElementById("cal-month-label");
       const calDaysEl = document.getElementById("cal-days");
       const dialog = document.getElementById("event-dialog");
+      if (!calMonthLabel || !calDaysEl || !dialog || !document.getElementById("cal-prev") || !document.getElementById("cal-next")) return;
 
       function getEventById(id) {
         return EVENTS.find((ev) => ev.id === id) || null;
-      }
-
-      function getEventByDateStr(dateStr) {
-        return EVENTS.find((ev) => ev.date === dateStr) || null;
       }
 
       function pad(n) {
@@ -547,7 +387,8 @@
 
         for (let day = 1; day <= daysInMonth; day++) {
           const dateStr = `${currentYear}-${pad(currentMonth + 1)}-${pad(day)}`;
-          const ev = getEventByDateStr(dateStr);
+          const matches = EVENTS.filter(item => item.date === dateStr);
+          const ev = matches[0];
 
           const cell = document.createElement("button");
           cell.type = "button";
@@ -560,7 +401,13 @@
             if (ev.id === selectedEventId) {
               cell.classList.add("is-selected");
             }
-            cell.addEventListener("click", () => selectEvent(ev.id, true));
+            cell.addEventListener("click", () => {
+              if (matches.length === 1) selectEvent(ev.id, true);
+              else {
+                document.getElementById('workshops').scrollIntoView({behavior:'smooth'});
+                document.getElementById('workshop-calendar-status').textContent = 'There are multiple events on this date. Select one from the workshop list.';
+              }
+            });
           } else {
             cell.disabled = true;
             cell.setAttribute("aria-disabled", "true");
@@ -568,14 +415,6 @@
 
           calDaysEl.appendChild(cell);
         }
-      }
-
-      function buildReserveMailto(ev) {
-        const subject = encodeURIComponent(`Reservation Request: ${ev.title}`);
-        const body = encodeURIComponent(
-          `Hello Surf Robotics,\n\nI would like to request a reservation for:\n${ev.title}\nDate: ${ev.displayDate}\n\nNumber of attendees: \n(Please leave out student personal details.)\n`
-        );
-        return `mailto:${EMAIL_TO}?subject=${subject}&body=${body}`;
       }
 
       function buildUpdatesMailto(ev) {
@@ -595,7 +434,7 @@
         document.getElementById("dialog-location").textContent = ev.location;
         document.getElementById("dialog-level").textContent = ev.level;
 
-        document.getElementById("dialog-reserve-btn").href = buildReserveMailto(ev);
+        document.getElementById("dialog-reserve-btn").href = "/workshops/register?event=" + encodeURIComponent(ev.id);
         document.getElementById("dialog-updates-btn").href = buildUpdatesMailto(ev);
 
         if (typeof dialog.showModal === "function") {

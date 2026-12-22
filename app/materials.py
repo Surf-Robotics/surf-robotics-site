@@ -135,6 +135,10 @@ def render_sheet(notice: str = "", can_edit: bool = True) -> str:
 
 def render_form(row: dict | None = None, error: str = "", success: bool = False,
                 editing: bool | None = None, default_email: str = "") -> str:
+    from .page_editor import MATERIALS_COPY, generated_value
+    def text(key):
+        return _escape(generated_value('materials:' + key, MATERIALS_COPY[key]))
+
     record = row or {}
     editing = row is not None if editing is None else editing
     template = render_template("materials-form.html")
@@ -157,31 +161,31 @@ def render_form(row: dict | None = None, error: str = "", success: bool = False,
         for option in urgency_values
     )
     if not urgency:
-        urgency_options = '<option value="" selected disabled>Choose urgency</option>' + urgency_options
+        urgency_options = f'<option value="" selected disabled>{text("choose_urgency")}</option>' + urgency_options
     error_html = f'<p class="materials-form-alert" role="alert">{_escape(error)}</p>' if error else ""
-    success_html = '<p class="materials-form-success" role="status">Your parts request has been saved.</p>' if success else ""
+    success_html = f'<p class="materials-form-success" role="status">{text("success")}</p>' if success else ""
     id_input = f'<input type="hidden" name="id" value="{_escape(record.get("id", ""))}">' if editing else ""
     action = "/update-material" if editing else "/submit-material"
-    submit_label = "Save changes" if editing else "Submit request"
-    edit_status = f'<label>Order status<select name="ordered">{status_options}</select></label>' if editing else ""
-    page_title = "Edit parts request" if editing else "Materials request form"
-    subtitle = "Update the request details." if editing else "Use this form to request parts for the robot or team."
+    submit_label = text('save' if editing else 'submit')
+    edit_status = f'<label>{text("order_status")}<select name="ordered">{status_options}</select></label>' if editing else ""
+    page_title = text('edit_title' if editing else 'request_title')
+    subtitle = text('edit_intro' if editing else 'request_intro')
     content = f'''{error_html}{success_html}
 <form class="materials-form-card" action="{action}" method="post">
   {id_input}
   <div class="materials-form-grid">
-    <label>Name<input name="name" maxlength="120" value="{values["name"]}" required></label>
-    <label>Email<input type="email" name="email" maxlength="254" value="{values["email"]}" autocomplete="email" required></label>
-    <label>Vendor or store<input name="vendor" maxlength="120" value="{values["vendor"]}" list="materials-vendors" required><datalist id="materials-vendors"><option>goBILDA</option><option>REV Robotics</option><option>Amazon</option><option>Other</option></datalist></label>
-    <label>Item link<input type="url" name="link" maxlength="2000" value="{values["link"]}" placeholder="https://" required></label>
-    <label>Specifications<textarea name="specifications" maxlength="1200" rows="3">{values["specifications"]}</textarea></label>
-    <div class="materials-form-grid-two"><label>Quantity<input type="number" name="quantity" min="1" max="99999" value="{values["quantity"]}" required></label>
-      <label>Urgency<select name="urgency" required>{urgency_options}</select></label></div>
-    <label>What will you use this for?<input name="usage" maxlength="240" value="{values["usage"]}" required></label>
-    <label>Comments<textarea name="comments" maxlength="2000" rows="4">{values["comments"]}</textarea></label>
+    <label>{text("name")}<input name="name" maxlength="120" value="{values["name"]}" required></label>
+    <label>{text("email")}<input type="email" name="email" maxlength="254" value="{values["email"]}" autocomplete="email" required></label>
+    <label>{text("vendor")}<input name="vendor" maxlength="120" value="{values["vendor"]}" list="materials-vendors" required><datalist id="materials-vendors"><option>goBILDA</option><option>REV Robotics</option><option>Amazon</option><option>Other</option></datalist></label>
+    <label>{text("link")}<input type="url" name="link" maxlength="2000" value="{values["link"]}" placeholder="https://" required></label>
+    <label>{text("specifications")}<textarea name="specifications" maxlength="1200" rows="3">{values["specifications"]}</textarea></label>
+    <div class="materials-form-grid-two"><label>{text("quantity")}<input type="number" name="quantity" min="1" max="99999" value="{values["quantity"]}" required></label>
+      <label>{text("urgency")}<select name="urgency" required>{urgency_options}</select></label></div>
+    <label>{text("usage")}<input name="usage" maxlength="240" value="{values["usage"]}" required></label>
+    <label>{text("comments")}<textarea name="comments" maxlength="2000" rows="4">{values["comments"]}</textarea></label>
     {edit_status}
   </div>
-  <div class="materials-form-actions"><button type="submit">{submit_label}</button><a class="materials-button" href="/materials">Back to spreadsheet</a><a class="materials-button" href="/team">Back to members</a></div>
+  <div class="materials-form-actions"><button type="submit">{submit_label}</button><a class="materials-button" href="/materials">{text("back_sheet")}</a><a class="materials-button" href="/team">{text("back_team")}</a></div>
 </form>'''
     return (
         template.replace("<!-- MATERIALS_FORM_TITLE -->", page_title)

@@ -10,6 +10,7 @@
   let ending = false;
   let submitting = false;
   try { localStorage.setItem('surf-member-signout', String(Date.now())); } catch (_) { /* Storage is optional. */ }
+  if (!kiosk || !start || !active || !form || !confirmation || !submitButton || !document.querySelector('#scout-enter') || !document.querySelector('#scout-next')) return;
 
   async function end() {
     if (ending) return;

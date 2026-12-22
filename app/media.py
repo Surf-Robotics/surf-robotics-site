@@ -3,9 +3,10 @@ import hashlib
 import os
 import uuid
 from pathlib import Path
-from flask import Blueprint, abort, current_app, g, send_file
+from flask import Blueprint, abort, current_app, g, request, send_file
 from PIL import Image, UnidentifiedImageError
 from .db import get_db
+from .image_optimization import optimized_photo
 
 bp = Blueprint('media', __name__)
 ALLOWED_UPLOAD_TYPES = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp', 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov', 'application/pdf': '.pdf'}
@@ -67,7 +68,12 @@ def save_upload(file):
         os.replace(temporary, destination)
         g.setdefault('new_assets', []).append(destination)
         name = Path(file.filename.replace('\\', '/')).name[:255]
-        get_db().execute('INSERT INTO assets(id,path,name,mime,size,checksum) VALUES(?,?,?,?,?,?)', (ident, relative, name, mime, size, checksum.hexdigest()))
+        checksum = checksum.hexdigest()
+        get_db().execute('INSERT INTO assets(id,path,name,mime,size,checksum) VALUES(?,?,?,?,?,?)', (ident, relative, name, mime, size, checksum))
+        if mime.startswith('image/'):
+            display = optimized_photo(destination, base, {'id': ident, 'mime': mime, 'checksum': checksum})
+            if display != destination:
+                g.new_assets.append(display)
         return {'url': '/media/' + ident, 'name': name, 'type': mime, 'id': ident}
     finally:
         temporary.unlink(missing_ok=True)
@@ -83,6 +89,8 @@ def serve_asset(row):
     path = (directory / row['path']).resolve()
     if directory not in path.parents or not path.is_file():
         abort(404)
+    if row['mime'].startswith('image/') and request.args.get('original') != '1':
+        path = optimized_photo(path, directory, row)
     response = send_file(path, mimetype=row['mime'], conditional=True, download_name=row['name'], as_attachment=row['mime']=='application/pdf')
     response.headers['Cache-Control'] = 'public, max-age=3600' if public else 'private, no-store'
     response.headers['X-Content-Type-Options'] = 'nosniff'

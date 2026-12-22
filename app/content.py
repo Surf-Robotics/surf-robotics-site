@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import uuid
 import urllib.error
 import urllib.request
 from copy import deepcopy
@@ -13,6 +14,7 @@ from flask import Blueprint, abort, current_app, flash, g, redirect, render_temp
 from . import activity, store, showcase, reminders
 from .auth import member_required
 from .db import get_db
+from .image_optimization import cached_photos
 from .media import save_upload
 
 bp=Blueprint('content',__name__)
@@ -72,10 +74,67 @@ def safe_url(value, navigation=False):
     raise ValueError('Use an HTTPS link or a site path beginning with /.')
 
 
+def _photo_link_parts(element):
+    """Split an element into photo and non-photo parts, keeping their order."""
+    for child in list(element.contents):
+        child.extract()
+        name = getattr(child, 'name', None)
+        if name == 'img' or (name == 'picture' and child.find('img')):
+            yield True, child
+        elif name and child.find('img'):
+            for is_photo, part in _photo_link_parts(child):
+                if name == 'a' and is_photo:
+                    yield True, part
+                    continue
+                wrapper = deepcopy(child)
+                wrapper.clear()
+                wrapper.append(part)
+                yield is_photo, wrapper
+        else:
+            yield False, child
+
+
+def _unwrap_photo_links(soup):
+    changed = False
+    created_links = []
+    for link in soup.find_all('a'):
+        if link.find('img'):
+            changed = True
+            parts = list(_photo_link_parts(link))
+            text_link = None
+            for is_photo, part in parts:
+                if is_photo:
+                    text_link = None
+                    link.insert_before(part)
+                else:
+                    if text_link is None:
+                        text_link = deepcopy(link)
+                        text_link.clear()
+                        link.insert_before(text_link)
+                        created_links.append(text_link)
+                    text_link.append(part)
+            link.decompose()
+    for link in created_links:
+        if not link.get_text(strip=True) and not link.find(True):
+            link.unwrap()
+    return changed
+
+
+@bp.app_template_filter('without_photo_links')
+def without_photo_links(value):
+    """Display previously saved photos without making them links."""
+    value = str(value or '')
+    if '<a' not in value.lower() or '<img' not in value.lower():
+        return value
+    soup = BeautifulSoup(value, 'html.parser')
+    return str(soup) if _unwrap_photo_links(soup) else value
+
+
 def clean_html(value):
     soup=BeautifulSoup(value,'html.parser')
     for element in soup.select('script,style,iframe,object,embed,form,input,button,textarea,select'):
         element.decompose()
+    _unwrap_photo_links(soup)
     for tag in soup.find_all(True):
         for attr in ('href','src'):
             if tag.get(attr):
@@ -91,7 +150,9 @@ def assets(): return [dict(row) for row in get_db().execute('SELECT assets.*, (S
 
 @bp.get('/site-editor')
 @member_required
-def dashboard(): return render_template('cms-dashboard.html',page_names=PAGE_NAMES)
+def dashboard():
+    from .page_editor import PAGES
+    return render_template('cms-dashboard.html', page_names=PAGE_NAMES, editable_pages=PAGES)
 
 
 @bp.route('/pages/<slug>/edit',methods=['GET','POST'])
@@ -115,12 +176,17 @@ def edit_page(slug):
     data['blocks']=[]
     indices=list(dict.fromkeys(re.findall(r'block__(\d+)__', ' '.join(form.keys()))))
     if len(indices)>100: raise ValueError('Use no more than 100 sections.')
+    block_ids = set()
     for index in indices:
         prefix='block__'+index+'__'
         body=form.get(prefix+'body','')
         title=form.get(prefix+'title','').strip()
         if len(body)>100000 or len(title)>200: raise ValueError('A section is too long.')
-        block={'title':title,'body':clean_html(body),'tone':'sand' if form.get(prefix+'tone')=='sand' else 'default','media':[]}
+        block_id = form.get(prefix+'id', '')
+        if not re.fullmatch(r'[a-f0-9]{32}', block_id) or block_id in block_ids:
+            block_id = uuid.uuid4().hex
+        block_ids.add(block_id)
+        block={'id':block_id,'title':title,'body':clean_html(body),'tone':'sand' if form.get(prefix+'tone')=='sand' else 'default','media':[]}
         ident=form.get(prefix+'asset','')
         if ident:
             asset=get_db().execute('SELECT * FROM assets WHERE id=?',(ident,)).fetchone()
@@ -182,6 +248,34 @@ def forms_settings():
             if len(value)>2000: raise ValueError('Form text is too long.')
             form[key]=value
         if not form['title']: raise ValueError('Each form needs a title.')
+        if request.form.get('questions_present__' + kind) == '1':
+            pattern = re.compile(r'^question__' + re.escape(kind) + r'__(\d+)__label$')
+            indices = [match.group(1) for name in request.form for match in [pattern.fullmatch(name)] if match]
+            if len(indices) > 30:
+                raise ValueError('Use no more than 30 questions per form.')
+            questions, used = [], set()
+            for index in indices:
+                prefix = f'question__{kind}__{index}__'
+                name = request.form.get(prefix + 'name', '').strip() or 'q_' + uuid.uuid4().hex[:12]
+                label = request.form.get(prefix + 'label', '').strip()
+                typ = request.form.get(prefix + 'type', '')
+                if (not re.fullmatch(r'[a-z][a-z0-9_]{0,49}', name) or name in {'website', 'kind', 'csrf_token'}
+                        or name in used or not label or len(label) > 200
+                        or typ not in {'text', 'email', 'textarea', 'checkbox', 'radio'}):
+                    raise ValueError('Check each question label, type, and unique identifier.')
+                used.add(name)
+                question = {'name': name, 'label': label, 'type': typ, 'required': request.form.get(prefix + 'required') == '1'}
+                if typ in {'checkbox', 'radio'}:
+                    options = [value.strip() for value in request.form.get(prefix + 'options', '').splitlines() if value.strip()]
+                    if not options or len(options) > 30 or len(set(options)) != len(options) or any(len(value) > 200 for value in options):
+                        raise ValueError('Choice questions need up to 30 distinct options of 200 characters or fewer.')
+                    question['options'] = options
+                questions.append(question)
+            if any(name + '_other' in used for name in used):
+                raise ValueError('Question identifiers cannot conflict with an Other answer.')
+            if not any(q['type'] == 'email' and q['required'] for q in questions):
+                raise ValueError('Keep a required email question so the team can reply.')
+            form['questions'] = questions
     note=request.form.get('response_note','').strip()
     if not note or len(note)>2000: raise ValueError('Enter a response message of up to 2,000 characters.')
     store.set_setting('forms',forms)
@@ -215,6 +309,7 @@ def delete_asset():
     db.execute('DELETE FROM assets WHERE id=?',(ident,))
     activity.record('media_deleted', row['name'])
     g.setdefault('delete_after_commit',[]).append(Path(current_app.config['DATA_DIR'])/row['path'])
+    g.delete_after_commit.extend(cached_photos(current_app.config['DATA_DIR'], ident))
     flash('Unused media deleted.')
     return redirect('/media-library')
 

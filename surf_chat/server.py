@@ -245,6 +245,8 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
         if website_app is not None and not website_app.testing:
             from app.reminders import scheduler as reminder_scheduler
             workers.append(asyncio.create_task(reminder_scheduler(website_app)))
+            from app.workshops import scheduler as workshop_mail_scheduler
+            workers.append(asyncio.create_task(workshop_mail_scheduler(website_app)))
         try:
             yield
         finally:
@@ -255,7 +257,7 @@ def create_app(data_dir: str | Path | None = None, member_database: str | Path |
                     await worker
 
     app = FastAPI(title="Surf Robotics Members Chat", docs_url=None, redoc_url=None, openapi_url=None,
-                  lifespan=lifespan if not base_path else None)
+                  lifespan=lifespan if not base_path or website_app is not None else None)
     asset_version = hashlib.sha256(b"".join(path.read_bytes() for path in sorted(STATIC_DIR.rglob("*")) if path.is_file())).hexdigest()[:12]
     app.state.db_path = db_path
     app.state.uploads_path = uploads

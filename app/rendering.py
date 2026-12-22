@@ -82,6 +82,10 @@ def _safe_page_url(value: str) -> str:
     return ""
 
 def _render_home_page() -> bytes:
+    from .page_editor import HOME_COPY, generated_value
+    def text(key):
+        return _escape(generated_value('home:' + key, HOME_COPY[key]))
+
     data = _load_home_data()
     season = _load_season_data()
     robots = _load_robots()
@@ -190,17 +194,33 @@ def _render_home_page() -> bytes:
         full_years = str(season.get("season_full", "2026-2027")).split("-")
     season_title = "<br>".join(_escape(part.strip()) for part in full_years)
     game_name = _escape(str(season.get("game_name", "")))
-    season_teaser = f'<section class="section season-teaser"><div class="container season-teaser-inner"><div class="season-teaser-text"><p class="section-eyebrow">Current Season</p><h2 class="section-title">{season_title}<br>{game_name}</h2><p>{_escape(str(data.get("season_teaser_description", ""))).replace(chr(10), "<br>")}</p></div></div></section>'
+    season_teaser = f'<section class="section season-teaser"><div class="container season-teaser-inner"><div class="season-teaser-text"><p class="section-eyebrow">{text("current_season")}</p><h2 class="section-title">{season_title}<br>{game_name}</h2><p>{_escape(str(data.get("season_teaser_description", ""))).replace(chr(10), "<br>")}</p></div></div></section>'
     page = _replace_dynamic_region(page, "HOME_SEASON", season_teaser)
 
-    video_id = str(data.get("kickoff_video_id", "")).strip()
-    safe_video_id = video_id if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) else ""
-    updates_title = _escape(str(data.get("kickoff_video_title", "")))
-    video_html = f'''<section class="section blog-teaser"><div class="container">
-      <div class="blog-teaser-header"><div><p class="section-eyebrow">{_escape(str(data.get("latest_updates_eyebrow", "Latest Updates")))}</p><h2 class="section-title-sm">{updates_title}</h2></div></div>
-      <div class="kickoff-video" id="kickoffVideo" data-video-id="{_escape(safe_video_id)}" data-video-title="{updates_title}"><button class="kickoff-play" id="kickoffPlay" type="button" aria-label="Play {_escape(updates_title or "video")}"><span class="kickoff-play-icon" aria-hidden="true">▶</span><span>Play video</span></button></div>
-    </div></section>''' if safe_video_id else ""
-    page = _replace_dynamic_region(page, "HOME_UPDATES", video_html)
+    rows = get_db().execute("SELECT payload FROM posts WHERE status='published' ORDER BY date DESC, position, id LIMIT 3").fetchall()
+    cards = []
+    for row in rows:
+        post = json.loads(row['payload'])
+        post_id = re.sub(r'[^a-zA-Z0-9_-]', '', str(post.get('id', '')))
+        if not post_id:
+            continue
+        date_value = str(post.get('date', ''))
+        try:
+            date_label = _display_date(date_value) if date_value else ''
+        except ValueError:
+            date_label = ''
+        meta = ' ? '.join(filter(None, [str(post.get('category', '')), date_label]))
+        cards.append(f'''<article class="home-update-card"><p class="home-update-meta">{_escape(meta)}</p>
+          <h3>{_escape(str(post.get('title', 'Untitled')))}</h3>
+          <p>{_escape(str(post.get('excerpt', '')))}</p>
+          <a href="/blog#post-{_escape(post_id)}">{text("read_post")} <span aria-hidden="true">&rarr;</span></a></article>''')
+    empty_updates = '<p>' + text('no_posts') + '</p>'
+    updates = f'''<section class="section blog-teaser" aria-labelledby="home-updates-title"><div class="container">
+      <div class="blog-teaser-header"><div><p class="section-eyebrow">{_escape(str(data.get('latest_updates_eyebrow') or 'Latest Updates'))}</p><h2 class="section-title-sm" id="home-updates-title">{text("updates_title")}</h2></div>
+      <a class="btn btn-primary" href="/blog">{text("view_posts")}</a></div>
+      {('<div class="home-updates-grid">' + ''.join(cards) + '</div>') if cards else empty_updates}
+    </div></section>'''
+    page = _replace_dynamic_region(page, "HOME_UPDATES", updates)
     return page.encode("utf-8")
 
 def _render_about_page() -> bytes:
@@ -378,9 +398,9 @@ def _render_home_editor(message: str = "", error: str = "") -> str:
     <p class="site-editor-help">The season name and game are read from the season editor so they update together.</p>
     {_site_editor_field('season_teaser_description', 'Description', value('season_teaser_description'), 'textarea', 1000)}
   </section>
-  <section class="site-editor-panel"><h2>Kickoff video</h2>
-    <div class="site-editor-two-col">{_site_editor_field('latest_updates_eyebrow', 'Small heading', value('latest_updates_eyebrow'), limit=120)}{_site_editor_field('kickoff_video_title', 'Video title', value('kickoff_video_title'), limit=160)}</div>
-    {_site_editor_field('kickoff_video_id', 'YouTube video ID (11 characters; blank hides this section)', value('kickoff_video_id'), limit=11)}
+  <section class="site-editor-panel"><h2>Latest updates</h2>
+    <p class="site-editor-help">The latest published blog posts appear automatically on the home page.</p>
+    {_site_editor_field('latest_updates_eyebrow', 'Small heading', value('latest_updates_eyebrow'), limit=120)}
   </section>
   <div class="site-editor-actions"><button type="submit">Save home page</button><a class="site-editor-button" href="/">View home page</a></div>
 </form>'''
@@ -454,6 +474,10 @@ def _render_about_editor(message: str = "", error: str = "") -> str:
     return template.replace("<!-- SITE_EDITOR_CONTENT -->", content, 1)
 
 def _render_post(post: dict, comments=()) -> str:
+    from .page_editor import BLOG_COPY, generated_value
+    def text(key):
+        return _escape(generated_value('blog:' + key, BLOG_COPY[key]))
+
     title = _escape(str(post.get("title", "")))
     category = _escape(str(post.get("category", "Team News")))
     category_value = category.lower()
@@ -477,8 +501,8 @@ def _render_post(post: dict, comments=()) -> str:
         details = f"""
             <details class="blog-details">
               <summary>
-                <span class="label-open">Read more</span>
-                <span class="label-close">Read less</span>
+                <span class="label-open">{text("read_more")}</span>
+                <span class="label-close">{text("read_less")}</span>
               </summary>
               {_paragraphs(body)}
             </details>"""
@@ -534,15 +558,16 @@ def _render_post(post: dict, comments=()) -> str:
         )
     comment_count = len(comment_rows)
     comments_label = f'{comment_count} comment' + ('' if comment_count == 1 else 's')
+    no_comments = '<p class="blog-no-comments">' + text('no_comments') + '</p>'
     comments_html = f'''<details class="blog-comments">
-      <summary><span class="blog-comments-show">Show more</span><span class="blog-comments-hide">Show less</span><small>{comments_label}</small></summary>
+      <summary><span class="blog-comments-show">{text("show_more")}</span><span class="blog-comments-hide">{text("show_less")}</span><small>{comments_label}</small></summary>
       <div class="blog-comments-content">
-      {('<ol class="blog-comment-list">' + ''.join(comment_rows) + '</ol>') if comment_rows else '<p class="blog-no-comments">No comments yet.</p>'}
+      {('<ol class="blog-comment-list">' + ''.join(comment_rows) + '</ol>') if comment_rows else no_comments}
       <form action="/blog/comment" method="post" class="blog-comment-form">
         <input type="hidden" name="post_id" value="{_escape(post_id)}">
         <div class="blog-comment-honeypot" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <label class="blog-comment-name">Name (optional)<input name="name" maxlength="60" autocomplete="name"></label>
-        <div class="blog-comment-compose"><label>Comment<textarea name="comment" minlength="2" maxlength="1200" rows="1" required></textarea></label><button type="submit">Submit</button></div>
+        <label class="blog-comment-name">{text("name")}<input name="name" maxlength="60" autocomplete="name"></label>
+        <div class="blog-comment-compose"><label>{text("comment")}<textarea name="comment" minlength="2" maxlength="1200" rows="1" required></textarea></label><button type="submit">{text("submit")}</button></div>
       </form>
       </div>
     </details>'''
@@ -693,6 +718,10 @@ def _render_robot_page() -> bytes:
     return render_template("robot.html", page_meta=store.page("robot"), robots=robots).encode("utf-8")
 
 def _render_season_page() -> bytes:
+    from .page_editor import SEASON_COPY, generated_value
+    def text(key):
+        return _escape(generated_value('season:' + key, SEASON_COPY[key]))
+
     page = render_template("season.html")
     data = _load_season_data()
     short = str(data.get("season_short", "2026–27")).strip() or "2026–27"
@@ -717,10 +746,10 @@ def _render_season_page() -> bytes:
                 continue
             timeline.append(
                 f'<div class="tl-item"><div class="tl-marker">{index:02d}</div>'
-                f'<div class="tl-content"><h4>{title or "Team update"}</h4>'
+                f'<div class="tl-content"><h4>{title or text("team_update")}</h4>'
                 f'<span class="tl-date">{entry_date}</span>{description}</div></div>'
             )
-    timeline_html = "".join(timeline) or '<p class="season-empty">Design updates will be added soon.</p>'
+    timeline_html = "".join(timeline) or '<p class="season-empty">' + text('no_design') + '</p>'
 
     records = data.get("competition_records", [])
     record_cards = []
@@ -736,7 +765,7 @@ def _render_season_page() -> bytes:
             event_date_html = f"<time>{event_date}</time>" if event_date else ""
             details = "".join(
                 f'<p class="season-result-detail">{label}: {value}</p>'
-                for label, value in (("Result", result), ("Record", record_text), ("Awards", awards))
+                for label, value in ((text('result'), result), (text('record'), record_text), (text('awards'), awards))
                 if value
             )
             record_cards.append(
@@ -749,7 +778,7 @@ def _render_season_page() -> bytes:
     if record_html:
         competition_html = f'<div class="season-results-grid">{record_html}</div>{competition_note}'
     else:
-        competition_html = competition_note or '<p class="season-empty">Competition results will be posted here.</p>'
+        competition_html = competition_note or '<p class="season-empty">' + text('no_results') + '</p>'
 
     notebook_title = _escape(str(data.get("notebook_title", "Engineering Notebook")))
     notebook_description = _paragraphs(str(data.get("notebook_description", "")))
@@ -766,26 +795,26 @@ def _render_season_page() -> bytes:
     game_suffix = f" — {_escape(game_name)}" if game_name else ""
     content = f'''<section class="section">
   <div class="container season-content-block">
-    <div class="two-col-text"><p class="section-eyebrow">The Challenge</p>
-      <h2 class="section-title-sm">{_escape(short)} FTC Game{game_suffix}</h2>
-      {game_description}<a class="btn btn-primary" href="/robot">View our robots</a>
+    <div class="two-col-text"><p class="section-eyebrow">{text("challenge")}</p>
+      <h2 class="section-title-sm">{_escape(short)} {text("game")}{game_suffix}</h2>
+      {game_description}<a class="btn btn-primary" href="/robot">{text("view_robots")}</a>
     </div>
   </div>
 </section>
 <section class="section">
   <div class="container">
-    <p class="section-eyebrow">How We Got Here</p><h2 class="section-title-sm">{_escape(design_title)}</h2>
+    <p class="section-eyebrow">{text("design_history")}</p><h2 class="section-title-sm">{_escape(design_title)}</h2>
     {design_intro}<div class="timeline">{timeline_html}</div>
   </div>
 </section>
 <section class="section section-sand">
-  <div class="container"><p class="section-eyebrow">Season Record</p>
-    <h2 class="section-title-sm">Competition Results</h2>{competition_html}
+  <div class="container"><p class="section-eyebrow">{text("record_heading")}</p>
+    <h2 class="section-title-sm">{text("results_heading")}</h2>{competition_html}
   </div>
 </section>
 <section class="section">
   <div class="container cta-block"><div class="cta-inner">
-    <p class="section-eyebrow">Documentation</p><h2 class="section-title-sm">{notebook_title}</h2>
+    <p class="section-eyebrow">{text("documentation")}</p><h2 class="section-title-sm">{notebook_title}</h2>
     {notebook_description}{notebook_button}
   </div></div>
 </section>'''
@@ -1128,10 +1157,14 @@ def _render_editor(selected_id: str = "", message: str = "", error: str = "",
 
 def _render_outreach_form(kind: str, values: dict[str, list[str]] | None = None,
                           error: str = "", success: bool = False) -> str:
+    from .page_editor import OUTREACH_COPY, generated_value
+    def text(key):
+        return _escape(generated_value('outreach:' + key, OUTREACH_COPY[key]))
+
     config = FORMS[kind]
     values = values or {}
     if success:
-        content = '<div class="outreach-form-card"><h2>Thank you!</h2><p>Your response has been sent to the SURF Robotics team.</p><a class="btn btn-primary" href="/outreach">Back to outreach</a></div>'
+        content = f'<div class="outreach-form-card"><h2>{text("thanks")}</h2><p>{text("sent")}</p><a class="btn btn-primary" href="/outreach">{text("back")}</a></div>'
     else:
         fields = []
         for question in config["questions"]:
@@ -1146,7 +1179,7 @@ def _render_outreach_form(kind: str, values: dict[str, list[str]] | None = None,
                 )
                 other = ""
                 if "Other" in question["options"]:
-                    other = f'<label for="{name}-other">If other, please specify<input id="{name}-other" name="{name}_other" maxlength="200" value="{_escape(values.get(name + "_other", [""])[0])}"></label>'
+                    other = f'<label for="{name}-other">{text("other")}<input id="{name}-other" name="{name}_other" maxlength="200" value="{_escape(values.get(name + "_other", [""])[0])}"></label>'
                 fields.append(f'<fieldset class="outreach-field"><legend>{label}{required}</legend><div class="outreach-choices">{choices}</div>{other}</fieldset>')
             elif question["type"] == "textarea":
                 fields.append(f'<div class="outreach-field"><label for="{name}">{label}{required}</label><textarea id="{name}" name="{name}" maxlength="4000" rows="5" {"required" if question["required"] else ""}>{_escape(selected[0] if selected else "")}</textarea></div>')
@@ -1154,15 +1187,15 @@ def _render_outreach_form(kind: str, values: dict[str, list[str]] | None = None,
                 fields.append(f'<div class="outreach-field"><label for="{name}">{label}{required}</label><input id="{name}" name="{name}" type="{question["type"]}" maxlength="200" value="{_escape(selected[0] if selected else "")}" {"required" if question["required"] else ""}></div>')
         note = ""
         if "note" in config:
-            note = f'<p class="outreach-note">{_escape(config["note"])} <a href="/outreach/join">Team Application</a></p>'
+            note = f'<p class="outreach-note">{_escape(config["note"])} <a href="/outreach/join">{text("application")}</a></p>'
         alert = f'<p class="outreach-status" role="alert">{_escape(error)}</p>' if error else ""
         content = f'''{alert}<form class="outreach-form-card" action="/submit-outreach" method="post">
           <input type="hidden" name="kind" value="{kind}">
           <input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-10000px" value="">
-          <p>Fields marked * are required.</p>
+          <p>{text("required")}</p>
           {"".join(fields)}
           {note}
-          <button type="submit">Send response</button>
+          <button type="submit">{text("send")}</button>
           <p class="outreach-note">{_escape(store.setting('response_note', RESPONSE_NOTE))}</p>
         </form>'''
     return (render_template("outreach-form.html")

@@ -35,7 +35,7 @@
   {% if gallery %}
   <div class="gallery-preview">
     {% for image in gallery[:4] %}
-    <a href="/live-media#gallery"><img src="{{ image.url }}" loading="lazy" alt="{{ image.title }}"><span>{{ image.title }}</span></a>
+    <figure class="gallery-photo"><img src="{{ image.url }}" loading="lazy" alt="{{ image.title }}"><figcaption><a href="/live-media#gallery">{{ image.title }}</a></figcaption></figure>
     {% endfor %}
   </div>
   <a class="show-more" href="/live-media#gallery">Photo gallery</a>

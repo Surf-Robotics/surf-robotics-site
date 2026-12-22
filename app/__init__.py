@@ -22,6 +22,7 @@ def create_app(config=None):
     app.config.update(DATA_DIR=os.environ.get('SURF_DATA_DIR', str(ROOT / 'data')),
         MAX_CONTENT_LENGTH=101 * 1024 * 1024, MAX_MEDIA_BYTES=100 * 1024 * 1024,
         MAX_FORM_MEMORY_SIZE=1024 * 1024, MAX_FORM_PARTS=2000,
+        SURF_PUBLIC_URL=os.environ.get('SURF_PUBLIC_URL', 'https://www.surfbots.org'),
         GOOGLE_CLIENT_ID=os.environ.get('GOOGLE_CLIENT_ID', ''),
         GOOGLE_REDIRECT_URI=os.environ.get('GOOGLE_REDIRECT_URI', 'https://www.surfbots.org/auth/google/callback'),
         SESSION_COOKIE_NAME='surf_session', SESSION_COOKIE_HTTPONLY=True,
@@ -64,7 +65,7 @@ def create_app(config=None):
                 return
             g.write_lock = db.storage_lock()
             g.write_lock.acquire()
-            if request.endpoint in {'site.login', 'admin_panel.login'} or (request.endpoint == 'admin_panel.legacy_accounts' and request.form.get('action') == 'admin_login'):
+            if request.endpoint in {'site.login', 'admin_panel.login', 'workshops.signup', 'workshops.password'} or (request.endpoint == 'admin_panel.legacy_accounts' and request.form.get('action') == 'admin_login'):
                 auth.throttle_login()
             db.get_db().execute('BEGIN IMMEDIATE')
             auth.load_principals()
@@ -86,6 +87,7 @@ def create_app(config=None):
             hidden = f'<input type="hidden" name="csrf_token" value="{token}">'
             body = response.get_data(as_text=True)
             body = re.sub(r'(<form\b[^>]*\bmethod=[\"\x27]post[\"\x27][^>]*>)', lambda m: m[0] + hidden, body, flags=re.I)
+            body = page_editor.apply_layout(body)
             response.set_data(body)
         if request.endpoint == 'site.google_callback' and not any(
                 cookie.startswith('surf_google_nonce=') for cookie in response.headers.getlist('Set-Cookie')):
@@ -94,7 +96,7 @@ def create_app(config=None):
         if request.endpoint == 'site.google_callback':
             response.delete_cookie('surf_remember_device', path='/auth/google/callback', secure=True, samesite='None')
             response.delete_cookie('surf_desktop_google', path='/auth/google/callback', secure=True, httponly=True, samesite='None')
-        if request.path.startswith(('/api/', '/preview/', '/admin', '/auth/', '/live-media')) or g.get('user') or g.get('admin'):
+        if request.path.startswith(('/api/', '/preview/', '/admin', '/auth/', '/live-media')) or request.path.startswith('/workshops/') or g.get('user') or g.get('workshop_user') or g.get('admin'):
             response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'same-origin'
@@ -149,16 +151,19 @@ def create_app(config=None):
     def http_error(error):
         if request.path.startswith('/api/') or request.endpoint in {'desktop_auth.start', 'desktop_auth.exchange'}:
             return {'error': error.description}, error.code
+        g.page_editor_force = 'error'
         return render_template('error.html', title=str(error.code), message=error.description), error.code
 
     @app.errorhandler(ValueError)
     def invalid_value(error):
         if request.path.startswith('/api/'):
             return {'error': str(error)}, 400
+        g.page_editor_force = 'error'
         return render_template('error.html', title='Could not save', message=str(error)), 400
 
-    from . import routes, reminders, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth, scouting
-    for blueprint in (routes.bp, reminders.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp, scouting.bp):
+    from . import routes, reminders, edit_actions, media, content, whiteboard, commands, admin, downloads, desktop_auth, scouting, workshops, page_editor
+    page_editor.init_app(app)
+    for blueprint in (routes.bp, reminders.bp, edit_actions.bp, media.bp, content.bp, whiteboard.bp, admin.bp, downloads.bp, desktop_auth.bp, scouting.bp, workshops.bp, page_editor.bp):
         app.register_blueprint(blueprint)
     commands.register(app)
     return app

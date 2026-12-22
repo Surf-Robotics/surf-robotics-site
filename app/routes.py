@@ -324,7 +324,8 @@ def render_outreach(page):
     from .content import outreach_layout
     if page and outreach_layout(page) == 'custom':
         return render_template('content-page.html', page=page, member_page=False)
-    return render_template('outreach.html', outreach_programs=True, outreach_hours=showcase.outreach_hours())
+    from . import workshops
+    return render_template('outreach.html', outreach_programs=True, outreach_hours=showcase.outreach_hours(), workshop_events=workshops.events(), calendar_events=workshops.public_events())
 
 
 @bp.get('/outreach')
@@ -339,7 +340,9 @@ def outreach():
 @bp.get('/members')
 @bp.get('/members.html')
 def members():
-    if not g.user: return login_page()
+    if not g.user:
+        if g.workshop_user: return redirect('/workshops/account')
+        return login_page()
     page = store.page('team')
     if not auth.has_full_member_access(g.user):
         basic_sections = {'materials request form', 'parts spreadsheet', 'blog editor', 'edit blog posts', 'outreach responses', 'whiteboard'}
@@ -440,6 +443,9 @@ def login_page(error=''):
 def login():
     if auth.login_member(request.form.get('email',''), request.form.get('password',''), request.form.get('remember_device') == 'on'):
         return redirect('/team')
+    from . import workshops
+    if workshops.login(request.form.get('email',''), request.form.get('password',''), request.form.get('remember_device') == 'on'):
+        return redirect('/team')
     return login_page('Email or password was incorrect. Please try again.'), 401
 
 
@@ -468,6 +474,17 @@ def google_callback():
         return render_template('error.html', title='Forbidden', message='Google could not verify this member account.'), 403
     email_hash = hashlib.sha256(email.encode('utf-8')).hexdigest()
     user = get_db().execute('SELECT * FROM users WHERE lower(email)=? OR email_hash=?', (email, email_hash)).fetchone()
+    if not user:
+        account = get_db().execute('SELECT * FROM workshop_accounts WHERE email_hash=?', (email_hash,)).fetchone()
+        if account and not request.cookies.get('surf_desktop_google'):
+            session.clear()
+            session.permanent = True
+            session['workshop_user_id'] = account['id']
+            session['workshop_user_version'] = account['session_version']
+            session['auth_method'] = 'google'
+            if request.cookies.get('surf_remember_device') == '1':
+                session['remember_device'] = True
+            return redirect('/team')
     if not user or user['disabled']:
         return render_template('error.html', title='Forbidden', message='This Google account is not registered as a Surf Robotics member.'), 403
     from .desktop_auth import verified_google_request

@@ -10,7 +10,7 @@
   const months = 'January February March April May June July August September October November December'.split(' ');
   const weekdays = {Monday:'一', Tuesday:'二', Wednesday:'三', Thursday:'四', Friday:'五', Saturday:'六', Sunday:'日'};
   const original = new WeakMap();
-  const skip = 'script,style,textarea,pre,code,[translate="no"],[contenteditable],option:not([value]),.comment-body,.blog-comment p,.blog-comment-meta strong';
+  const skip = 'script,style,pre,code,[translate="no"],[contenteditable],option:not([value]),.comment-body,.blog-comment p,.blog-comment-meta strong';
   const attributes = ['placeholder', 'aria-label', 'title', 'alt'];
 
   function lookup(text) {
@@ -18,8 +18,18 @@
     if (/^ZIP · [\d.]+ MB · Confirmation before download$/.test(text)) {
       return text.replace('Confirmation before download', '下载前需确认');
     }
-    const event = text.match(/^(Free Community Robotics Workshop: .+) on (.+)$/);
+    const event = text.match(/^(.+) on (.+)$/);
     if (event && dictionary.has(event[1])) return dictionary.get(event[1]) + '，' + (lookup(event[2]) || event[2]);
+    const isoDate = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (isoDate) return isoDate[1] + '年' + Number(isoDate[2]) + '月' + Number(isoDate[3]) + '日';
+    const option = text.match(/^(\d{4}-\d{2}-\d{2}) — (.+)$/);
+    if (option) return lookup(option[1]) + ' — ' + (lookup(option[2]) || option[2]);
+    const day = text.match(/^(\d{4}-\d{2}-\d{2}): (\d+) workshops?$/);
+    if (day) return lookup(day[1]) + '：' + day[2] + ' 场工作坊';
+    const selected = text.match(/^Selected (.+) on (\d{4}-\d{2}-\d{2})\.$/);
+    if (selected) return '已选择 ' + lookup(selected[2]) + '的' + (lookup(selected[1]) || selected[1]) + '。';
+    const multiple = text.match(/^Choose one of the (\d+) workshops on (\d{4}-\d{2}-\d{2})\.$/);
+    if (multiple) return '请选择 ' + lookup(multiple[2]) + '的 ' + multiple[1] + ' 场工作坊之一。';
     const count = text.match(/^(\d+) (posts? found|comments?)$/);
     if (count) return count[2].startsWith('post') ? '找到 ' + count[1] + ' 篇博文' : count[1] + ' 条评论';
     const date = text.match(/^(?:(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), )?([A-Za-z]+) (?:(\d{1,2}), )?(\d{4})( \(Planned\))?$/);
@@ -36,7 +46,7 @@
 
   function translate(node) {
     const element = node.ownerElement || node.parentElement;
-    if (!element || element.closest(skip)) return;
+    if (!element || element.closest(skip) || (node.nodeType === Node.TEXT_NODE && element.closest('textarea'))) return;
     const value = node.nodeValue;
     const saved = original.get(node);
     if (language === 'en') {
@@ -77,7 +87,7 @@
       } else record.addedNodes.forEach(walk);
     }
   });
-  const publicPage = document.body.classList.contains('public-site');
+  const publicPage = document.body.classList.contains('public-site') || document.body.classList.contains('translation-page');
   function render() {
     observer.disconnect();
     document.documentElement.lang = language;

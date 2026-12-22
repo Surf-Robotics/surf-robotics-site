@@ -2,6 +2,7 @@
 {% block title %}Edit {{ name }}{% endblock %}
 {% macro section(index, block) %}
 <section class="cms-panel" data-entry-index="{{ index }}"><div class="cms-actions"><strong>Page section</strong><button type="button" data-move="up">Move up</button><button type="button" data-move="down">Move down</button><button type="button" data-remove-entry>Remove section</button></div>
+<input type="hidden" name="block__{{ index }}__id" value="{{ block.id|default('') }}">
 <label>Heading<input name="block__{{ index }}__title" value="{{ block.title }}" maxlength="200"></label>
 <label>Background<select name="block__{{ index }}__tone"><option value="default">Default</option><option value="sand" {% if block.tone=='sand' %}selected{% endif %}>Sand</option></select></label>
 <div class="cms-toolbar"><button type="button" data-format="bold">Bold</button><button type="button" data-format="italic">Italic</button><button type="button" data-format="insertUnorderedList">List</button><button type="button" data-format="createLink">Link</button></div>

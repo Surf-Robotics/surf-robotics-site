@@ -1,2 +1,28 @@
-{% extends 'base.html' %}{% block title %}Outreach form text{% endblock %}
-{% block content %}<main class="container cms-wrap"><h1>Outreach form text</h1><p><a href="/site-editor">Back to website editor</a></p><form method="post" class="cms-form">{% for kind,form in forms.items() %}<section class="cms-panel"><h2>{{ form.title }}</h2>{% for key,label in [('title','Title'),('subtitle','Introduction'),('note','Additional note')] %}<label>{{ label }}<textarea name="{{ kind }}__{{ key }}" maxlength="2000">{{ form.get(key,'') }}</textarea></label>{% endfor %}</section>{% endfor %}<label>Response message shown on every form<textarea name="response_note" maxlength="2000" required>{{ note }}</textarea></label><button type="submit">Save form text</button></form></main>{% endblock %}
+{% extends 'base.html' %}{% block title %}Outreach forms{% endblock %}
+{% macro question(kind, index, item) %}
+<fieldset class="cms-panel" data-entry-index="{{ index }}">
+  <input type="hidden" name="question__{{ kind }}__{{ index }}__name" value="{{ item.name|default('') }}">
+  <div class="cms-actions"><strong>Question</strong><button type="button" data-move="up">Move up</button><button type="button" data-move="down">Move down</button><button type="button" data-remove-entry>Remove question</button></div>
+  <label>Question text<input name="question__{{ kind }}__{{ index }}__label" maxlength="200" value="{{ item.label|default('') }}" required></label>
+  <label>Answer type<select name="question__{{ kind }}__{{ index }}__type">{% for value,label in [('text','Short text'),('email','Email'),('textarea','Long text'),('checkbox','Multiple choices'),('radio','Single choice')] %}<option value="{{ value }}" {% if item.type|default('text') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Choice options, one per line<textarea name="question__{{ kind }}__{{ index }}__options" rows="3">{{ item.options|default([])|join('\n') }}</textarea></label>
+  <label><input type="checkbox" name="question__{{ kind }}__{{ index }}__required" value="1" {% if item.required|default(false) %}checked{% endif %}> Required</label>
+</fieldset>
+{% endmacro %}
+{% block content %}
+<main class="container cms-wrap"><h1>Outreach forms</h1><p><a href="/site-editor">Back to website editor</a></p>
+<form method="post" class="cms-form" id="cmsForm">
+  {% for kind,form in forms.items() %}
+  <section class="cms-panel"><h2>{{ form.title }}</h2>
+    {% for key,label in [('title','Title'),('subtitle','Introduction'),('note','Additional note')] %}<label>{{ label }}<textarea name="{{ kind }}__{{ key }}" maxlength="2000">{{ form.get(key,'') }}</textarea></label>{% endfor %}
+    <input type="hidden" name="questions_present__{{ kind }}" value="1">
+    <h3>Questions</h3><p>Keep a required email question so the team can reply.</p>
+    <div id="questions-{{ kind }}">{% for item in form.questions %}{{ question(kind, loop.index0, item) }}{% endfor %}</div>
+    <button type="button" data-add-row="questions-{{ kind }}" data-row-template="question-template-{{ kind }}">Add question</button>
+    <template id="question-template-{{ kind }}">{{ question(kind, '__INDEX__', {}) }}</template>
+  </section>
+  {% endfor %}
+  <label>Response message shown on every form<textarea name="response_note" maxlength="2000" required>{{ note }}</textarea></label><button type="submit">Save forms</button>
+</form></main>
+{% endblock %}
+{% block scripts %}<script src="/static/site-content-editor.js"></script><script src="/static/cms.js"></script>{% endblock %}

@@ -1,0 +1,122 @@
+    .calendar-panel {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      padding: 1.25rem;
+      position: sticky;
+      top: 1.5rem;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-header h2,
+    .calendar-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .calendar-nav-btn {
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .calendar-nav-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+    }
+
+    .calendar-weekdays span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.65;
+      padding-bottom: 0.35rem;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      font: inherit;
+      font-size: 0.9rem;
+      position: relative;
+    }
+
+    .cal-day.is-empty {
+      visibility: hidden;
+    }
+
+    .cal-day.has-event {
+      background: rgba(13, 115, 119, 0.1);
+      color: #0d7377;
+      font-weight: 700;
+      cursor: pointer;
+      border-color: rgba(13, 115, 119, 0.25);
+    }
+
+    .cal-day.has-event::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0d7377;
+      position: absolute;
+      bottom: 6px;
+    }
+
+    .cal-day.is-selected {
+      background: #0d7377;
+      color: #ffffff;
+      border-color: #0d7377;
+    }
+
+    .cal-day.is-selected::after {
+      background: #ffffff;
+    }
+
+    .calendar-legend {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+
+.workshop-shell { max-width:1080px; margin:0 auto; padding:40px 20px 70px; }
+.workshop-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; margin-top:24px; }
+.workshop-panel { background:#fff; border:1px solid #d8e4e4; border-radius:18px; padding:clamp(20px,3vw,32px); box-shadow:var(--shadow-sm); }
+.workshop-form { display:grid; gap:16px; margin-top:20px; }
+.workshop-form label { display:grid; gap:6px; font-weight:700; }
+.workshop-form input, .workshop-form textarea, .workshop-form select { width:100%; padding:11px; border:1px solid #a9bdc1; border-radius:8px; background:white; color:#102e38; font:inherit; }
+.workshop-form button { justify-self:start; }
+.workshop-help { margin-top:12px; color:#405b63; }
+.workshop-error { color:#8a2424; background:#fff1ef; border-radius:8px; padding:12px; }
+.workshop-list { display:grid; gap:18px; margin-top:24px; }
+.workshop-list h2 { font-size:1.35rem; margin-bottom:10px; }
+.workshop-list p { margin:6px 0; overflow-wrap:anywhere; }
+.workshop-list details { margin-top:16px; }
+.workshop-list summary { cursor:pointer; font-weight:700; color:#0d7377; }
+.workshop-status { font-weight:700; color:#0d7377; }
+.workshop-calendar { position:static; }
+.workshop-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+.workshop-panel :focus-visible,.calendar-panel :focus-visible { outline:3px solid #1280aa; outline-offset:3px; }
+@media(max-width:760px) { .workshop-layout { grid-template-columns:1fr; } }

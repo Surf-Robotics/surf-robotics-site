@@ -192,6 +192,13 @@ folder is never served as a static directory. Uploaded draft media is private
 until published; media still referenced by content cannot be deleted.
 Imported media retains compatibility aliases for existing links.
 
+The website keeps original uploaded photos and serves smaller display copies,
+with a maximum dimension of 2,048 pixels and a target of 2 MB per photo. New
+uploads are prepared immediately; older photos are prepared on their first
+request and cached for later visits. Small photos and animated images are left
+intact. The media library provides an **Open original** link for images. Image
+copies are a disposable cache and can be regenerated from the originals.
+
 The whiteboard saves to each member's account in SQLite. It offers an import
 button when a drawing from the old browser storage is found. Concurrent changes
 from another tab produce a conflict message instead of overwriting the board.
@@ -311,3 +318,16 @@ To enable email, configure these private environment variables on the Coolify we
 - `SURF_SMTP_FROM` is the approved sender address.
 
 The combined Uvicorn service starts the reminder worker. It checks for due alerts every 30 seconds when configured. The worker skips elapsed alert times, retries failed submissions within a five-minute window, and records SMTP acceptance separately for each event, viewer and timing. Live alerts depend on the editor's Live status. Verify delivery on a staging copy using a test mailbox before enabling production mail. The CMS count records SMTP acceptance, which does not guarantee inbox delivery.
+
+
+### Workshop registration and event updates
+
+The outreach calendar and registration form use the same workshop schedule. Team members can add, edit, or cancel events and view registrants from **Members Only > Outreach > Manage workshops**. Changes to existing events queue an email to registered families. Registrants can sign in from Members Only to see their own workshop details or cancel their registration. Their accounts do not grant team editing access.
+
+Workshop registration requires the SMTP settings listed above. The combined Uvicorn service runs the mail worker; a standalone Flask/WSGI process does not send queued emails. The worker retries failed messages, and SMTP acceptance does not guarantee inbox delivery. Set `SURF_PUBLIC_URL` to the canonical HTTPS site origin if it differs from `https://www.surfbots.org`; verification links use this trusted setting rather than the incoming Host header. A registrant sets a password and then must open the emailed verification link in the same browser within 24 hours to complete registration. Google sign-in uses the same `GOOGLE_CLIENT_ID` and callback already configured for team members; registrants sign in using their verified registration email address.
+
+### Page content and sections
+
+In **Members Only → Website editor → Page content and sections**, choose a page to edit its displayed copy, link destinations, media addresses, and page sections. Save a draft and use **Preview saved draft** before publishing. Existing sections can be hidden, removed completely, or moved within their page area; custom sections can contain formatted text and an item from the media library. Hidden sections remain in the page source so scripts can still initialize; choose **Remove section completely** to omit their contents from the page. Published media is protected from deletion while it is in use; draft media remains private.
+
+The related editors still manage structured content, including blog posts, robot and season records, workshop events, navigation, and member information. **Outreach form text** also lets editors add, remove, and reorder form questions; each form keeps a required email question. Form actions, authentication, and application logic remain part of the application rather than editable page content. New custom copy can be added to `app/static/zh-CN.json` when a Chinese translation is needed.

@@ -13,6 +13,20 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .db import get_db
 
 
+WORKSHOP_PENDING_LIFETIME = timedelta(hours=24)
+
+
+def session_lifetime(app, values):
+    if values.get('remember_device'):
+        return timedelta(days=14)
+    # Only an anonymous registration may extend its session. Privileged and
+    # signed-in sessions retain the normal member lifetime.
+    if (values.get('workshop_pending') and not values.get('user_id')
+            and not values.get('workshop_user_id') and 'admin_version' not in values):
+        return WORKSHOP_PENDING_LIFETIME
+    return app.permanent_session_lifetime
+
+
 class MemberSessionInterface(SecureCookieSessionInterface):
     """Use a short default session and extend it only when requested at sign-in."""
     def open_session(self, app, request):
@@ -24,8 +38,9 @@ class MemberSessionInterface(SecureCookieSessionInterface):
             return self.session_class()
         try:
             values = serializer.loads(cookie, max_age=int(timedelta(days=14).total_seconds()))
-            if not values.get('remember_device'):
-                values = serializer.loads(cookie, max_age=int(app.permanent_session_lifetime.total_seconds()))
+            lifetime = session_lifetime(app, values)
+            if lifetime < timedelta(days=14):
+                values = serializer.loads(cookie, max_age=int(lifetime.total_seconds()))
             return self.session_class(values)
         except BadSignature:
             return self.session_class()
@@ -33,7 +48,7 @@ class MemberSessionInterface(SecureCookieSessionInterface):
     def get_expiration_time(self, app, session):
         if not session.permanent:
             return None
-        lifetime = timedelta(days=14) if session.get('remember_device') else app.permanent_session_lifetime
+        lifetime = session_lifetime(app, session)
         return datetime.now(timezone.utc) + lifetime
 
 def has_full_member_access(user=None):
@@ -82,6 +97,7 @@ def csrf_token():
 def load_principals():
     db = get_db()
     g.user = None
+    g.workshop_user = None
     g.admin = False
     g.member_full_access = False
     if session.get('user_id'):
@@ -89,6 +105,10 @@ def load_principals():
         if row and not row['disabled'] and str(row['session_version']) == str(session.get('user_version')):
             g.user = dict(row)
             g.member_full_access = has_full_member_access(g.user)
+    if session.get('workshop_user_id'):
+        row = db.execute('SELECT * FROM workshop_accounts WHERE id=?', (session['workshop_user_id'],)).fetchone()
+        if row and str(row['session_version']) == str(session.get('workshop_user_version')):
+            g.workshop_user = dict(row)
     if 'admin_version' in session:
         row = db.execute('SELECT session_version FROM administrators WHERE id=1').fetchone()
         g.admin = bool(row and row[0] == session['admin_version'])

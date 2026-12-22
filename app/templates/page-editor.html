@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ page[0] }}{% endblock %}
+{% macro section_row(index, section) %}
+<section class="cms-panel" data-entry-index="{{ index }}">
+  <input type="hidden" name="section_order" value="{{ section.key }}">
+  <div class="cms-actions"><strong>{{ section.label if section.builtin else 'Custom section' }}</strong>
+    <button type="button" data-move="up">Move up</button><button type="button" data-move="down">Move down</button>
+    {% if not section.builtin %}<button type="button" data-remove-entry>Remove section</button>{% endif %}
+  </div>
+  {% if section.builtin %}
+    <label>Visibility<select name="visibility__{{ section.key }}">
+      <option value="show">Show section</option>
+      <option value="hide" {% if section.key in data.get('hidden', []) %}selected{% endif %}>Hide section (keep its controls available to scripts)</option>
+      <option value="remove" {% if section.key in data.get('removed', []) %}selected{% endif %}>Remove section completely</option>
+    </select></label>
+  {% else %}
+    <label>Heading<input name="section__{{ section.key }}__title" value="{{ section.title|default('') }}" maxlength="200"></label>
+    <label>Background<select name="section__{{ section.key }}__tone"><option value="default">Default</option><option value="sand" {% if section.tone|default('') == 'sand' %}selected{% endif %}>Sand</option></select></label>
+    <div class="cms-toolbar"><button type="button" data-format="bold">Bold</button><button type="button" data-format="italic">Italic</button><button type="button" data-format="insertUnorderedList">List</button><button type="button" data-format="createLink">Link</button></div>
+    <div class="cms-rich" contenteditable="true" role="textbox" aria-label="Section text" aria-multiline="true">{{ section.body|default('')|safe }}</div><input type="hidden" name="section__{{ section.key }}__body" value="{{ section.body|default('') }}">
+    <label>Photo, video, or document<select name="section__{{ section.key }}__asset"><option value="">No attached media</option>{% for asset in assets %}<option value="{{ asset.id }}" {% if section.media and section.media.url == '/media/' + asset.id %}selected{% endif %}>{{ asset.name }}</option>{% endfor %}</select></label>
+  {% endif %}
+</section>
+{% endmacro %}
+{% block content %}
+<main class="container cms-wrap">
+  <p class="section-eyebrow">Members Only</p><h1>Edit {{ page[0] }}</h1>
+  <p><a href="/site-editor">All page editors</a> · <a href="/media-library" target="_blank">Upload media</a>{% if page[3] %} · <a href="{{ page[3] }}">Open related editor</a>{% endif %}</p>
+  <p>Change page copy and destinations below. Dynamic records such as blog posts, events, and registrations remain managed in their own editors.</p>
+  <form method="post" class="cms-form" id="cmsForm">
+    <h2>Page sections</h2><p>Move sections within their page area, hide or remove existing sections, or add your own. Hiding or removing a section also removes access to its controls.</p>
+    <div id="pageSections">{% for section in sections[0] %}{{ section_row(loop.index0, section) }}{% endfor %}</div>
+    <button type="button" data-add-row="pageSections" data-row-template="sectionTemplate">Add section</button>
+    {% for group in sections[1:] %}<div class="cms-panel"><h3>Page area {{ loop.index }}</h3><div>{% for section in group %}{{ section_row(loop.index0, section) }}{% endfor %}</div></div>{% endfor %}
+    <template id="sectionTemplate">{{ section_row('__INDEX__', {'key':'cnew__INDEX__', 'builtin':false, 'title':'', 'body':'', 'media':{}}) }}</template>
+    <h2>Page text, links, and media</h2>
+    {% for field in fields %}
+    <div class="cms-panel page-copy-field">
+      <label><span>{{ 'Link destination' if field.kind == 'link' else 'Media address' if field.kind == 'media' else 'YouTube embed URL' if field.kind == 'embed' else 'Page text' }} · {{ field.tag }}</span>
+      <small>Original: {{ field.default|truncate(160) }}</small>
+      <textarea id="page-field-{{ loop.index0 }}" name="field__{{ field.key }}" rows="{{ 3 if field.default|length > 100 else 1 }}" maxlength="4000">{{ data.get('fields', {}).get(field.key, field.default) }}</textarea></label>
+      {% if field.kind == 'media' %}<label>Choose uploaded media<select data-media-target="page-field-{{ loop.index0 }}"><option value="">Keep the address above</option>{% for asset in assets %}{% if (field.tag.startswith('img') and asset.mime.startswith('image/')) or (not field.tag.startswith('img') and asset.mime.startswith('video/')) %}<option value="/media/{{ asset.id }}">{{ asset.name }}</option>{% endif %}{% endfor %}</select></label>{% endif %}
+    </div>
+    {% else %}<p>This page's content is managed in its related editor.</p>{% endfor %}
+    <div class="cms-actions"><button type="submit" name="intent" value="draft">Save draft</button><a class="btn btn-ghost" href="/site-editor/pages/{{ page_id }}/preview" target="_blank">Preview saved draft</a><button type="submit" name="intent" value="publish">Publish page</button></div>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/site-content-editor.js"></script><script src="/static/cms.js"></script><script src="/static/page-editor.js"></script>{% endblock %}

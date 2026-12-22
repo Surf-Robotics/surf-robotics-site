@@ -8,6 +8,9 @@ services:
       SURF_DATA_DIR: /app/data
       SURF_TRUST_PROXY: "1"
       SURF_COOKIE_SECURE: "1"
+      SURF_PUBLIC_URL: ${SURF_PUBLIC_URL:-https://www.surfbots.org}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://www.surfbots.org/auth/google/callback}
       SURF_SMTP_HOST: ${SURF_SMTP_HOST:-}
       SURF_SMTP_USER: ${SURF_SMTP_USER:-}
       SURF_SMTP_PASSWORD: ${SURF_SMTP_PASSWORD:-}

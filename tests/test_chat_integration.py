@@ -106,6 +106,7 @@ def test_real_site_shared_navigation_team_channels_threads_and_scheduler(website
     menu = BeautifulSoup(alice.get('/team').text, 'html.parser')
     link = menu.select_one('main section a[href="/chat/"]')
     assert link and link.get_text(strip=True) == 'Open team chat'
+    assert menu.select_one('main section a[href="/surf-chat"]')
     assert link.find_parent('section').select_one('h2').get_text(strip=True) == 'Team chat'
     assert menu.select_one('a[href="/blog/edit"]')
     assert not menu.select('.nav-links a[href="/chat/"]')

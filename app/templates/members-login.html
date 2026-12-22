@@ -47,7 +47,7 @@
 <div class="member-login-card">
 <p class="section-eyebrow">Members only</p>
 <h2>Welcome back</h2>
-<p>Please login to continue.</p>
+<p>Team members and workshop families can sign in here.</p>
 <div class="member-login-auth">
 {% if google_login_enabled %}
 {% if surf_chat_native %}
@@ -63,12 +63,12 @@
 <label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
 <div class="member-legacy-field">
   <label for="password-input">
-    <span class="member-label-row">Password {% if not surf_chat_native %}<span class="member-legacy-badge">Legacy</span>{% endif %}</span>
+    <span class="member-label-row">Password</span>
     <input autocomplete="current-password" id="password-input" name="password" required="" type="password"/>
   </label>
 </div>
 {% if not surf_chat_native %}<div class="member-legacy-warning" id="legacy-warning-box" role="alert" hidden>
-  <p><strong>Security Warning:</strong> Password login is legacy and unsecure. Please transition to signing in with Google.</p>
+  <p>Some team accounts use older password storage. Workshop accounts use securely hashed passwords.</p>
   <div class="member-legacy-warning-actions">
     <button class="member-btn-warn" id="legacy-continue-btn" type="button">Continue anyway</button>
     <button class="member-btn-warn-cancel" id="legacy-cancel-btn" type="button">Cancel</button>

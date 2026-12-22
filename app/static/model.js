@@ -1,6 +1,7 @@
 // Orthographic, depth-buffered renderer for the team's binary STL.
 (async () => {
   const canvas = document.querySelector('.model-stage canvas');
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const help = document.querySelector('#model-help');
   let data;

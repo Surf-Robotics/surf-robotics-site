@@ -1,4 +1,8 @@
+import json
+
 from bs4 import BeautifulSoup
+
+from app.db import get_db
 
 from app import store
 from test_flask_site import website
@@ -159,3 +163,29 @@ def test_navigation_order_preserves_cms_customization(website):
         assert store.setting('navigation') == old
         store.set_setting('navigation_order_saved', True)
         assert site_navigation() == old
+
+
+def test_home_updates_show_latest_published_posts(website):
+    app, _, _ = website
+    with app.app_context():
+        db = get_db()
+        db.execute('DELETE FROM posts')
+        for position, (ident, status, date) in enumerate([
+            ('old', 'published', '2025-01-01'), ('new', 'published', '2026-04-01'),
+            ('draft', 'draft', '2027-01-01'), ('middle', 'published', '2026-02-01'),
+            ('other', 'published', '2026-01-01'),
+        ]):
+            payload = dict(id=ident, title=ident, date=date, category='Team', excerpt='Update')
+            db.execute('INSERT INTO posts(id,title,date,category,status,position,payload) VALUES(?,?,?,?,?,?,?)',
+                       (ident, ident, date, 'Team', status, position, json.dumps(payload)))
+        db.commit()
+    page = BeautifulSoup(app.test_client().get('/').data, 'html.parser')
+    cards = page.select('.home-update-card')
+    assert [card.h3.get_text() for card in cards] == ['new', 'middle', 'other']
+    assert cards[0].select_one('a')['href'] == '/blog#post-new'
+    assert not page.select_one('#kickoffVideo')
+    with app.app_context():
+        db = get_db()
+        db.execute('DELETE FROM posts')
+        db.commit()
+    assert b'No posts yet' in app.test_client().get('/').data

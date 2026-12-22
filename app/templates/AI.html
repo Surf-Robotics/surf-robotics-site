@@ -98,8 +98,7 @@
 
 
 <script>
-
-
+    (() => {
     const form = document.getElementById("chatForm");
     const promptInput = document.getElementById("prompt");
     const sendButton = document.getElementById("sendButton");
@@ -107,6 +106,7 @@
     const emptyState = document.getElementById("emptyState");
     const status = document.getElementById("status");
     const newChatButton = document.getElementById("newChat");
+    if (!form || !promptInput || !sendButton || !messages || !emptyState || !status || !newChatButton) return;
     let conversation = [];
     let sending = false;
 
@@ -216,5 +216,6 @@
       promptInput.value = "";
       promptInput.focus();
     });
+    })();
   </script>
 {% endblock %}

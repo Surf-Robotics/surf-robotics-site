@@ -48,10 +48,12 @@
   if (rail) {
     const versions = [...document.querySelectorAll('.robot-version')];
     const links = [...rail.querySelectorAll('a')];
+    const visibleVersions = new Set(versions.filter(section => !section.hasAttribute('data-page-hidden')).map(section => '#' + section.id));
+    links.forEach(link => { if (!visibleVersions.has(link.hash)) link.hidden = true; });
     const all = document.querySelector('#show-versions');
     all.hidden = false;
     function choose(hash) {
-      const selected = links.find(a => a.hash === hash);
+      const selected = links.find(a => a.hash === hash && visibleVersions.has(a.hash));
       for (const a of links) a.setAttribute('aria-current', String(a === selected));
       for (const section of versions) {
         section.hidden = !!selected && '#' + section.id !== hash;
@@ -75,57 +77,14 @@
     choose(location.hash);
   }
 
-  const dialog = document.querySelector('.photo-dialog');
-  if (!dialog?.showModal) return;
   const filters = document.querySelector('#gallery-filters');
-  const photos = [...document.querySelectorAll('#gallery a[data-category]')];
-  const slide = dialog.querySelector('img');
-  const play = dialog.querySelector('[data-action="play"]');
-  let visible = photos, index = 0, timer;
+  const photos = [...document.querySelectorAll('#gallery .gallery-photo[data-category]')];
+  if (!filters || !photos.length) return;
   filters.hidden = false;
   filters.addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button) return;
     for (const b of filters.children) b.setAttribute('aria-pressed', String(button === b));
     for (const photo of photos) photo.hidden = !!button.dataset.category && photo.dataset.category !== button.dataset.category;
-    visible = photos.filter(photo => !photo.hidden);
   });
-  function show(next) {
-    index = (next + visible.length) % visible.length;
-    const photo = visible[index];
-    slide.src = photo.href;
-    slide.alt = photo.dataset.category;
-    dialog.querySelector('#photo-title').textContent = (index + 1) + ' / ' + visible.length + '   ·   ' + slide.alt;
-    dialog.querySelector('#photo-caption').textContent = photo.dataset.caption;
-    dialog.querySelectorAll('button:not([data-action=close])').forEach(b => b.hidden = visible.length < 2);
-  }
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    play.textContent = 'Slideshow';
-  }
-  photos.forEach(photo => photo.onclick = e => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    show(visible.indexOf(photo));
-    dialog.showModal();
-  });
-  dialog.addEventListener('close',stop);
-  dialog.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') show(index+1);
-    if (e.key === 'ArrowLeft') show(index-1);
-  });
-  dialog.onclick = e => {
-    switch (e.target.dataset.action) {
-      case 'next': show(index+1); break;
-      case 'prev': show(index-1); break;
-      case 'close': dialog.close(); break;
-      case 'play':
-        if (timer) stop();
-        else {
-          timer = setInterval(() => show(index+1), 4000);
-          play.textContent = 'Pause';
-        }
-    }
-  };
 })();

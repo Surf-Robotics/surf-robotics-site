@@ -24,7 +24,7 @@
       {% endfor %}
     </nav>
     {% for robot in robots %}
-    <section class="robot-version" id="robot-{{ loop.index0 }}" aria-labelledby="build-{{ loop.index0 }}">
+    <section class="robot-version" id="robot-{{ loop.index0 }}" data-cms-section="robot-{{ robot.id }}" aria-labelledby="build-{{ loop.index0 }}">
       <header>
         <h2 id="build-{{ loop.index0 }}" class="section-title-sm">{{ robot.title }}</h2>
         {% if loop.first %}<span>Latest build</span>{% endif %}

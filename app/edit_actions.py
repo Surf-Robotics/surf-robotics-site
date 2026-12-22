@@ -22,11 +22,11 @@ def save_home():
     form = request.form.to_dict()
     form['remove_media'] = ','.join(request.form.getlist('remove_media'))
     uploads = [{'name': f.filename, 'type': f.mimetype, 'file': f} for f in request.files.getlist('media') if f.filename]
-    raw = {key: form.get(key, '').replace('\r\n', '\n').replace('\r', '\n').strip() for key in ('page_title', 'donation_banner_text', 'donation_button_label', 'donation_url', 'donation_dismiss_label', 'hero_eyebrow', 'hero_title', 'hero_subtitle', 'highlights_eyebrow', 'highlights_title', 'season_teaser_description', 'latest_updates_eyebrow', 'kickoff_video_title', 'kickoff_video_id')}
+    raw = {key: form.get(key, '').replace('\r\n', '\n').replace('\r', '\n').strip() for key in ('page_title', 'donation_banner_text', 'donation_button_label', 'donation_url', 'donation_dismiss_label', 'hero_eyebrow', 'hero_title', 'hero_subtitle', 'highlights_eyebrow', 'highlights_title', 'season_teaser_description', 'latest_updates_eyebrow')}
     action_rows = _collect_editor_rows(form, 'action', ('label', 'url', 'style', 'season_link'))
     stat_rows = _collect_editor_rows(form, 'stat', ('value', 'label'))
     highlight_rows = _collect_editor_rows(form, 'highlight', ('title', 'description'))
-    allowed_lengths = {'page_title': 160, 'donation_banner_text': 1200, 'donation_button_label': 100, 'donation_url': 2000, 'donation_dismiss_label': 100, 'hero_eyebrow': 160, 'hero_title': 300, 'hero_subtitle': 160, 'highlights_eyebrow': 120, 'highlights_title': 240, 'season_teaser_description': 1000, 'latest_updates_eyebrow': 120, 'kickoff_video_title': 160, 'kickoff_video_id': 11}
+    allowed_lengths = {'page_title': 160, 'donation_banner_text': 1200, 'donation_button_label': 100, 'donation_url': 2000, 'donation_dismiss_label': 100, 'hero_eyebrow': 160, 'hero_title': 300, 'hero_subtitle': 160, 'highlights_eyebrow': 120, 'highlights_title': 240, 'season_teaser_description': 1000, 'latest_updates_eyebrow': 120}
     too_long = any((len(raw[key]) > limit for (key, limit) in allowed_lengths.items()))
     donation_url = _safe_page_url(raw['donation_url']) if raw['donation_url'] else ''
     bad_links = bool(raw['donation_url'] and (not donation_url))
@@ -38,8 +38,8 @@ def save_home():
             break
         if item.get('label') and url:
             cleaned_actions.append({'label': item['label'], 'url': url, 'style': 'ghost' if item.get('style') == 'ghost' else 'primary', 'season_link': item.get('season_link') == '1'})
-    if len(action_rows) > 30 or len(stat_rows) > 20 or len(highlight_rows) > 30 or too_long or bad_links or any((len(item.get('value', '')) > 60 or len(item.get('label', '')) > 100 for item in stat_rows)) or any((len(item.get('title', '')) > 100 or len(item.get('description', '')) > 1200 for item in highlight_rows)) or (raw['kickoff_video_id'] and (not re.fullmatch('[A-Za-z0-9_-]{11}', raw['kickoff_video_id']))):
-        return html_response(_render_home_editor(error='Check field lengths, use valid HTTPS or site links, and keep the video ID to 11 characters.'), 400)
+    if len(action_rows) > 30 or len(stat_rows) > 20 or len(highlight_rows) > 30 or too_long or bad_links or any((len(item.get('value', '')) > 60 or len(item.get('label', '')) > 100 for item in stat_rows)) or any((len(item.get('title', '')) > 100 or len(item.get('description', '')) > 1200 for item in highlight_rows)):
+        return html_response(_render_home_editor(error='Check field lengths and use valid HTTPS or site links.'), 400)
     current = _load_home_data()
     current_media = current.get('media', []) if isinstance(current.get('media', []), list) else []
     kept_media = [item for (index, item) in enumerate(current_media) if not form.get(f'home_remove_media_{index}') == '1']

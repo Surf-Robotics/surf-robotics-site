@@ -23,9 +23,10 @@
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
-  trigger?.addEventListener('click', e => { e.preventDefault(); open(); });
-  document.getElementById('reminder-close').onclick = () => dialog.close();
-  if (location.hash === '#reminders' && trigger) {
+  if (trigger && dialog) trigger.addEventListener('click', e => { e.preventDefault(); open(); });
+  const close = document.getElementById('reminder-close');
+  if (close && dialog) close.onclick = () => dialog.close();
+  if (location.hash === '#reminders' && trigger && dialog) {
     history.replaceState(null, '', '#streams');
     open();
   }

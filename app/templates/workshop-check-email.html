@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Check your email{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
+{% block content %}
+<main class="workshop-shell"><section class="workshop-panel">
+  <p class="section-eyebrow">One more step</p>
+  <h1>Check your email</h1>
+  <p>We will send you a confirmation link. Open it in this same browser within 24 hours to complete your reservation and activate your account.</p>
+  <p>After confirming, you can sign in to Members Only with your email and password{% if google_login_enabled %}, or continue with Google using the same email address{% endif %}, to see your workshop details and updates. We will also email you when your workshop details change.</p>
+  {% if not google_login_enabled %}<p>Google sign-in is not currently configured.</p>{% endif %}
+  <p>If the email does not arrive, check your spam folder or <a href="/workshops/register">start registration again</a>.</p>
+  <a class="btn btn-primary" href="/team">Go to Members Only</a>
+</section></main>
+{% endblock %}
