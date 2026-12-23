@@ -1,0 +1,20 @@
+{% if gallery %}
+<section class="container showcase" id="gallery">
+  <p class="section-eyebrow">Behind the scenes</p>
+  <h2 class="section-title-sm">Photo gallery</h2>
+  <div class="tool-row" id="gallery-filters" hidden>
+    <button type="button" aria-pressed="true" data-category="">All photos</button>
+    {% for title in gallery|map(attribute='title')|unique %}
+      <button type="button" aria-pressed="false" data-category="{{ title }}">{{ title }}</button>
+    {% endfor %}
+  </div>
+  <div class="gallery-preview">
+    {% for image in gallery %}
+    <figure class="gallery-photo" data-category="{{ image.title }}">
+      <img loading="lazy" src="{{ image.url }}" alt="{{ image.title }}">
+      <figcaption>{{ image.title }}{% if image.caption %}<br>{{ image.caption }}{% endif %}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

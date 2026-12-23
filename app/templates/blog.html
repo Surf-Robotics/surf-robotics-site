@@ -1,0 +1,892 @@
+{% extends "base.html" %}
+{% block title %}Blog{% endblock %}
+{% block head %}
+
+
+
+<link href="/SURF_Logo.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="/SURF_Logo.png" rel="apple-touch-icon"/>
+<link href="/static/style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<!-- Blog page only -->
+<style>
+    /* Thinner blog header */
+    .page-blog .page-hero {
+      padding: 50px 0 30px;
+    }
+
+    .page-blog .page-hero-title {
+      font-size: clamp(3rem, 6vw, 5rem);
+      margin-top: 0;
+    }
+
+    .page-blog .page-hero-sub {
+      margin-top: 10px;
+    }
+
+    /* Blog post information */
+    .blog-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-family: "Space Mono", monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+
+    .blog-category {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--teal);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .blog-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 16px;
+      border-radius: 8px;
+    }
+
+    .blog-video {
+      display: block;
+      width: min(100%, 560px);
+      aspect-ratio: 1 / 1;
+      height: auto;
+      object-fit: cover;
+      margin: 16px auto 0;
+      border-radius: 8px;
+    }
+
+    /* Read more section */
+    .blog-details {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .blog-details summary {
+      display: inline-flex;
+      align-items: center;
+      color: var(--teal-mid);
+      font-family: "Space Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .blog-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .blog-details summary::after {
+      content: "+";
+      margin-left: 8px;
+      font-size: 1rem;
+    }
+
+    .blog-details[open] summary::after {
+      content: "−";
+    }
+
+    .blog-details .label-close {
+      display: none;
+    }
+
+    .blog-details[open] .label-open {
+      display: none;
+    }
+
+    .blog-details[open] .label-close {
+      display: inline;
+    }
+
+    .blog-details p {
+      margin-top: 14px;
+      margin-bottom: 0;
+    }
+
+    .blog-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .blog-comments {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .blog-comments > summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      color: var(--teal-mid);
+      font: 700 .72rem "Space Mono", monospace;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .blog-comments > summary::-webkit-details-marker { display: none; }
+    .blog-comments > summary::after { content: "+"; font-size: 1rem; }
+    .blog-comments[open] > summary::after { content: "−"; }
+    .blog-comments-hide, .blog-comments[open] .blog-comments-show { display: none; }
+    .blog-comments[open] .blog-comments-hide { display: inline; }
+    .blog-comments > summary small { color: var(--text-mid); font: 400 .68rem "DM Sans", sans-serif; }
+    .blog-comments-content { padding-top: 12px; }
+
+    .blog-comment-list {
+      display: grid;
+      gap: 10px;
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .blog-comment {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+    }
+
+    .blog-comment-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      color: var(--text-mid);
+      font-size: .82rem;
+    }
+
+    .blog-comment-meta strong { color: var(--text); }
+    .blog-comment-meta time { font-size: .72rem; }
+    .blog-comment-edited { font-size: .68rem; font-style: italic; }
+    .blog-comment > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .blog-comment-reply { margin: 12px 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--teal-light); border-radius: 0 6px 6px 0; background: var(--teal-pale); }
+    .blog-comment-reply > p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .blog-no-comments { color: var(--text-mid); font-size: .78rem; }
+
+    .blog-comment-form {
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--sand-pale);
+    }
+
+    .blog-comment-form label { display: grid; gap: 3px; color: var(--text); font-weight: 700; font-size: .72rem; }
+    .blog-comment-name { width: min(100%, 240px); }
+    .blog-comment-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px; }
+    .blog-comment-form input:not([type="hidden"]), .blog-comment-form textarea {
+      width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); background: var(--white); color: var(--text);
+      font: 400 .84rem "DM Sans", sans-serif;
+    }
+    .blog-comment-form input:not([type="hidden"]) { height: 26px; }
+    .blog-comment-compose textarea { height: 34px; min-height: 34px; resize: vertical; }
+    .blog-comment-compose button {
+      justify-self: start; min-height: 34px; padding: 6px 10px; border: 1px solid var(--teal);
+      border-radius: var(--radius-sm); background: var(--teal); color: var(--white);
+      font: 700 .72rem "Space Mono", monospace; cursor: pointer;
+    }
+    .blog-comment-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    .blog-comment-form :is(input, textarea, button):focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+
+    /* Search and filtering controls */
+    .blog-filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 28px 0 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .blog-filter-field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      color: var(--text);
+      font-family: "Space Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .blog-filter-field input,
+    .blog-filter-field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--text);
+      font: 400 0.95rem "DM Sans", sans-serif;
+    }
+
+    .blog-filter-field :is(input, select):focus-visible,
+    .blog-filter-reset:focus-visible {
+      outline: 3px solid var(--teal-light);
+      outline-offset: 2px;
+    }
+
+    .blog-date-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      grid-column: 1 / -1;
+    }
+
+    .blog-date-fields[hidden],
+    .blog-empty[hidden],
+    .blog-card[hidden],
+    .comment-modal-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .blog-filter-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .blog-filter-reset {
+      padding: 8px 14px;
+      border: 1px solid var(--teal);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--teal);
+      font: 700 0.78rem "Space Mono", monospace;
+      cursor: pointer;
+    }
+
+    .blog-filter-reset:hover {
+      background: var(--teal-pale);
+    }
+
+    .blog-results,
+    .blog-empty {
+      color: var(--text-mid);
+      font-family: "Space Mono", monospace;
+      font-size: 0.78rem;
+    }
+
+    .blog-empty {
+      margin: 20px 0;
+    }
+
+    /* Split Terms of Service Confirmation Modal & Error Popup */
+    .comment-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+    }
+
+    .comment-split-modal {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      width: min(100%, 720px);
+      max-height: 88vh;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius, 12px);
+      background: var(--white);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .comment-split-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 24px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+    }
+
+    .comment-split-eyebrow {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font: 700 0.68rem "Space Mono", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .comment-split-left h3 {
+      margin: 0 0 10px;
+      color: var(--text);
+      font: 400 2rem/1.05 "Bebas Neue", sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .comment-split-left p {
+      margin: 0 0 20px;
+      color: var(--text-mid);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .comment-turnstile {
+      margin-bottom: 16px;
+      min-height: 65px;
+    }
+
+    .comment-split-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .comment-btn-yes,
+    .comment-btn-no,
+    .comment-error-close {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm, 6px);
+      font: 700 0.78rem "Space Mono", monospace;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .comment-btn-yes,
+    .comment-error-close {
+      border: 1px solid var(--teal);
+      background: var(--teal);
+      color: var(--white);
+    }
+
+    .comment-btn-yes:hover:not(:disabled),
+    .comment-error-close:hover {
+      background: var(--teal-mid, var(--teal));
+    }
+
+    .comment-btn-yes:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .comment-btn-no {
+      border: 1px solid var(--border);
+      background: var(--sand-pale);
+      color: var(--text);
+    }
+
+    .comment-btn-no:hover {
+      border-color: var(--text-mid);
+    }
+
+    .comment-split-right {
+      display: flex;
+      flex-direction: column;
+      padding: 22px 24px;
+      background: var(--sand-pale);
+      overflow-y: auto;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .comment-split-right h4 {
+      margin: 0 0 2px;
+      color: var(--teal);
+      font: 700 0.76rem "Space Mono", monospace;
+      text-transform: uppercase;
+    }
+
+    .comment-tos-date {
+      margin: 0 0 10px;
+      color: var(--text-mid);
+      font: 400 0.68rem "Space Mono", monospace;
+    }
+
+    .comment-tos-list {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .comment-tos-list li strong {
+      color: var(--text);
+    }
+
+    /* "Uh-Oh" Error Popup */
+    .comment-error-modal {
+      width: min(100%, 380px);
+      padding: 26px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius, 12px);
+      background: var(--white);
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .comment-error-modal h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font: 400 1.9rem/1.1 "Bebas Neue", sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .comment-error-modal p {
+      margin: 0 0 18px;
+      color: var(--text-mid);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .comment-modal-backdrop :is(button):focus-visible {
+      outline: 3px solid var(--teal-light);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .comment-split-modal {
+        grid-template-columns: 1fr;
+      }
+
+      .comment-split-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 20px;
+      }
+
+      .comment-split-right {
+        padding: 18px 20px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .blog-filters,
+      .blog-date-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-blog .page-hero {
+        padding: 28px 0 24px;
+      }
+
+      .page-blog .page-hero-title {
+        font-size: 3.2rem;
+      }
+
+      .page-blog .page-hero-sub {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+{% endblock %}
+{% block body_class %}page-inner page-blog{% endblock %}
+{% block content %}
+<!-- NAVIGATION -->
+
+<!-- THINNER BLOG HEADER -->
+<header class="page-hero">
+<div class="page-hero-bg"></div>
+<div class="container">
+<h1 class="page-hero-title">{{ page_meta.title }}</h1><p>{{ page_meta.intro }}</p>
+<p class="page-hero-sub">
+        Build notes, programming updates, and stories from our team. Frequent Updates Always!.
+      </p>
+</div>
+</header>
+<!-- MAIN CONTENT -->
+<main id="main-content">
+<section aria-labelledby="updates-title" class="section highlights">
+<div class="container">
+<p class="section-eyebrow">{{ page_meta.eyebrow }}</p>
+<h2 class="section-title" id="updates-title">
+          From the workshop.
+        </h2>
+<form action="/blog" method="get" aria-label="Search and filter blog posts" class="blog-filters" id="blog-filters" role="search">
+<label class="blog-filter-field" for="blog-search">
+            Search for a blog, or scroll down
+            <input autocomplete="off" id="blog-search" name="q" value="{{ blog_page.filters.q }}" placeholder="Search posts…" type="search"/>
+</label>
+<label class="blog-filter-field" for="blog-topic">
+            Topic
+            <select id="blog-topic" name="topic">
+<option value="all">All Topics</option>
+{% for category in blog_categories %}<option value="{{ category|lower }}" {% if blog_page.filters.topic|lower == category|lower %}selected{% endif %}>{{ category }}</option>{% endfor %}
+</select>
+</label>
+<label class="blog-filter-field" for="blog-date-mode">
+            Date
+            <select id="blog-date-mode" name="date_mode">
+<option value="all">Any date</option>
+<option value="day" {% if blog_page.filters.date_mode == 'day' %}selected{% endif %}>Specific day</option>
+<option value="range" {% if blog_page.filters.date_mode == 'range' %}selected{% endif %}>Date range</option>
+</select>
+</label>
+<div class="blog-date-fields" {% if blog_page.filters.date_mode != 'day' %}hidden{% endif %} id="blog-day-fields">
+<label class="blog-filter-field" for="blog-day">
+              Day
+              <input {% if blog_page.filters.date_mode != 'day' %}disabled{% endif %} id="blog-day" name="day" value="{{ blog_page.filters.day }}" type="date"/>
+</label>
+</div>
+<div class="blog-date-fields" {% if blog_page.filters.date_mode != 'range' %}hidden{% endif %} id="blog-range-fields">
+<label class="blog-filter-field" for="blog-from">
+              From
+              <input {% if blog_page.filters.date_mode != 'range' %}disabled{% endif %} id="blog-from" name="from" value="{{ blog_page.filters['from'] }}" type="date"/>
+</label>
+<label class="blog-filter-field" for="blog-to">
+              To
+              <input {% if blog_page.filters.date_mode != 'range' %}disabled{% endif %} id="blog-to" name="to" value="{{ blog_page.filters.to }}" type="date"/>
+</label>
+</div>
+<div class="blog-filter-actions">
+<p aria-live="polite" class="blog-results" id="blog-results" role="status">{{ blog_page.total }} {{ 'post' if blog_page.total == 1 else 'posts' }} found</p>
+<button class="blog-filter-reset" type="submit">Search</button>
+<button class="blog-filter-reset" type="reset">Clear filters</button>
+</div>
+</form>
+<p class="blog-empty" {% if blog_page.total %}hidden{% endif %} id="blog-empty" role="status">No posts match these filters. Try another search, date, or topic.</p>
+<div class="cards-grid blog-grid" data-next-offset="{{ blog_page.next_offset if blog_page.next_offset is not none else '' }}">
+<!-- DYNAMIC_POSTS -->
+</div>
+<p class="blog-results" id="blog-loading-status" role="status"></p>
+<a class="blog-filter-reset" id="blog-load-more" href="{{ blog_next_url }}" {% if not blog_next_url %}hidden{% endif %}>Load more posts</a>
+</div>
+</section>
+</main>
+
+<!-- SPLIT TERMS OF SERVICE CONFIRMATION POPUP -->
+<div aria-labelledby="comment-confirm-title" aria-modal="true" class="comment-modal-backdrop" hidden="" id="comment-confirm-modal" role="dialog">
+<div class="comment-split-modal">
+<div class="comment-split-left">
+<p class="comment-split-eyebrow">Surf Robotics FTC</p>
+<h3 id="comment-confirm-title">Are You Sure You Want To Post?</h3>
+<p>Please review our comment terms on the right before submitting your comment.</p>
+<div class="comment-turnstile" id="comment-turnstile-widget"></div>
+<div class="comment-split-buttons">
+<button class="comment-btn-yes" id="comment-confirm-yes" type="button" disabled>Yes</button>
+<button class="comment-btn-no" id="comment-confirm-no" type="button">No</button>
+</div>
+</div>
+<div class="comment-split-right">
+<h4>Comment Terms of Service</h4>
+<p class="comment-tos-date">Effective Date: December 4, 2026</p>
+<ul class="comment-tos-list">
+<li><strong>Must Be Related:</strong> Comments must directly relate to the blog post, Surf Robotics, FTC, engineering, programming, or outreach. Off-topic posts are removed.</li>
+<li><strong>Gracious Professionalism:</strong> Uphold <em>FIRST</em> Core Values. No harassment, hate speech, profanity, spam, or negativity toward teams, volunteers, or staff.</li>
+<li><strong>Privacy &amp; IP:</strong> Do not share personal info (addresses, phone numbers, school schedules) or copyrighted material.</li>
+<li><strong>License &amp; Moderation:</strong> You grant Surf Robotics a royalty-free license to display, moderate, edit for formatting, or delete comments at our discretion.</li>
+<li><strong>Disclaimer:</strong> Comments reflect individual authors' views, not Surf Robotics, sponsors, or <em>FIRST</em>.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- "UH-OH" DECLINED COMMENT POPUP -->
+<div aria-labelledby="comment-error-title" aria-modal="true" class="comment-modal-backdrop" hidden="" id="comment-error-modal" role="alertdialog">
+<div class="comment-error-modal">
+<h3 id="comment-error-title">Uh-Oh. We couldn't post your comment.</h3>
+<p>Comment submission was canceled. Your draft is still saved in the comment box.</p>
+<button class="comment-error-close" id="comment-error-close" type="button">Close</button>
+</div>
+</div>
+
+<!-- FOOTER -->
+
+
+<script>
+// Load matching posts in batches as the reader reaches the end of the list.
+(() => {
+  "use strict";
+
+  const form = document.getElementById("blog-filters");
+  const grid = document.querySelector(".blog-grid");
+  if (!form || !grid) return;
+
+  const search = document.getElementById("blog-search");
+  const topic = document.getElementById("blog-topic");
+  const dateMode = document.getElementById("blog-date-mode");
+  const day = document.getElementById("blog-day");
+  const from = document.getElementById("blog-from");
+  const to = document.getElementById("blog-to");
+  const dayFields = document.getElementById("blog-day-fields");
+  const rangeFields = document.getElementById("blog-range-fields");
+  const count = document.getElementById("blog-results");
+  const empty = document.getElementById("blog-empty");
+
+  const more = document.getElementById("blog-load-more");
+  const status = document.getElementById("blog-loading-status");
+  let nextOffset = grid.dataset.nextOffset === "" ? null : Number(grid.dataset.nextOffset);
+  let controller = null, generation = 0, loading = false, timer = null, retryReset = false;
+  let observer = null;
+
+  function parameters(offset) {
+    const params = new URLSearchParams(new FormData(form));
+    params.set("offset", String(offset));
+    return params;
+  }
+  function updateDateFields() {
+    dayFields.hidden = dateMode.value !== "day";
+    rangeFields.hidden = dateMode.value !== "range";
+    day.disabled = dateMode.value !== "day";
+    from.disabled = dateMode.value !== "range";
+    to.disabled = dateMode.value !== "range";
+  }
+
+  function observeMore() {
+    if (observer && !more.hidden) {
+      observer.unobserve(more);
+      observer.observe(more);
+    }
+  }
+
+  async function loadPage(offset, reset = false) {
+    if (loading) return false;
+    const current = generation;
+    const active = new AbortController();
+    controller = active;
+    loading = true;
+    more.hidden = true;
+    status.textContent = "Loading posts…";
+    grid.setAttribute("aria-busy", "true");
+    try {
+      const response = await fetch(`/api/blog/posts?${parameters(offset)}`, {signal: active.signal});
+      if (!response.ok) throw new Error("Could not load posts.");
+      const html = await response.text();
+      if (current !== generation) return false;
+      const fragment = document.createElement("div");
+      fragment.innerHTML = html;
+      if (reset) grid.replaceChildren();
+      grid.append(...fragment.children);
+      const total = Number(response.headers.get("X-Total-Count"));
+      const next = response.headers.get("X-Next-Offset");
+      nextOffset = next === "" || next === null ? null : Number(next);
+      count.textContent = `${total} ${total === 1 ? "post" : "posts"} found`;
+      empty.hidden = total !== 0;
+      empty.textContent = dateMode.value === "range" && from.value && to.value && from.value > to.value
+        ? "The end date must be on or after the start date."
+        : "No posts match these filters. Try another search, date, or topic.";
+      more.hidden = nextOffset === null;
+      more.textContent = "Load more posts";
+      if (nextOffset !== null) more.href = `/blog?${parameters(nextOffset)}`;
+      retryReset = false;
+      status.textContent = "";
+      return true;
+    } catch (error) {
+      if (error.name === "AbortError" || current !== generation) return false;
+      nextOffset = offset;
+      retryReset = reset;
+      more.hidden = false;
+      more.textContent = "Try loading posts again";
+      status.textContent = "Could not load posts. Please try again.";
+      if (observer) observer.unobserve(more);
+      return false;
+    } finally {
+      if (controller === active) {
+        controller = null;
+        loading = false;
+        grid.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  function searchPosts(immediate = false) {
+    clearTimeout(timer);
+    generation++;
+    if (controller) controller.abort();
+    controller = null;
+    loading = false;
+    nextOffset = null;
+    more.hidden = true;
+    empty.hidden = true;
+    grid.replaceChildren();
+    count.textContent = "Searching posts…";
+    status.textContent = "";
+    timer = setTimeout(async () => { if (await loadPage(0, true)) observeMore(); }, immediate ? 0 : 250);
+  }
+
+  form.addEventListener("submit", (event) => { event.preventDefault(); searchPosts(true); });
+  form.addEventListener("input", () => { updateDateFields(); searchPosts(); });
+  form.addEventListener("change", () => { updateDateFields(); searchPosts(); });
+  form.addEventListener("reset", (event) => {
+    event.preventDefault();
+    search.value = "";
+    topic.value = "all";
+    dateMode.value = "all";
+    day.value = "";
+    from.value = "";
+    to.value = "";
+    updateDateFields();
+    searchPosts(true);
+  });
+  updateDateFields();
+
+  more.addEventListener("click", async (event) => {
+    event.preventDefault();
+    if (nextOffset !== null && await loadPage(nextOffset, retryReset)) observeMore();
+  });
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver(async (entries) => {
+      if (entries.some(entry => entry.isIntersecting) && nextOffset !== null && !loading) {
+        if (await loadPage(nextOffset, false)) observeMore();
+      }
+    }, {rootMargin: "500px 0px"});
+  }
+
+  // Comment redirects and existing links may point to a post beyond the first batch.
+  async function followPostLink() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    if (!/^post-[a-zA-Z0-9_-]+$/.test(id)) return;
+    const current = generation;
+    while (!document.getElementById(id) && nextOffset !== null && current === generation) {
+      if (!await loadPage(nextOffset)) return;
+    }
+    document.getElementById(id)?.scrollIntoView();
+  }
+  followPostLink().finally(observeMore);
+  window.addEventListener("hashchange", () => { followPostLink().finally(observeMore); });
+})();
+
+// Intercepts .blog-comment-form submissions with the split ToS modal + Cloudflare Turnstile.
+(() => {
+  "use strict";
+
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAG9KSSz3MywBilf8";
+
+  const confirmModal = document.getElementById("comment-confirm-modal");
+  const errorModal = document.getElementById("comment-error-modal");
+  const yesBtn = document.getElementById("comment-confirm-yes");
+  const noBtn = document.getElementById("comment-confirm-no");
+  const closeErrorBtn = document.getElementById("comment-error-close");
+  const turnstileContainer = document.getElementById("comment-turnstile-widget");
+
+  if (!confirmModal || !errorModal || !yesBtn || !noBtn || !closeErrorBtn || !turnstileContainer) return;
+
+  let pendingForm = null;
+  let widgetId = null;
+  let turnstileToken = "";
+
+  function resetTurnstile() {
+    turnstileToken = "";
+    yesBtn.disabled = true;
+    if (window.turnstile && widgetId !== null) {
+      window.turnstile.reset(widgetId);
+    }
+  }
+
+  function renderTurnstile() {
+    if (!window.turnstile) return;
+    if (widgetId === null) {
+      widgetId = window.turnstile.render(turnstileContainer, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (token) => {
+          turnstileToken = token;
+          yesBtn.disabled = false;
+        },
+        "expired-callback": () => {
+          turnstileToken = "";
+          yesBtn.disabled = true;
+        },
+        "error-callback": () => {
+          turnstileToken = "";
+          yesBtn.disabled = true;
+        }
+      });
+    } else {
+      window.turnstile.reset(widgetId);
+    }
+  }
+
+  document.addEventListener("submit", (event) => {
+    const commentForm = event.target.closest(".blog-comment-form");
+    if (!commentForm) return;
+
+    // Allow programmatic submission after the user clicks "Yes"
+    if (commentForm.dataset.tosConfirmed === "true") {
+      delete commentForm.dataset.tosConfirmed;
+      return;
+    }
+
+    event.preventDefault();
+    pendingForm = commentForm;
+    turnstileToken = "";
+    yesBtn.disabled = true;
+    confirmModal.hidden = false;
+    renderTurnstile();
+    noBtn.focus();
+  });
+
+  yesBtn.addEventListener("click", () => {
+    if (!pendingForm || !turnstileToken) return;
+
+    // Attach the Turnstile token to the form being submitted
+    let tokenInput = pendingForm.querySelector('input[name="cf-turnstile-response"]');
+    if (!tokenInput) {
+      tokenInput = document.createElement("input");
+      tokenInput.type = "hidden";
+      tokenInput.name = "cf-turnstile-response";
+      pendingForm.appendChild(tokenInput);
+    }
+    tokenInput.value = turnstileToken;
+
+    confirmModal.hidden = true;
+    const formToSubmit = pendingForm;
+    pendingForm = null;
+    resetTurnstile();
+    formToSubmit.dataset.tosConfirmed = "true";
+
+    if (typeof formToSubmit.requestSubmit === "function") {
+      formToSubmit.requestSubmit();
+    } else {
+      formToSubmit.submit();
+    }
+  });
+
+  noBtn.addEventListener("click", () => {
+    confirmModal.hidden = true;
+    pendingForm = null;
+    resetTurnstile();
+    errorModal.hidden = false;
+    closeErrorBtn.focus();
+  });
+
+  closeErrorBtn.addEventListener("click", () => {
+    errorModal.hidden = true;
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!confirmModal.hidden) {
+      noBtn.click();
+    } else if (!errorModal.hidden) {
+      errorModal.hidden = true;
+    }
+  });
+})();
+  </script>
+{% endblock %}

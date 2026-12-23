@@ -1,0 +1,31 @@
+.member-login-card { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(20px, 3vw, 48px); align-items: start; }
+.member-login-card > :not(.member-login-auth) { grid-column: 1; }
+.member-login-card .member-login-auth { grid-column: 2; grid-row: 1 / span 4; }
+.member-login-card h2 { font: clamp(2.25rem, 5vw, 3.25rem)/1 'Bebas Neue', sans-serif; color: var(--teal); margin-bottom: 12px; }
+.member-login-card > p { margin-bottom: 24px; color: var(--text-mid); }
+.member-login-auth { display: grid; gap: 18px; min-width: 0; align-content: start; }
+.member-google-signin { display: flex; justify-content: center; min-width: 0; }
+@media (max-width: 700px) { .member-login-card { grid-template-columns: minmax(0, 1fr); } .member-login-card > :not(.member-login-auth), .member-login-card .member-login-auth { grid-column: 1; grid-row: auto; } }
+
+.viewer-hero { padding:clamp(34px,5vw,64px) 0; }
+.viewer-hero .section-eyebrow { color:#9ae7dd; }
+.viewer-hero .page-hero-title { font-size:clamp(2.35rem,6vw,5.5rem); overflow-wrap:anywhere; }
+.viewer-section { padding:clamp(28px,5vw,64px) 0; }
+.viewer-card { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+.viewer-card .member-login-auth { grid-row:auto; gap:14px; }
+.viewer-card h2 { text-wrap:balance; font-size:clamp(1.8rem,3.5vw,3rem); line-height:1.08; overflow-wrap:anywhere; }
+.viewer-card h3 { color:var(--teal); font:700 1.35rem/1.25 'DM Sans',sans-serif; }
+.viewer-card p { line-height:1.55; }
+.viewer-date { display:grid; gap:6px; color:var(--text-mid); }
+.viewer-date time { font-weight:700; color:var(--text); }
+.viewer-privacy { font-size:.9rem; color:#34565d; padding:14px 16px; border-radius:10px; background:#eff7f6; }
+.viewer-back { display:inline-block; margin-top:22px; color:var(--teal); font-weight:700; }
+.viewer-back:hover { text-decoration:underline; }
+#viewer-registration { min-width:0; }
+#viewer-google { justify-content:flex-start; }
+#viewer-status:empty { display:none; }
+@media(max-width:700px) {
+  .viewer-card { grid-template-columns:minmax(0,1fr); gap:20px; padding:20px; }
+  .viewer-card .member-login-auth { padding-top:20px; border-top:1px solid var(--border); }
+  .viewer-card .section-eyebrow { margin-bottom:8px; }
+}

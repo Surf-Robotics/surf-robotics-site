@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}<!-- SITE_EDITOR_TITLE -->{% endblock %}
+{% block head %}
+
+
+
+<link href="/SURF_Logo.png" rel="icon"/>
+<link href="/style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    .site-content-editor { max-width: 1040px; margin: 0 auto; padding: 42px 24px 80px; }
+    .site-editor-header, .site-editor-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .site-editor-header { margin-bottom: 28px; }
+    .site-editor-header h2, .site-editor-panel h2 { margin: 0 0 12px; color: var(--teal); font: clamp(2rem, 5vw, 3rem)/1 'Bebas Neue', sans-serif; }
+    .site-editor-panel { margin-bottom: 24px; padding: clamp(20px, 4vw, 34px); border: 1px solid var(--border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+    .site-editor-panel > p, .site-editor-help { color: var(--text-mid); }
+    .site-editor-form, .site-editor-row { display: grid; gap: 16px; }
+    .site-editor-form label, .site-editor-row label { display: grid; gap: 7px; font-weight: 700; }
+    .site-editor-form input:not([type=hidden]):not([type=checkbox]), .site-editor-form textarea, .site-editor-row input, .site-editor-row textarea, .site-editor-row select { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .site-editor-form textarea, .site-editor-row textarea { min-height: 100px; resize: vertical; }
+    .site-editor-form input[type=file]::file-selector-button { margin-right: 10px; padding: 8px 12px; border: 1px solid var(--teal); border-radius: 5px; background: var(--sand); color: var(--teal); cursor: pointer; }
+    .site-editor-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .site-editor-form button, .site-editor-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid var(--teal); border-radius: 6px; background: var(--sand); color: var(--teal); font: 700 .9rem 'Space Mono', monospace; text-decoration: none; cursor: pointer; }
+    .site-editor-form button:hover, .site-editor-button:hover { background: var(--sand-dark); }
+    .site-editor-form :is(input, textarea, select, button):focus-visible, .site-editor-button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    .site-editor-row { margin: 0 0 14px; padding: 18px; border: 1px solid var(--border); border-radius: 8px; }
+    .site-editor-row legend { padding: 0 8px; color: var(--teal); font: 1.25rem 'Bebas Neue', sans-serif; }
+    .site-editor-row-remove { justify-self: start; border-color: var(--coral) !important; background: #fff !important; color: #8a2424 !important; }
+    .site-editor-notice { padding: 12px 14px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
+    .site-editor-notice.error { background: var(--coral-pale); color: #8a2424; }
+    .site-editor-actions { justify-content: flex-start; margin-top: 20px; }
+    .site-editor-check { display: flex !important; grid-template-columns: auto 1fr; align-items: center; gap: 10px !important; }
+    .site-editor-check input { width: 20px; height: 20px; }
+    .site-editor-media-label { display: flex !important; align-items: flex-start; gap: 9px !important; font-weight: 400 !important; overflow-wrap: anywhere; }
+    .site-editor-media-label input { margin-top: 5px; }
+    @media (max-width: 650px) { .site-content-editor { padding-inline: 16px; } .site-editor-two-col { grid-template-columns: 1fr; } }
+  </style>
+{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+{% block content %}
+
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title"><!-- SITE_EDITOR_TITLE --></h1><p class="page-hero-sub"><!-- SITE_EDITOR_SUBTITLE --></p></div></header>
+<main class="section section-sand"><div class="site-content-editor"><div class="site-editor-header"><p class="section-eyebrow">Members space</p><a class="site-editor-button" href="/team">Back to members</a></div><!-- SITE_EDITOR_CONTENT --></div></main>
+
+
+<script src="/site-content-editor.js"></script>
+{% endblock %}

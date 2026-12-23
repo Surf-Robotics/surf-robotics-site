@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}<!-- MATERIALS_FORM_TITLE -->{% endblock %}
+{% block head %}
+
+
+
+<link href="/SURF_Logo.png" rel="icon"/>
+<link href="/style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    .materials-form-wrap { max-width: 880px; margin: 0 auto; padding: 42px 24px 80px; }
+    .materials-form-card { display: grid; gap: 20px; padding: clamp(20px, 5vw, 40px); border: 1px solid var(--border); border-radius: 12px; background: white; box-shadow: var(--shadow); }
+    .materials-form-grid { display: grid; gap: 18px; }
+    .materials-form-grid label { display: grid; gap: 7px; font-weight: 700; }
+    .materials-form-grid :is(input:not([type=hidden]), textarea, select) { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--border); border-radius: 6px; background: white; color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .materials-form-grid textarea { min-height: 90px; resize: vertical; }
+    .materials-form-grid-two { display: grid; grid-template-columns: minmax(120px, .6fr) minmax(180px, 1fr); gap: 16px; }
+    .materials-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .materials-form-actions button, .materials-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid var(--teal); border-radius: 6px; background: var(--sand); color: var(--teal); font: 700 .9rem 'Space Mono', monospace; text-decoration: none; cursor: pointer; }
+    .materials-form-alert, .materials-form-success { padding: 12px 15px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
+    .materials-form-success { background: var(--teal-pale); color: var(--teal); }
+    .materials-form-grid :is(input, textarea, select, button):focus-visible, .materials-form-actions a:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    @media (max-width: 560px) { .materials-form-wrap { padding: 30px 14px 56px; } .materials-form-grid-two { grid-template-columns: 1fr; } }
+  </style>
+{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+{% block content %}
+
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title"><!-- MATERIALS_FORM_TITLE --></h1><p class="page-hero-sub"><!-- MATERIALS_FORM_SUBTITLE --></p></div></header>
+<main class="section section-sand"><div class="materials-form-wrap"><!-- MATERIALS_FORM_CONTENT --></div></main>
+
+
+{% endblock %}

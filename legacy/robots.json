@@ -1,0 +1,53 @@
+[
+  {
+    "id": "surf-4-0",
+    "title": "SURF V4",
+    "description": "Problem: Our prototype shooter sent pollen all the way to the ceiling.\n\nChange: We curved the shooter hood more sharply to bring the launch angle down and rebuilt the intake and transfer to feed the shooter.\n\nResult: Shots hitting the ceiling → a lower shot trajectory. We placed second at our first meet.",
+    "media": [
+      {
+        "url": "/IMG_6177.jpg",
+        "type": "image/jpeg",
+        "name": "SURF V4 robot",
+        "caption": "A revolutionary leap forward"
+      }
+    ]
+  },
+  {
+    "id": "unnamed-robot-v3-5",
+    "title": "SURF V3",
+    "description": "Problem: Our first intake sometimes threw balls back out instead of pulling them up the ramp.\n\nChange: We added side guides and a barrier to the ramp and shortened the rubber tubes so they cleared it.\n\nResult: Balls bouncing out → balls rolling up the ramp into the transfer.",
+    "media": [
+      {
+        "url": "/robot.mp4",
+        "type": "video/mp4",
+        "name": "SURF V3",
+        "caption": "SURF V3 — New intake, chassis, and redesigned components"
+      }
+    ]
+  },
+  {
+    "id": "surf-v1-6",
+    "title": "SURF V2",
+    "description": "Problem: Drivers had to turn the robot to line up with objects beside it.\n\nChange: We fitted mecanum wheels and rewrote the drive controls.\n\nResult: Turn and drive forward → slide sideways while facing the target.",
+    "media": []
+  },
+  {
+    "id": "surf-1-0",
+    "title": "SURF V1",
+    "description": "Problem: We needed a drive base we could modify as we tested new mechanisms.\n\nChange: We kept parts of the kit drivetrain and customized the layout.\n\nResult: Fixed kit layout → a drive base we could adapt for new prototypes.",
+    "media": []
+  },
+  {
+    "id": "little-surf-starter-bot",
+    "title": "SURF V0",
+    "description": "Problem: Wheel axles kept slipping out during assembly.\n\nChange: We secured the wheels with screws.\n\nResult: Loose axles → wheels held in place for drive testing.",
+    "media": [
+      {
+        "url": "/starter.jpeg",
+        "type": "image/jpeg",
+        "name": "SURF V0 starter bot",
+        "caption": "Pictured with expansion hub."
+      }
+    ]
+  }
+]

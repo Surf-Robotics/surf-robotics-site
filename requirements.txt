@@ -1,0 +1,13 @@
+Flask>=3.1,<4
+Werkzeug>=3.1,<4
+beautifulsoup4>=4.12,<5
+bleach>=6.2,<7
+Pillow>=11,<13
+filelock>=3.16,<4
+google-auth[requests]>=2.35,<3
+cryptography>=44,<52
+icalendar>=6,<7
+tzdata>=2025
+gunicorn>=23,<24; sys_platform != 'win32'
+waitress>=3,<4; sys_platform == 'win32'
+-r surf_chat/requirements.txt

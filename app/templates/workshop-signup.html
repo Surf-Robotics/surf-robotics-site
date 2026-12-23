@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Reserve a workshop spot{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
+{% block content %}
+<main class="workshop-shell">
+  <p class="section-eyebrow">Community workshops</p><h1>Reserve a spot</h1>
+  <p>Choose an upcoming workshop and tell us who is attending. Event updates will be sent to your email address.</p>
+  {% if not mail_enabled %}<p class="workshop-error" role="alert">Registration is temporarily unavailable while email is being configured. Please check back later.</p>{% endif %}
+  {% if error %}<p class="workshop-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="workshop-layout">
+    <section class="calendar-panel workshop-calendar" aria-label="Workshop calendar">
+      <div class="calendar-header"><button type="button" class="calendar-nav-btn" id="signup-cal-prev" aria-label="Previous month">&lsaquo;</button><h2 id="signup-cal-month">Workshop calendar</h2><button type="button" class="calendar-nav-btn" id="signup-cal-next" aria-label="Next month">&rsaquo;</button></div>
+      <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="calendar-days" id="signup-cal-days"></div>
+      <p class="calendar-legend">Select a highlighted date to choose a workshop. Only dates with upcoming events can be selected.</p>
+    </section>
+    <section class="workshop-panel"><h2>Registration details</h2>
+      {% if not workshop_events %}<p>No upcoming workshops are available right now. Please check back soon.</p>{% else %}
+      <form method="post" class="workshop-form" action="/workshops/register">
+        <label>Workshop and date<select name="event_id" id="workshop-event" required><option value="">Choose a workshop</option>{% for event in workshop_events %}<option value="{{ event.id }}" data-date="{{ event.event_date }}" {% if values.get('event_id') == event.id %}selected{% endif %}>{{ event.event_date }} &mdash; {{ event.title }}</option>{% endfor %}</select></label>
+        <p class="workshop-help" id="signup-cal-selection" role="status">You can also choose directly from this list.</p>
+        <label>Parent or guardian name<input name="parent_name" autocomplete="name" maxlength="120" value="{{ values.get('parent_name','') }}" required></label>
+        <label>Child or children attending<textarea name="children_names" maxlength="500" rows="3" required placeholder="Enter each child's name">{{ values.get('children_names','') }}</textarea></label>
+        {% if identity %}<p>Email: <strong translate="no">{{ identity[2] }}</strong></p>{% else %}<label>Email address<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ values.get('email','') }}" required></label>{% endif %}
+        <p class="workshop-help">By registering, you agree to receive emails about this workshop. {% if not identity %}You will confirm your email address before your reservation is complete.{% endif %}</p>
+        <button class="btn btn-primary" type="submit" {% if not mail_enabled %}disabled{% endif %}>{{ 'Reserve spot' if identity else 'Continue' }}</button>
+      </form>{% endif %}
+    </section>
+  </div>
+</main>
+<script id="workshop-calendar-data" type="application/json">{{ calendar_events|tojson }}</script>
+<script src="/static/workshop-calendar.js" defer></script>
+{% endblock %}

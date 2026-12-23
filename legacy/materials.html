@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parts Spreadsheet | SURF Robotics</title>
+  <link rel="icon" href="/SURF_Logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .materials-wrap { max-width: 1500px; margin: 0 auto; padding: 42px 24px 80px; }
+    .materials-toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) auto auto auto; align-items: end; gap: 12px; margin-bottom: 16px; }
+    .materials-toolbar label { display: grid; gap: 6px; font-weight: 700; }
+    .materials-toolbar input, .materials-toolbar select, .materials-status-form select { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: white; color: var(--text); font: inherit; }
+    .materials-button, .materials-toolbar a, .materials-toolbar button, .materials-actions button, .materials-status-form button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 12px; border: 1px solid var(--teal); border-radius: 6px; background: var(--sand); color: var(--teal); text-decoration: none; font: 700 .82rem 'Space Mono', monospace; cursor: pointer; white-space: nowrap; }
+    .materials-table-shell { overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: white; box-shadow: var(--shadow-sm); }
+    .materials-table { width: 100%; min-width: 1550px; border-collapse: collapse; }
+    .materials-table th, .materials-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .materials-table th { position: sticky; top: 0; z-index: 1; background: var(--teal); color: white; font: 700 .78rem 'Space Mono', monospace; }
+    .materials-table tbody tr:nth-child(even) { background: var(--sand-pale); }
+    .materials-table tbody tr[data-ordered="declined"] { background: var(--coral-pale); }
+    .materials-table tbody tr[data-ordered="declined"] td:first-child { border-left: 5px solid var(--coral); }
+    .materials-status-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--teal-pale); color: var(--teal); font-weight: 700; white-space: nowrap; }
+    .materials-status-badge.declined { background: #f8d8d4; color: #8a2424; }
+    .materials-table td { max-width: 260px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .materials-table td:first-child { min-width: 175px; white-space: nowrap; }
+    .materials-table .materials-link { white-space: nowrap; }
+    .materials-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 7px; min-width: 230px; }
+    .materials-status-form { display: flex; align-items: center; gap: 6px; }
+    .materials-status-form select { max-width: 150px; padding: 7px; }
+    .materials-actions .materials-delete { border-color: #a33434; background: white; color: #8a2424; }
+    .materials-notice { margin: 0 0 16px; padding: 12px 16px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
+    .materials-count { color: var(--text-mid); }
+    .materials-empty { padding: 28px !important; text-align: center !important; }
+    .materials-export { align-self: end; }
+    @media (max-width: 850px) { .materials-toolbar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .materials-wrap { padding: 30px 12px 56px; } .materials-toolbar { grid-template-columns: 1fr; } .materials-toolbar > * { width: 100%; } }
+  </style>
+</head>
+<body class="page-inner">
+  <nav class="nav" aria-label="Main navigation">
+    <a href="/" class="nav-logo"><img src="/SURF_Logo.png" alt="Surf Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li><li><a href="/about">About Us</a></li><li><a href="/season">2026–27 Season</a></li>
+      <li><a href="/outreach">Outreach &amp; Sponsors</a></li><li><a href="/robot">Robot</a></li><li><a href="/blog">Blog</a></li>
+      <li><a href="/team" class="active" aria-current="page">Members Only</a></li>
+    </ul>
+  </nav>
+  <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Parts spreadsheet</h1><p class="page-hero-sub">Legacy requests and new team materials requests.</p></div></header>
+  <main class="section section-sand"><div class="materials-wrap">
+    <!-- MATERIALS_NOTICE -->
+    <div class="materials-toolbar">
+      <label for="materials-search">Search requests<input id="materials-search" type="search" placeholder="Search parts, people, vendors…" autocomplete="off"></label>
+      <label for="materials-status-filter">Order status<select id="materials-status-filter"><option value="all">All statuses</option><option value="yes">Yes</option><option value="no">No</option><option value="out of stock">Out of stock</option><option value="declined">Declined</option></select></label>
+      <a href="/materials/request" class="materials-button">New parts request</a>
+      <a href="/materials/export" class="materials-button materials-export">Download CSV</a>
+    </div>
+    <p class="materials-count"><span id="materials-visible-count"><!-- MATERIALS_COUNT --></span> requests</p>
+    <div class="materials-table-shell"><table class="materials-table">
+      <thead><tr><th>Timestamp</th><th>Email</th><th>Name</th><th>Vendor</th><th>Item link</th><th>Specifications</th><th>Qty.</th><th>Urgency</th><th>Usage</th><th>Comments</th><th>Ordered?</th><th>Actions</th></tr></thead>
+      <tbody id="materials-rows"><!-- MATERIALS_ROWS --></tbody>
+    </table></div>
+    <p id="materials-empty" class="materials-notice" hidden>No requests match your search.</p>
+  </div></main>
+  <footer class="footer"><div class="container footer-inner"><div class="footer-brand"><span class="logo-wave">~</span> SURF ROBOTICS<p>Teamwork, effort, and integrity</p></div><nav class="footer-nav"><a href="/team">Members Only</a><a href="/">Home</a></nav><img src="/FIRSTTech_iconHorz_RGB_reverse.png.webp" alt="FIRST Tech Challenge logo" width="200"><p class="footer-copy">© 2026 Surf Robotics.</p></div></footer>
+  <script src="/main.js"></script>
+  <script>
+    const rows = Array.from(document.querySelectorAll('#materials-rows tr[data-search]'));
+    const search = document.getElementById('materials-search');
+    const statusFilter = document.getElementById('materials-status-filter');
+    const count = document.getElementById('materials-visible-count');
+    const empty = document.getElementById('materials-empty');
+    function filterMaterials() {
+      const term = search.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      let visible = 0;
+      for (const row of rows) {
+        const matches = row.dataset.search.toLowerCase().includes(term) && (status === 'all' || row.dataset.ordered === status);
+        row.hidden = !matches;
+        if (matches) visible++;
+      }
+      count.textContent = visible;
+      empty.hidden = visible > 0;
+    }
+    search.addEventListener('input', filterMaterials);
+    statusFilter.addEventListener('change', filterMaterials);
+  </script>
+</body>
+</html>

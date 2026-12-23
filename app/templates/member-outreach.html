@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Outreach menu{% endblock %}
+{% block content %}
+<main class="container cms-wrap">
+  <p class="section-eyebrow">Members Only</p><h1>Outreach</h1>
+  <p>Manage workshops, outreach responses, or competition scouting.</p>
+  <div class="cms-actions"><a href="/team">Back to Members Only</a></div>
+  <div class="cms-grid">
+    <article class="cms-panel"><h2>Workshops and registrations</h2><p>Add or update events and view registered families.</p><div class="cms-actions"><a class="btn btn-primary" href="/team/outreach/workshops">Manage workshops</a></div></article>
+    <article class="cms-panel"><h2>Outreach responses</h2><p>Read contact messages, team applications, and address requests.</p><div class="cms-actions"><a class="btn btn-primary" href="/outreach-responses">Open outreach responses</a></div></article>
+    <article class="cms-panel"><h2>Outreach scouting form</h2><p>Create and edit scouting forms, start team handoffs, and view results and team profiles.</p><div class="cms-actions"><a class="btn btn-primary" href="/team/outreach/scouting">Open outreach scouting form</a></div></article>
+  </div>
+</main>
+{% endblock %}

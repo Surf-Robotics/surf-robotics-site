@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Home{% endblock %} | Surf Robotics</title>
+  <link rel="icon" type="image/png" href="/SURF_Logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+  {% if outreach_programs or request.endpoint in ('site.home', 'site.live_media', 'site.sponsors') %}
+  <link rel="stylesheet" href="/static/programs.css">
+  {% if request.endpoint == 'site.home' %}
+  <script defer src="/static/programs.js"></script>
+  {% endif %}
+  {% if request.endpoint != 'site.sponsors' %}
+  <script defer src="/static/notifications.js"></script>
+  {% endif %}
+  {% endif %}
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="/static/cms.css">
+  <link rel="stylesheet" href="/static/comment-toast.css">
+  {% if terms_prompt %}<link rel="stylesheet" href="/static/editor-terms.css?v=2">{% endif %}
+{% if not hide_navigation %}
+  <link rel="stylesheet" href="/static/language.css">
+  {% if request.endpoint in ('site.home','site.robots','site.live_media','site.resources','site.preview') %}
+  <link rel="stylesheet" href="/static/showcase.css">
+  <script defer src="/static/showcase.js"></script>
+  {% endif %}
+  <link rel="stylesheet" href="/static/public.css">
+  <script defer src="/static/language.js"></script>
+{% endif %}
+</head>
+{% set public_page = request.endpoint in (
+  'site.home', 'site.about', 'site.robots', 'site.season', 'site.blog',
+  'site.live_media', 'site.resources', 'site.sponsors', 'site.outreach',
+  'downloads.index', 'downloads.download', 'site.outreach_form', 'site.submit_outreach', 'site.register_viewer', 'site.login'
+) or (request.endpoint == 'site.members' and not g.user) or title == '404' %}
+{% set translated_workshop_page = request.endpoint in ('workshops.signup', 'workshops.password', 'workshops.check_email', 'workshops.verify', 'workshops.complete', 'workshops.account') %}
+<body class="{% block body_class %}page-inner{% endblock %}{% if public_page %} public-site{% endif %}{% if translated_workshop_page %} translation-page{% endif %}">
+{% if terms_prompt %}
+<dialog class="editor-terms-dialog" data-editor-terms data-user-id="{{ terms_user_id }}" aria-labelledby="editorTermsTitle">
+  <div class="editor-terms-shell">
+    <header class="editor-terms-header"><p class="section-eyebrow">SURF Robotics</p><h1 id="editorTermsTitle">Website Editor Terms of Service</h1><p>Review these terms before using the team editor.</p></header>
+    <section class="editor-terms-scroll" tabindex="0" aria-label="Terms of Service document">{% include "terms-document.html" %}</section>
+    <form class="editor-terms-actions" method="dialog" data-editor-terms-form>
+      <label><input type="checkbox" name="understood" required> I have read and understand the Terms of Service.</label>
+      <label><input type="checkbox" name="suppress"> Don’t show this again for 30 days on this device.</label>
+      <button type="submit" value="accepted">Accept and continue</button>
+    </form>
+  </div>
+</dialog>
+{% endif %}
+{% if not hide_navigation %}
+<a href="#site-content" class="skip-link">Skip to content</a>
+<nav class="nav" aria-label="SURF Robotics navigation">
+  <a class="nav-logo" href="/"><img src="/SURF_Logo.png" alt="SURF Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="navLinks">{% for item in navigation %}<li><a href="{{ item.url }}"{% if item.url|lower == '/blog' %} title="To click, or not to click, that is the question."{% endif %}{% if active_nav|lower == item.url|lower %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}</ul>
+  <div class="language-switch" role="group" aria-label="Language / 语言" translate="no">
+    <span role="status"></span>
+    <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" lang="zh-CN" aria-label="简体中文" aria-pressed="false">中文</button>
+  </div>
+</nav>
+<div id="site-content" tabindex="-1"></div>
+{% endif %}
+{% block notices %}{% with messages = get_flashed_messages(with_categories=True) %}{% for category, message in messages %}{% if category == 'blog-comment' %}<div class="comment-toast-backdrop" data-comment-toast><section class="comment-toast" role="dialog" aria-modal="true" aria-label="Blog comment update"><span class="section-eyebrow">Blog comment</span><p>{{ message }}</p><button type="button" data-dismiss-comment-toast>Continue</button></section></div>{% else %}<p class="cms-flash" role="status">{{ message }}</p>{% endif %}{% endfor %}{% endwith %}{% endblock %}
+{% block content %}{% endblock %}
+{% if not hide_navigation %}
+<footer class="footer"><div class="container footer-inner">
+  <div class="footer-brand">{{ footer.brand }}<p>{{ footer.description }}</p></div>
+  <nav class="footer-nav" aria-label="Footer">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>
+  <p class="footer-copy">{{ footer.copyright }}</p>
+  <a class="back-top" href="#site-content">Back to top <span aria-hidden="true">↑</span></a>
+</div></footer>
+{% if not whiteboard_page %}<script src="/static/main.js"></script>{% endif %}
+{% endif %}
+{% if terms_prompt %}<script src="/static/editor-terms.js?v=2" defer></script>{% endif %}
+{% if g.user %}<script src="/static/member-session-guard.js" defer></script>{% endif %}
+{% block scripts %}{% endblock %}
+<script>
+  document.querySelectorAll('[data-comment-toast]').forEach(toast => {
+    const close = () => toast.remove();
+    toast.querySelector('[data-dismiss-comment-toast]')?.addEventListener('click', close);
+    toast.addEventListener('click', event => { if (event.target === toast) close(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); }, {once: true});
+    toast.querySelector('button')?.focus();
+  });
+</script>
+</body></html>

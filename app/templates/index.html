@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+{% block title %}<!-- HOME_PAGE_TITLE -->{% endblock %}
+{% block head %}
+
+<link href="/SURF_Logo.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="/SURF_Logo.png" rel="apple-touch-icon"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    /* Donation Banner Styles (Centered) */
+    .donation-banner {
+      background-color: #0d2b36;
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      text-align: center;
+      padding-inline: clamp(14px, 2vw, 28px);
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      position: relative;
+      z-index: 999;
+    }
+
+    .donation-banner p {
+      margin: 0;
+    }
+
+    .donation-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-donate {
+      background-color: #08736e;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-donate:hover {
+      background-color: #075851;
+    }
+
+    .btn-later {
+      background: transparent;
+      color: #b0c4cc;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-later:hover {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    /* Rounded Image Carousel */
+    .rounded-carousel {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0d2b36;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      width: 100%;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.35s ease;
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      margin: 0;
+      position: relative;
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(13, 43, 54, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .carousel-btn:hover {
+      background: rgba(8, 115, 110, 0.9);
+    }
+
+    .carousel-btn.prev {
+      left: 14px;
+    }
+
+    .carousel-btn.next {
+      right: 14px;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+
+    .carousel-dot[aria-selected="true"] {
+      background: #ffffff;
+      transform: scale(1.2);
+    }
+
+    /* Community Section */
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .community-card {
+      background: #ffffff;
+      border: 1px solid rgba(13, 43, 54, 0.14);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .community-card h3 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+<!-- NAV -->
+
+<!-- DYNAMIC_HOME_DONATION_START -->
+<!-- DONATION BANNER -->
+<div aria-label="Donation request" class="donation-banner" id="donationBanner" role="region">
+<p>We're sorry, but please don't skip this banner. We need donations to continue sourcing parts and paying for fees. Every dollar counts! Time is running out.</p>
+<div class="donation-actions">
+<a class="btn-donate" href="https://hcb.hackclub.com/donations/start/surf-ftc-team" rel="noopener noreferrer" target="_blank">
+        Donate Now
+      </a>
+<button class="btn-later" id="dismissBannerBtn" type="button">
+        Maybe later
+      </button>
+</div>
+</div>
+<!-- DYNAMIC_HOME_DONATION_END -->
+
+<main>
+<!-- HERO -->
+<!-- DYNAMIC_HOME_HERO_START -->
+<header class="hero">
+<div class="hero-bg">
+<div class="wave wave1"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+</div>
+<div class="hero-content">
+<p class="hero-eyebrow">
+        FIRST® Tech Challenge Robotics Team
+      </p>
+<h1 class="hero-title">
+        SURF<br/>
+        ROBOTICS
+      </h1>
+<h2 class="hero-sub">
+        FTC Team 37182
+      </h2>
+<div class="hero-actions">
+<a class="btn btn-primary" href="/season" title="Click me.">
+          2026–27 Season
+        </a>
+<a class="btn btn-primary" href="/robot" title="Click me.">
+          Our Robots
+        </a>
+<a class="btn btn-primary" href="/blog" title="To click, or not to click, that is the question.">
+          Newest Updates
+        </a>
+<a class="btn btn-ghost" href="https://www.youtube.com/@FTCTeamSurf" title="Click me.">
+          Youtube channel
+        </a>
+</div>
+</div>
+</header>
+<!-- DYNAMIC_HOME_HERO_END -->
+
+<!-- DYNAMIC_HOME_STATS_START -->
+<section class="stats-bar">
+<div class="stat">
+<span class="stat-num">0</span>
+<span class="stat-label">Seasons</span>
+</div>
+<div class="stat-divider"></div>
+<div class="stat">
+<span class="stat-num">6</span>
+<span class="stat-label">Team Members</span>
+</div>
+<div class="stat-divider"></div>
+<div class="stat">
+<span class="stat-num">0</span>
+<span class="stat-label">Awards</span>
+</div>
+<div class="stat-divider"></div>
+<div class="stat">
+<span class="stat-num">0</span>
+<span class="stat-label">Outreach Hours</span>
+</div>
+</section>
+<!-- DYNAMIC_HOME_STATS_END -->
+
+{% include 'season-highlights.html' %}
+
+<!-- ROBOT MEDIA (CAROUSEL REPLACES THE LARGE IMAGE) -->
+<!-- DYNAMIC_HOME_MEDIA_START -->
+<section class="home-media">
+<div class="container">
+<div class="media-item">
+<video class="responsive-media" controls="" loop="" playsinline="">
+<source src="/robot.mp4" type="video/mp4"/>
+          Your browser does not support the video tag.
+        </video>
+</div>
+<div class="media-item">
+<div class="rounded-carousel" id="mediaCarousel" aria-label="Team photo carousel">
+<div class="carousel-track" id="carouselTrack">
+<figure class="carousel-slide">
+<img alt="FIRST Tech Challenge robot and team" src="/IMG_6177.jpg"/>
+</figure>
+<figure class="carousel-slide">
+<img alt="Surf Robotics team logo and branding" src="/SURF_Logo.png"/>
+</figure>
+<figure class="carousel-slide">
+<img alt="Surf Robotics engineering and build session" src="/IMG_6177.jpg"/>
+</figure>
+</div>
+<button aria-label="Previous slide" class="carousel-btn prev" id="carouselPrev" type="button">‹</button>
+<button aria-label="Next slide" class="carousel-btn next" id="carouselNext" type="button">›</button>
+<div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Slide selector">
+<button aria-label="Slide 1" aria-selected="true" class="carousel-dot" data-index="0" role="tab" type="button"></button>
+<button aria-label="Slide 2" aria-selected="false" class="carousel-dot" data-index="1" role="tab" type="button"></button>
+<button aria-label="Slide 3" aria-selected="false" class="carousel-dot" data-index="2" role="tab" type="button"></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- DYNAMIC_HOME_MEDIA_END -->
+
+<!-- HIGHLIGHTS -->
+<!-- DYNAMIC_HOME_HIGHLIGHTS_START -->
+<section class="section highlights">
+<div class="container">
+<p class="section-eyebrow">
+        What We Do
+      </p>
+<h2 class="section-title">
+        Engineering.<br/>
+        Innovation.<br/>
+        Community.
+      </h2>
+<div class="cards-grid">
+<div class="card card-teal">
+<div class="card-icon"></div>
+<h3>Build</h3>
+<p>
+            We design and fabricate competitive robots using
+            Onshape CAD and hands-on fabrication.
+          </p>
+</div>
+<div class="card card-sand">
+<div class="card-icon"></div>
+<h3>Code</h3>
+<p>
+            Our software team will write autonomous routines
+            and driver-assist systems in Block using FTC SDK
+            and computer vision.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- DYNAMIC_HOME_HIGHLIGHTS_END -->
+
+<!-- SEASON TEASER (WITH BUTTON TO SEASON PAGE) -->
+<!-- DYNAMIC_HOME_SEASON_START -->
+<section class="section season-teaser">
+<div class="container season-teaser-inner">
+<div class="season-teaser-text">
+<p class="section-eyebrow">
+          Current Season
+        </p>
+<h2 class="section-title">
+          2026<br/>
+          2027<br/>
+          BIOBUZZ
+        </h2>
+<p>Everyone is hard at work. Stay tuned for updates!</p>
+<a class="btn btn-primary" href="/season">View Current Season</a>
+</div>
+</div>
+</section>
+<!-- DYNAMIC_HOME_SEASON_END -->
+
+<!-- COMMUNITY SECTION (ENGINEERING WORKSHOP + LIVESTREAM) -->
+<section class="section section-sand" id="community">
+<div class="container">
+<p class="section-eyebrow">Community</p>
+<h2 class="section-title-sm">Workshops &amp; Streams</h2>
+<div class="community-grid upcoming">
+<article class="community-card">
+<h3>Engineering Workshop</h3>
+<p>Hands-on sessions covering CAD, 3D printing, and how motors and mechanisms move a robot.</p>
+<div class="community-actions">
+  <a class="btn btn-primary" href="/outreach#workshops">Explore Workshops</a>
+  <a data-notify="workshops" href="mailto:ftcsurf@gmail.com?subject=Workshop%20updates">Get Notified</a>
+</div>
+</article>
+<article class="community-card">
+<h3>{{ event.name }}</h3>
+{% include 'event-time.html' %}
+<p>Tune in for live matches, builds, and team broadcasts on our stream page and YouTube channel.</p>
+<div class="community-actions">
+  <a class="btn btn-primary" href="/live-media#streams">{{ 'Watch the replay' if event.state == 'ended' and event.replay else 'Watch Livestream' }}</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- DYNAMIC_HOME_UPDATES_START --><!-- DYNAMIC_HOME_UPDATES_END -->
+</main>
+
+<script>
+    // Rounded image carousel
+    const track = document.getElementById('carouselTrack');
+    const prevBtn = document.getElementById('carouselPrev');
+    const nextBtn = document.getElementById('carouselNext');
+    const dots = Array.from(document.querySelectorAll('.carousel-dot'));
+    const slideCount = track ? track.children.length : 0;
+    let currentSlide = 0;
+
+    function goToSlide(index) {
+      if (!track || slideCount === 0) return;
+      currentSlide = (index + slideCount) % slideCount;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.setAttribute('aria-selected', String(i === currentSlide));
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn?.addEventListener('click', () => goToSlide(currentSlide + 1));
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => goToSlide(i));
+    });
+
+    // Hide donation banner on click and remember during session
+    const donationBanner = document.getElementById('donationBanner');
+    const dismissBtn = document.getElementById('dismissBannerBtn');
+
+    if (donationBanner && dismissBtn) {
+      try {
+        donationBanner.hidden = sessionStorage.getItem('hideDonationBanner') === 'true';
+      } catch { /* Storage may be disabled. */ }
+      dismissBtn.addEventListener('click', () => {
+        donationBanner.hidden = true;
+        try { sessionStorage.setItem('hideDonationBanner', 'true'); } catch { /* This visit only. */ }
+      });
+    }
+  </script>
+{% endblock %}

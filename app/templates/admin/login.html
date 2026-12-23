@@ -1,0 +1,5 @@
+{% extends 'admin/base.html' %}
+{% block title %}Administrator sign-in{% endblock %}
+{% block admin_content %}
+<section class="admin-panel admin-login"><p class="admin-eyebrow">Restricted access</p><h1>Administrator sign-in</h1><p>Manage member accounts, backups, and website operations.</p><form method="post" action="/admin/login" class="admin-form"><label>Administrator password<input name="admin_password" type="password" autocomplete="current-password" maxlength="1024" required autofocus></label><button class="admin-button" type="submit">Sign in</button></form></section>
+{% endblock %}

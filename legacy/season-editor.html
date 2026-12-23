@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Season Editor | SURF Robotics</title>
+  <link rel="icon" href="/SURF_Logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .season-editor { max-width: 1040px; margin: 0 auto; padding: 42px 24px 80px; }
+    .season-editor-header, .season-editor-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .season-editor-header { margin-bottom: 28px; }
+    .season-editor-header h2, .season-panel h2 { margin: 0 0 12px; color: var(--teal); font: clamp(2rem, 5vw, 3rem)/1 'Bebas Neue', sans-serif; }
+    .season-panel { margin-bottom: 24px; padding: clamp(20px, 4vw, 34px); border: 1px solid var(--border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+    .season-panel > p { color: var(--text-mid); }
+    .season-form, .season-entry-grid { display: grid; gap: 16px; }
+    .season-form label, .season-entry label { display: grid; gap: 7px; font-weight: 700; }
+    .season-form input:not([type=hidden]), .season-form textarea, .season-entry input, .season-entry textarea { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .season-form textarea, .season-entry textarea { min-height: 120px; resize: vertical; }
+    .season-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .season-form button, .season-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid var(--teal); border-radius: 6px; background: var(--sand); color: var(--teal); font: 700 .9rem 'Space Mono', monospace; text-decoration: none; cursor: pointer; }
+    .season-form button:hover, .season-button:hover { background: var(--sand-dark); }
+    .season-form :is(input, textarea, button):focus-visible, .season-button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    .season-entry { margin: 0 0 14px; padding: 18px; border: 1px solid var(--border); border-radius: 8px; }
+    .season-entry legend { padding: 0 8px; font: 1.25rem 'Bebas Neue', sans-serif; color: var(--teal); }
+    .season-entry textarea { min-height: 90px; }
+    .season-entry-remove { justify-self: start; border-color: var(--coral) !important; background: #fff !important; color: #8a2424 !important; }
+    .season-editor-help { color: var(--text-mid); }
+    .season-editor-notice { padding: 12px 14px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
+    .season-editor-notice.error { background: var(--coral-pale); color: #8a2424; }
+    .season-editor-actions { justify-content: flex-start; margin-top: 20px; }
+    @media (max-width: 650px) { .season-editor { padding-inline: 16px; } .season-two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page-inner">
+  <nav class="nav" aria-label="Main navigation">
+    <a href="/" class="nav-logo"><img src="/SURF_Logo.png" alt="Surf Robotics logo" class="nav-logo-image">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li><li><a href="/about">About Us</a></li><li><a href="/season">2026–27 Season</a></li>
+      <li><a href="/outreach">Outreach &amp; Sponsors</a></li><li><a href="/robot">Robot</a></li><li><a href="/blog">Blog</a></li>
+      <li><a href="/team" class="active" aria-current="page">Members Only</a></li>
+    </ul>
+  </nav>
+  <header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Season editor</h1><p class="page-hero-sub">Update the current season, game, design process, and competition results.</p></div></header>
+  <main class="section section-sand"><div class="season-editor"><div class="season-editor-header"><p class="section-eyebrow">Members space</p><a class="season-button" href="/team">Back to members</a></div><!-- SEASON_EDITOR_CONTENT --></div></main>
+  <footer class="footer"><div class="container footer-inner"><div class="footer-brand"><span class="logo-wave">~</span> SURF ROBOTICS<p>Teamwork, effort, and integrity</p></div><nav class="footer-nav"><a href="/team">Members Only</a><a href="/season">Season page</a></nav><img src="/FIRSTTech_iconHorz_RGB_reverse.png.webp" alt="FIRST Tech Challenge logo" width="200"><p class="footer-copy">© 2026 Surf Robotics.</p></div></footer>
+  <script src="/main.js"></script>
+  <script src="/season-editor.js"></script>
+</body>
+</html>

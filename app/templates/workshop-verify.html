@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Confirm your email{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
+{% block content %}<main class="workshop-shell"><section class="workshop-panel">
+{% if invalid %}<h1>Confirmation link unavailable</h1><p>This link has expired, was already used, or was opened in a different browser. Please return to the browser used for registration, or start again.</p><a class="btn btn-primary" href="/workshops/register">Start registration</a>
+{% else %}<h1>Confirm your email</h1><p>Confirm your address to activate your account and reserve your workshop spot.</p><form class="workshop-form" method="post"><button class="btn btn-primary" type="submit">Confirm registration</button></form>{% endif %}
+</section></main>{% endblock %}

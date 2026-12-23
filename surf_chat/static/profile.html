@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Surf Robotics Chat profile</title>
+  <meta name="chat-base-path" content="__BASE_PATH__">
+  <link rel="icon" type="image/png" href="__BASE_PATH__/static/brand/surf-logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="__BASE_PATH__/static/brand/surf-site.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/app.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="__BASE_PATH__/static/surf-chat.css?v=__ASSET_VERSION__">
+  <script src="__BASE_PATH__/static/site-shell.js?v=__ASSET_VERSION__" defer></script>
+
+</head>
+<body class="page-inner chat-page profile-page">
+  <nav class="nav" aria-label="SURF Robotics navigation">
+    <a class="nav-logo" href="__SITE_ORIGIN__/"><img src="__BASE_PATH__/static/brand/surf-logo.png" alt="SURF Robotics logo" class="nav-logo-image" width="34" height="34">SURF ROBOTICS</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="__SITE_ORIGIN__/">Home</a></li>
+      <li><a href="__SITE_ORIGIN__/about">About Us</a></li>
+      <li><a href="__SITE_ORIGIN__/season">2026&ndash;27 Season</a></li>
+      <li><a href="__SITE_ORIGIN__/outreach">Outreach &amp; Sponsors</a></li>
+      <li><a href="__SITE_ORIGIN__/robot">Robot</a></li>
+      <li><a href="__SITE_ORIGIN__/blog">Blog</a></li>
+      <li><a href="__SITE_ORIGIN__/team" class="active" aria-current="page">Members Only</a></li>
+      <li><a href="__SITE_ORIGIN__/AI">AI</a></li>
+    </ul>
+  </nav>
+  <main id="profile" class="public-profile-card" aria-live="polite">
+    <div class="public-profile-brand">SURF ROBOTICS</div>
+    <p class="public-profile-message">Loading profile…</p>
+  </main>
+  <div class="container profile-return"><a href="__BASE_PATH__/">Back to member chat</a></div>
+  <script>
+    const userId = decodeURIComponent(location.pathname.split('/').pop() || '');
+    const basePath = document.querySelector('meta[name="chat-base-path"]').content;
+    fetch(`${basePath}/api/public/users/${encodeURIComponent(userId)}`)
+      .then(async response => {
+        if (!response.ok) throw new Error('This profile is private or unavailable.');
+        return response.json();
+      })
+      .then(user => {
+        document.title = `${user.username} · Surf Robotics Chat`;
+        const card = document.querySelector('#profile');
+        card.innerHTML = '';
+        const avatar = document.createElement('div');
+        avatar.className = 'public-profile-avatar';
+        avatar.textContent = user.username.trim().slice(0, 1).toUpperCase();
+        const name = document.createElement('h1');
+        name.textContent = user.username;
+        const id = document.createElement('p');
+        id.textContent = '@' + user.user_id;
+        const brand = document.createElement('div');
+        brand.className = 'public-profile-brand';
+        brand.textContent = 'SURF ROBOTICS';
+        card.append(avatar, name, id, brand);
+      })
+      .catch(error => {
+        const message = document.querySelector('.public-profile-message');
+        if (message) message.textContent = error.message;
+      });
+  </script>
+</body>
+</html>

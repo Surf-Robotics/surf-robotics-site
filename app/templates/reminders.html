@@ -1,0 +1,94 @@
+{% macro calendars() %}
+<div class="calendar-options">
+  <strong>Add to calendar</strong>
+  <div>
+    <a href="{{ google_calendar }}" data-en="{{ google_calendar }}" data-zh="{{ google_calendar_zh }}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+    <a href="/live-media/event.ics" data-en="/live-media/event.ics" data-zh="/live-media/event.ics?lang=zh-CN" download>Apple / Outlook (.ics)</a>
+  </div>
+  <small>{{ 'One-hour calendar hold. End time is unconfirmed.' if event.start else 'All-day placeholder. Update your calendar when the start time is confirmed.' }}</small>
+</div>
+{% endmacro %}
+{% if reminder_status %}
+<p class="reminder-success" role="status"><span aria-hidden="true">✓</span>
+  {{ 'Reminders cancelled' if reminder_status == 'cancelled' else 'Reminder preferences saved' }}
+</p>
+{% elif prompt %}
+<p class="reminder-success" role="status"><span aria-hidden="true">✓</span> Registered to watch</p>
+{% endif %}
+<div class="stream-actions">
+  {% if event.state == 'ended' %}
+  <a class="btn btn-primary" href="#replays">Competition Replays</a>
+  {% elif registered %}
+  <a class="btn btn-primary" href="{{ 'https://www.youtube.com/watch?v=' ~ event.video if event.video else 'https://www.youtube.com/@FTCTeamSurf/live' }}" rel="noreferrer">Open team livestream on YouTube</a>
+  {% else %}
+  <a class="btn btn-primary" href="/live-media/register">Register to watch</a>
+  {% endif %}
+  {% if event.state != 'ended' or reminder.saved %}
+  <a class="remind-open" href="#reminders" aria-haspopup="dialog">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 21q2 2 4 0"/></svg>
+    {{ 'Manage reminders' if reminder.saved else 'Set my reminders' if registered else 'Remind me' }}
+  </a>
+  {% endif %}
+</div>
+{% if reminder.saved and not reminder.enabled %}
+  <small>Email delivery is off. Use your calendar for alerts.</small>
+{% endif %}
+{% if event.state != 'ended' %}{{ calendars() }}{% endif %}
+{% if registered %}
+<form method="post" action="/live-media/sign-out" class="viewer-end"><button type="submit">End viewer session</button></form>
+{% endif %}
+<dialog id="reminders" aria-labelledby="reminder-title">
+  <div class="reminder-header">
+    <div>
+      <p class="section-eyebrow">Surf Robotics · FTC 37182</p>
+      <h2 id="reminder-title">Livestream reminders</h2>
+    </div>
+    <button type="button" id="reminder-close" aria-label="Close">×</button>
+  </div>
+  <div class="reminder-body">
+    <div class="reminder-event">
+      <strong>{{ event.name }}</strong>
+      <time datetime="{{ event.day }}">{{ event.date_label }}</time>
+      {% if event.start %}<span class="viewer-local-time" data-local-time="{{ event.timestamp }}">{{ event.start }} PT</span>
+      {% else %}<span>Start time pending</span>{% endif %}
+    </div>
+    {% if not reminder.enabled %}
+    <p class="mail-notice">Email delivery is off. You can save preferences now, but use your calendar for alerts until email is enabled.</p>
+    {% endif %}
+    {% if not reminder.verified %}
+    <p>Sign in with Google to choose reminders. You can also add the event to your calendar without signing in.</p>
+    <a class="reminder-primary" href="/live-media/register?reminders=1">Continue with Google</a>
+    {% if event.state != 'ended' %}{{ calendars() }}{% endif %}
+    {% else %}
+    {% if event.state != 'ended' %}
+    <form method="post" action="/live-media/reminders" id="reminder-form">
+      <input type="hidden" name="event_key" value="{{ reminder.key }}">
+      <fieldset>
+        <legend>Remind me</legend>
+        {% for offset,label in reminder.timings.items() %}
+        <label><input type="checkbox" name="offset" value="{{ offset }}" {% if offset in reminder.selected or (not reminder.current and offset in ['1440','60']) %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </fieldset>
+      <small>Timed alerts require a confirmed start time. Past alerts are skipped.</small>
+      <label class="reminder-language">Email language
+        <select name="language" data-saved="{{ reminder.language or '' }}">
+          <option value="en" translate="no">English</option>
+          <option value="zh-CN" translate="no">简体中文</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="future" value="yes" {% if reminder.future %}checked{% endif %}> Use these reminders for future competitions too</label>
+      <label><input type="checkbox" required name="consent" value="yes"> Save my Google email address and send the reminders I choose when delivery is enabled.</label>
+      <small>You can change or cancel reminders here with the same Google account.</small>
+      <p role="alert" hidden id="reminder-error">Select at least one reminder time.</p>
+      <button class="reminder-primary" type="submit">Save reminders</button>
+    </form>
+    {% endif %}
+    {% if reminder.saved %}
+    <form method="post" action="/live-media/reminders">
+      <input type="hidden" name="action" value="cancel">
+      <button class="reminder-remove" type="submit">Cancel all my reminders</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </div>
+</dialog>

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Sign in to Surf Chat{% endblock %}
+{% block head %}<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>body.page-inner { padding-top:0; }.desktop-auth { max-width:600px; margin:auto; padding:64px 24px; display:grid; gap:24px; }.desktop-auth h1 { font-size:3rem; color:var(--teal); }</style>{% endblock %}
+{% block content %}<main class="desktop-auth"><p class="section-eyebrow">Surf Chat</p><h1>Sign in with Google</h1><p>Choose your registered Surf Robotics Google account. After signing in, you’ll confirm access for the desktop app.</p><div id="google-button"></div><p>You can close this tab to cancel. Your password sign-in remains inside the app.</p></main>{% endblock %}
+{% block scripts %}<script>
+window.addEventListener('load', () => {
+  if (!window.google?.accounts?.id) return;
+  google.accounts.id.initialize({client_id:{{ google_client_id|tojson }}, login_uri:{{ google_redirect_uri|tojson }}, nonce:{{ google_nonce|tojson }}, ux_mode:'redirect', auto_select:false});
+  google.accounts.id.renderButton(document.getElementById('google-button'), {type:'standard', theme:'outline', size:'large', text:'continue_with', width:320});
+}, {once:true});
+</script>{% endblock %}

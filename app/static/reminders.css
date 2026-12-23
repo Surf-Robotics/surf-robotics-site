@@ -1,0 +1,119 @@
+#streams .remind-open, #reminders .reminder-primary, #reminders .reminder-remove {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  gap:9px; min-height:46px; padding:11px 20px; border:1px solid #08736e;
+  border-radius:24px; font:700 1rem/1.35 'DM Sans',sans-serif; cursor:pointer;
+  color:#075e59; background:#effaf7; text-align:center; text-decoration:none;
+}
+#streams .remind-open:hover, #reminders .reminder-primary { color:white; background:#086963; }
+#reminders .reminder-primary { width:100%; }
+#reminders .reminder-primary:hover { background:#064c49; }
+.calendar-options { width:100%; display:grid; gap:6px; border-top:1px solid #d4e2e5; padding-top:15px; }
+.calendar-options div { display:flex; flex-wrap:wrap; gap:6px 16px; }
+#streams .calendar-options a { font-size:.93rem; text-decoration:underline; text-underline-offset:3px; }
+#streams small { display:block; color:#46606a; line-height:1.45; font-size:.87rem; }
+#streams .reminder-success { color:#076159; font-weight:700; }
+#streams .viewer-end button, #reminders .reminder-remove {
+  padding:6px 0; min-height:36px; border:0; background:none; color:#47606a;
+  text-decoration:underline; font:600 .9rem 'DM Sans',sans-serif; cursor:pointer;
+}
+#reminders .reminder-remove { color:#963528; width:100%; }
+#reminders {
+  width:min(510px,94vw); max-height:90vh; max-height:90dvh; margin:auto;
+  border:0; padding:0; border-radius:20px; background:white; color:#0e303c;
+  box-shadow:0 24px 80px #001b2b55; overscroll-behavior:contain;
+}
+#reminders::backdrop { background:rgba(5,24,32,.72); }
+body:has(#reminders[open]) { overflow:hidden; }
+.reminder-header { display:flex; justify-content:space-between; gap:8px; padding:22px 24px; background:#0d2b36; }
+#reminders h2 { color:white; font-size:clamp(1.7rem,5vw,2.25rem); }
+#reminders .section-eyebrow { color:#a9e6df; margin:0 0 7px; font-size:.72rem; }
+#reminder-close { align-self:flex-start; color:white; font-size:1.6rem; background:#234955; border:0; border-radius:50%; flex:0 0 42px; height:42px; cursor:pointer; }
+.reminder-body, #reminder-form { display:grid; gap:14px; }
+.reminder-body { padding:clamp(16px,4vw,26px); }
+.reminder-body p { margin:0; line-height:1.45; }
+.reminder-event { display:grid; gap:3px; }
+.reminder-event strong { font-size:1.12rem; overflow-wrap:anywhere; }
+.mail-notice { padding:12px; border-radius:9px; background:#fff5da; color:#694815; font-size:.92rem; }
+#reminder-form fieldset { border:0; padding:0; min-width:0; display:grid; gap:6px; }
+#reminder-form legend { font-weight:700; margin-bottom:8px; }
+#reminder-form label { display:flex; gap:10px; align-items:flex-start; line-height:1.4; cursor:pointer; }
+#reminder-form fieldset label { padding:9px 12px; border-radius:9px; background:#f1f7f7; }
+#reminder-form input[type=checkbox] { flex:none; width:18px; height:18px; margin:2px 0; accent-color:#086963; }
+#reminder-form .reminder-language { align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.reminder-language select { padding:8px 12px; font:inherit; color:inherit; background:white; border:1px solid #acbec6; border-radius:8px; }
+#reminder-error { color:#90241b; }
+
+/* Registration and the event summary share the dark header and white card palette. */
+.media-hero .section-eyebrow, .stream-heading .section-eyebrow { color:#9ae7dd; }
+.broadcast-section { display:grid; gap:24px; padding-block:24px 0; }
+#streams, #replays {
+  display:grid;
+  grid-template-columns:minmax(0, .95fr) minmax(0, 1.05fr);
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:white;
+  color:#103444;
+  overflow:hidden;
+}
+#streams { box-shadow:var(--shadow); }
+.stream-heading, .stream-details, .replay-info {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  gap:18px;
+  padding:clamp(24px,3.4vw,46px);
+}
+.stream-heading {
+  background:linear-gradient(135deg,#041016,#0a3040 60%,#0d4a5e);
+  position:relative;
+  color:white;
+}
+.stream-heading::after {
+  content:""; position:absolute; inset:auto 0 0; height:4px;
+  background:linear-gradient(90deg,var(--teal-light),var(--sand),var(--coral));
+}
+#streams .stream-heading .section-eyebrow { margin:0; }
+#stream-name {
+  color:white; font-size:clamp(2.3rem,4.2vw,4rem);
+  line-height:1.06; overflow-wrap:anywhere; text-wrap:balance;
+}
+#streams .meet-time { gap:8px 14px; align-items:center; }
+#streams .meet-time time { font-size:1.12rem; font-weight:700; }
+#streams .meet-time small { color:#d2e6ea; flex-basis:100%; }
+#streams .meet-time strong:not(.on-air) { color:#103444; background:var(--sand); }
+.stream-heading .viewer-local-time { color:#d2e6ea; }
+.stream-details > p, .replay-info p { margin:0; line-height:1.6; }
+.stream-actions { width:100%; display:flex; gap:12px; flex-wrap:wrap; }
+#streams .stream-actions a {
+  min-height:48px; max-width:100%; padding:12px 18px; border-radius:6px;
+  white-space:normal; text-align:center; overflow-wrap:anywhere;
+  font:700 .8rem/1.35 'Space Mono',monospace;
+  letter-spacing:.05em; text-transform:uppercase;
+}
+#streams .stream-actions .remind-open { border:2px solid var(--teal); background:white; color:var(--teal); }
+#streams .stream-actions .remind-open:hover { background:var(--teal); color:white; }
+#streams .calendar-options a, .replay-info a:not(.btn) { color:var(--teal); font-weight:700; }
+#streams .viewer-end button, #reminders .reminder-remove { text-transform:none; letter-spacing:normal; }
+#reminders .reminder-primary { color:white !important; }
+#reminders .reminder-remove { color:#963528 !important; }
+#replays { border-top:4px solid var(--teal-mid); align-items:center; }
+#replays h2 { font-size:clamp(1.9rem,3vw,2.6rem); line-height:1.05; }
+.replay-info:only-child { grid-column:1/-1; }
+#replays iframe {
+  display:block; width:calc(100% - 48px); aspect-ratio:16/9; margin:24px auto;
+  border:0; border-radius:10px; background:var(--bg-dark);
+}
+@media(max-width:800px) {
+  #streams, #replays { grid-template-columns:minmax(0,1fr); }
+  .stream-heading, .stream-details, .replay-info { padding:22px; gap:14px; }
+  #replays iframe { width:calc(100% - 44px); margin:0 auto 22px; }
+}
+html:lang(zh) #stream-name { word-break:keep-all; }
+@media(max-width:540px), (min-width:801px) and (max-width:1000px) {
+  #streams .stream-actions a { width:100% !important; max-width:100% !important; flex:1 0 100%; }
+}
+@media(max-width:540px) {
+  .broadcast-section { padding-top:8px; }
+  #stream-name { font-size:clamp(1.85rem,8.4vw,2.6rem); }
+}

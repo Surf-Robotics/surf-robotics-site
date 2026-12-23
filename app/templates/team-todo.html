@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Team To-do List{% endblock %}
+{% block head %}
+<style>
+  .team-todo-wrap { max-width: 920px; margin: 0 auto; padding: 34px 20px 72px; }
+  .team-todo-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+  .team-todo-head p { margin: 0; color: var(--text-mid); }
+  .team-todo-card { padding: clamp(18px, 4vw, 32px); border: 1px solid var(--border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+  .team-todo-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-bottom: 30px; }
+  .team-todo-add label { display: grid; gap: 6px; font-weight: 700; }
+  .team-todo-add input { min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); font: inherit; }
+  .team-todo-add button, .team-todo-toggle { min-height: 42px; padding: 8px 14px; border: 1px solid var(--teal); border-radius: 6px; background: var(--teal); color: white; font: 700 .9rem 'Space Mono', monospace; cursor: pointer; }
+  .team-todo-add :is(input, button):focus-visible, .team-todo-toggle:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+  .team-todo-section + .team-todo-section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .team-todo-section h2 { margin: 0 0 14px; color: var(--teal); font: 2rem/1.1 'Bebas Neue', sans-serif; }
+  .team-todo-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .team-todo-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: white; }
+  .team-todo-toggle { display: grid; place-items: center; width: 34px; min-height: 34px; padding: 0; border-color: var(--border); background: white; color: var(--teal); font: 700 1.1rem 'DM Sans', sans-serif; }
+  .team-todo-item.is-complete .team-todo-toggle { border-color: var(--teal); background: var(--teal); color: white; }
+  .team-todo-copy { min-width: 0; }
+  .team-todo-task { margin: 0; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .team-todo-item.is-complete .team-todo-task { color: var(--text-mid); text-decoration: line-through; }
+  .team-todo-meta { margin: 5px 0 0; color: var(--text-mid); font-size: .82rem; overflow-wrap: anywhere; }
+  .team-todo-empty { margin: 0; padding: 18px; border-radius: 8px; background: var(--sand-pale); color: var(--text-mid); }
+  @media (max-width: 560px) { .team-todo-wrap { padding: 28px 12px 56px; } .team-todo-add { grid-template-columns: 1fr; } .team-todo-add button { width: 100%; } }
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><p class="section-eyebrow">Members Only</p><h1 class="page-hero-title">Team To-do List</h1><p class="page-hero-sub">Add tasks for the team and check them off when they’re done.</p></div></header>
+<main class="section section-sand"><div class="team-todo-wrap">
+  <div class="team-todo-head"><p>{{ active_tasks|length }} open task{{ '' if active_tasks|length == 1 else 's' }}</p><a class="btn btn-ghost" href="/team">Back to Members Only</a></div>
+  <section class="team-todo-card" aria-label="Shared team to-do list">
+    <form class="team-todo-add" method="post" action="/team-todo/add">
+      <label for="todo-task">Add a task<input id="todo-task" name="task" maxlength="300" placeholder="What needs to get done?" required></label>
+      <button type="submit">Add task</button>
+    </form>
+    <section class="team-todo-section" aria-labelledby="openTasksHeading">
+      <h2 id="openTasksHeading">To do</h2>
+      {% if active_tasks %}<ul class="team-todo-list">
+        {% for task in active_tasks %}<li class="team-todo-item"><form method="post" action="/team-todo/toggle"><input type="hidden" name="id" value="{{ task.id }}"><button class="team-todo-toggle" type="submit" aria-label="Mark {{ task.task }} complete"><span aria-hidden="true"></span></button></form><div class="team-todo-copy"><p class="team-todo-task">{{ task.task }}</p><p class="team-todo-meta">Added by {{ task.created_by }} · {{ task.created_display }}</p></div></li>{% endfor %}
+      </ul>{% else %}<p class="team-todo-empty">No open tasks. Add one above.</p>{% endif %}
+    </section>
+    <section class="team-todo-section" aria-labelledby="completedTasksHeading">
+      <h2 id="completedTasksHeading">Done</h2>
+      {% if completed_tasks %}<ul class="team-todo-list">
+        {% for task in completed_tasks %}<li class="team-todo-item is-complete"><form method="post" action="/team-todo/toggle"><input type="hidden" name="id" value="{{ task.id }}"><button class="team-todo-toggle" type="submit" aria-label="Reopen {{ task.task }}">&#10003;</button></form><div class="team-todo-copy"><p class="team-todo-task">{{ task.task }}</p><p class="team-todo-meta">Added by {{ task.created_by }} · {{ task.created_display }}{% if task.completed_by %}<br>Completed by {{ task.completed_by }} · {{ task.completed_display }}{% endif %}</p></div></li>{% endfor %}
+      </ul>{% else %}<p class="team-todo-empty">Completed tasks will appear here.</p>{% endif %}
+    </section>
+  </section>
+</div></main>
+{% endblock %}

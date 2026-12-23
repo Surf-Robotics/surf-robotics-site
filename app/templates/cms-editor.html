@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ name }}{% endblock %}
+{% macro section(index, block) %}
+<section class="cms-panel" data-entry-index="{{ index }}"><div class="cms-actions"><strong>Page section</strong><button type="button" data-move="up">Move up</button><button type="button" data-move="down">Move down</button><button type="button" data-remove-entry>Remove section</button></div>
+<input type="hidden" name="block__{{ index }}__id" value="{{ block.id|default('') }}">
+<label>Heading<input name="block__{{ index }}__title" value="{{ block.title }}" maxlength="200"></label>
+<label>Background<select name="block__{{ index }}__tone"><option value="default">Default</option><option value="sand" {% if block.tone=='sand' %}selected{% endif %}>Sand</option></select></label>
+<div class="cms-toolbar"><button type="button" data-format="bold">Bold</button><button type="button" data-format="italic">Italic</button><button type="button" data-format="insertUnorderedList">List</button><button type="button" data-format="createLink">Link</button></div>
+<div class="cms-rich" contenteditable="true" role="textbox" aria-label="Section text" aria-multiline="true">{{ block.body|safe }}</div><input type="hidden" name="block__{{ index }}__body" value="{{ block.body }}">
+<label>Photo, video, or document<select name="block__{{ index }}__asset"><option value="">No attached media</option>{% for asset in assets %}<option value="{{ asset.id }}" {% if block.media and block.media[0].url=='/media/'+asset.id %}selected{% endif %}>{{ asset.name }}</option>{% endfor %}</select></label></section>
+{% endmacro %}
+{% block content %}<main class="container cms-wrap"><p class="section-eyebrow">Members Only</p><h1>Edit {{ name }}</h1><p><a href="/site-editor">All page editors</a> · <a href="/media-library" target="_blank">Upload media</a></p>
+<form method="post" class="cms-form" id="cmsForm">{% if slug == 'outreach' %}
+<label>Outreach layout
+  <select name="layout">
+    <option value="programs" {% if page.layout == 'programs' %}selected{% endif %}>Community programs</option>
+    <option value="custom" {% if page.layout == 'custom' %}selected{% endif %}>Custom page</option>
+  </select>
+</label>
+<p>Community programs uses the website template with workshop cards, resources and team forms. Choose Custom page to display the saved title and sections below. Preview before publishing.</p>
+{% endif %}
+<label>Page title<input name="title" maxlength="200" value="{{ page.title }}" required></label><label>Eyebrow<input name="eyebrow" maxlength="120" value="{{ page.eyebrow }}"></label><label>Introduction<textarea name="intro" rows="3" maxlength="4000">{{ page.intro }}</textarea></label>
+{% if slug=='ai' %}<h2>Suggested prompts</h2>{% for index in range(5) %}{% set prompt=page.prompts[index] if index < page.prompts|length else {} %}<div class="cms-panel"><label>Button label<input name="prompt_{{ index }}_label" value="{{ prompt.label }}" maxlength="100"></label><label>Question<textarea name="prompt_{{ index }}_text" maxlength="1000">{{ prompt.prompt }}</textarea></label></div>{% endfor %}{% endif %}
+{% if slug not in ['blog','robot'] %}<h2>Page sections</h2><div id="pageBlocks">{% for block in page.blocks %}{{ section(loop.index0,block) }}{% endfor %}</div><button type="button" data-add-row="pageBlocks" data-row-template="sectionTemplate">Add section</button><template id="sectionTemplate">{{ section('__INDEX__',{'title':'','body':'','media':[]}) }}</template>{% endif %}
+<div class="cms-actions"><button type="submit" name="intent" value="draft">Save draft</button><a class="btn btn-ghost" href="/preview/{{ slug }}" target="_blank">Preview saved draft</a><button type="submit" name="intent" value="publish">Publish page</button></div></form></main>{% endblock %}
+{% block scripts %}<script src="/static/site-content-editor.js"></script><script src="/static/cms.js"></script>{% endblock %}

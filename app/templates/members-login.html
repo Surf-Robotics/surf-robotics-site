@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Surf Chat' if surf_chat_desktop else 'Members Only' }}{% endblock %}
+{% block head %}
+
+{% if google_login_enabled and not surf_chat_native %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
+
+<link href="/SURF_Logo.png" rel="icon" type="image/png"/>
+<link href="/style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/sign-in.css">
+<style>
+    {% if surf_chat_desktop %}
+    :root { --nav-h: 0px; }
+    body.page-inner { padding-top: 0; }
+    {% endif %}
+    .member-login-section { min-height: min(620px, 75vh); display: flex; align-items: center; }
+    .member-login-form { display: grid; gap: 18px; min-width: 0; }
+    .member-login-form label { display: grid; gap: 7px; font-weight: 700; }
+    .member-legacy-field { padding: 14px 16px; border: 2px solid #e6c200; border-radius: 8px; background: #fffdf0; }
+    .member-label-row { display: flex; align-items: center; gap: 8px; }
+    .member-legacy-badge { display: inline-block; padding: 2px 8px; border: 1px solid #e6c200; border-radius: 4px; background: #fff8c5; color: #735c0f; font: 700 .72rem/1.4 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .04em; }
+    .member-login-form input { width: 100%; box-sizing: border-box; min-width: 0; min-height: 50px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 1rem 'DM Sans', sans-serif; }
+    .member-legacy-field input { border-color: #e6c200; }
+    .member-login-form input:focus-visible, .member-login-form button:focus-visible { outline: 3px solid var(--teal-light); outline-offset: 2px; }
+    .member-login-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .member-login-form .remember-device { display: flex; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-weight: 500; }
+    .member-login-form .remember-device input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--teal); }
+    .member-login-actions a { color: var(--teal); font-weight: 700; }
+    .member-login-divider { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: .85rem; }
+    .member-login-divider::before, .member-login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .member-login-error { width: 100%; box-sizing: border-box; margin: 0 0 2px; padding: 12px 14px; border-radius: 6px; background: var(--coral-pale); color: #8a2424; }
+    .member-login-note { width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--teal-pale); color: var(--teal); }
+    .member-legacy-warning { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #e6c200; border-radius: 6px; background: #fff8c5; color: #5c4800; display: grid; gap: 12px; }
+    .member-legacy-warning[hidden] { display: none; }
+    .member-legacy-warning p { margin: 0; font-size: .92rem; line-height: 1.45; }
+    .member-legacy-warning-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .member-btn-warn { padding: 8px 14px; border: 1px solid #b58900; border-radius: 6px; background: #ffdf5d; color: #3d2f00; font: 700 .88rem 'DM Sans', sans-serif; cursor: pointer; }
+    .member-btn-warn-cancel { padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); font: 700 .88rem 'DM Sans', sans-serif; cursor: pointer; }
+  </style>
+{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+{% block content %}
+
+{% if not surf_chat_desktop %}<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><h1 class="page-hero-title">Member Space</h1><p class="page-hero-sub">The team workspace.</p></div></header>{% endif %}
+<main class="section section-sand member-login-section">
+<div class="container">
+<div class="member-login-card">
+<p class="section-eyebrow">Members only</p>
+<h2>Welcome back</h2>
+<p>Team members and workshop families can sign in here.</p>
+<div class="member-login-auth">
+{% if google_login_enabled %}
+{% if surf_chat_native %}
+<button type="button" class="btn btn-primary" id="desktop-google-button">Continue with Google</button>
+<p id="desktop-google-status" class="member-login-note" role="status">Only Google sign-in opens your browser. Return here when you finish.</p>
+{% else %}
+<div id="member-google-signin-button" class="member-google-signin"></div>
+{% endif %}
+<div class="member-login-divider" aria-hidden="true">or</div>
+{% else %}<p class="member-login-note" role="status">Google sign-in is not configured yet.</p>{% endif %}
+<form action="/login" class="member-login-form" id="member-login-form" method="post">
+<!-- LOGIN_ERROR -->
+<label for="username-input">Email<input autocomplete="username" id="username-input" name="email" required="" type="email"/></label>
+<div class="member-legacy-field">
+  <label for="password-input">
+    <span class="member-label-row">Password</span>
+    <input autocomplete="current-password" id="password-input" name="password" required="" type="password"/>
+  </label>
+</div>
+{% if not surf_chat_native %}<div class="member-legacy-warning" id="legacy-warning-box" role="alert" hidden>
+  <p>Some team accounts use older password storage. Workshop accounts use securely hashed passwords.</p>
+  <div class="member-legacy-warning-actions">
+    <button class="member-btn-warn" id="legacy-continue-btn" type="button">Continue anyway</button>
+    <button class="member-btn-warn-cancel" id="legacy-cancel-btn" type="button">Cancel</button>
+  </div>
+</div>{% endif %}
+<label class="remember-device"><input type="checkbox" id="remember-device" name="remember_device"><span>Stay logged in on this device for 14 days</span></label>
+<div class="member-login-actions"><button class="btn btn-primary" type="submit">Log in</button><a href="{{ '/chat/?desktop=1' if surf_chat_desktop else '/' }}">{{ 'Back to Surf Chat' if surf_chat_desktop else 'Back to home' }}</a></div>
+</form>
+</div>
+</div>
+</div>
+</main>
+
+
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const form = document.getElementById('member-login-form');
+  const emailInput = document.getElementById('username-input');
+  const warningBox = document.getElementById('legacy-warning-box');
+  const continueBtn = document.getElementById('legacy-continue-btn');
+  const cancelBtn = document.getElementById('legacy-cancel-btn');
+  const remember = document.getElementById('remember-device');
+  const rememberCookie = () => { document.cookie = `surf_remember_device=${remember?.checked ? '1' : '0'}; Path=/auth/google/callback; Max-Age=300; SameSite=None; Secure`; };
+  remember?.addEventListener('change', rememberCookie);
+  rememberCookie();
+  const exemptEmail = 'attygt520@gmail.com';
+  let warningConfirmed = false;
+
+  if (form && emailInput && warningBox) {
+    form.addEventListener('submit', (e) => {
+      const normalizedEmail = emailInput.value.trim().toLowerCase();
+      if (normalizedEmail !== exemptEmail && !warningConfirmed) {
+        e.preventDefault();
+        warningBox.hidden = false;
+      }
+    });
+
+    emailInput.addEventListener('input', () => {
+      warningConfirmed = false;
+      if (emailInput.value.trim().toLowerCase() === exemptEmail) {
+        warningBox.hidden = true;
+      }
+    });
+
+    continueBtn?.addEventListener('click', () => {
+      warningConfirmed = true;
+      form.requestSubmit();
+    });
+
+    cancelBtn?.addEventListener('click', () => {
+      warningConfirmed = false;
+      warningBox.hidden = true;
+    });
+  }
+})();
+</script>
+{% if google_login_enabled and not surf_chat_native %}
+<script>
+(() => {
+  const host = document.getElementById('member-google-signin-button');
+  let renderedWidth = 0;
+  const initializeGoogleSignIn = () => {
+    if (!host || !window.google?.accounts?.id) return;
+    google.accounts.id.initialize({
+      client_id: {{ google_client_id|tojson }},
+      login_uri: {{ google_redirect_uri|tojson }},
+      nonce: {{ google_nonce|tojson }},
+      ux_mode: 'redirect',
+      auto_select: false
+    });
+    const renderGoogleButton = () => {
+      const width = Math.max(200, Math.min(400, Math.floor(host.clientWidth)));
+      if (width === renderedWidth) return;
+      renderedWidth = width;
+      host.replaceChildren();
+      google.accounts.id.renderButton(host, {
+        type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
+        shape: 'rectangular', logo_alignment: 'left', width
+      });
+    };
+    renderGoogleButton();
+    window.addEventListener('resize', renderGoogleButton);
+  };
+  window.addEventListener('load', initializeGoogleSignIn, {once: true});
+})();
+</script>
+{% endif %}
+{% endblock %}

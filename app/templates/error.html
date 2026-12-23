@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<main class="container cms-wrap">
+  {% if title == '404' and not hide_navigation %}
+    <p class="section-eyebrow">Error 404</p>
+    <h1>Page not found</h1>
+    <p role="alert">The page you requested may have moved.</p>
+    <a href="/" class="btn btn-primary">Go Home</a>
+    <a href="/outreach#workshops" class="btn btn-primary">Find workshops</a>
+    <a href="/live-media" class="btn btn-primary">Watch videos</a>
+  {% else %}
+    <h1>{{ title }}</h1>
+    <p role="alert">{{ message }}</p>
+    <button class="btn btn-primary" type="button" onclick="history.back()">Go back</button>
+  {% endif %}
+</main>
+{% endblock %}

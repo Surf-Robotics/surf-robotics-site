@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Manage workshops{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
+{% macro fields(event) %}
+<label>Title<input name="title" maxlength="160" value="{{ event.title if event else '' }}" required></label>
+<label>Category<input name="category" maxlength="100" value="{{ event.category if event else '' }}" required></label>
+<label>Date<input type="date" name="event_date" value="{{ event.event_date if event else '' }}" required></label>
+<label>Time<input name="event_time" maxlength="120" value="{{ event.event_time if event else '' }}" placeholder="e.g. 10:00 AM to noon, Pacific time"></label>
+<label>Location<input name="location" maxlength="240" value="{{ event.location if event else '' }}" placeholder="Pending confirmation"></label>
+<label>Level or age range<input name="level" maxlength="120" value="{{ event.level if event else '' }}"></label>
+<label>Description<textarea name="description" rows="3" maxlength="2000">{{ event.description if event else '' }}</textarea></label>
+<label>Latest update<textarea name="update_note" rows="3" maxlength="2000">{{ event.update_note if event else '' }}</textarea></label>
+<label>Status<select name="status"><option value="active" {% if not event or event.status == 'active' %}selected{% endif %}>Active</option><option value="cancelled" {% if event and event.status == 'cancelled' %}selected{% endif %}>Cancelled</option></select></label>
+{% endmacro %}
+{% block content %}<main class="workshop-shell"><p class="section-eyebrow">Members Only &middot; Outreach</p><h1>Manage workshops</h1><p>Add events, change their details, and see registered families. Changes to an event queue an email to its registered families.</p><div class="workshop-actions"><a class="btn btn-primary" href="/team/outreach">Back to outreach menu</a><a class="btn btn-primary" href="/workshops/account">My registrations</a></div>
+{% if not mail_enabled %}<p class="workshop-error" role="status">Email is not configured. Registrations are unavailable and queued updates cannot be sent until email is configured.</p>{% endif %}
+<div class="workshop-list"><section class="workshop-panel"><h2>Add a workshop</h2><form method="post" action="/team/outreach/workshops/save" class="workshop-form">{{ fields(none) }}<button type="submit" class="btn btn-primary">Add workshop</button></form></section>
+{% for event in events %}<section class="workshop-panel"><h2>{{ event.title }}</h2><p><strong>{{ event.event_date }}</strong> &middot; {{ event.status|capitalize }}</p><details><summary>Edit event</summary><form method="post" action="/team/outreach/workshops/save" class="workshop-form"><input type="hidden" name="id" value="{{ event.id }}">{{ fields(event) }}<button type="submit" class="btn btn-primary">Save changes</button></form></details><details><summary>Registrations ({{ event.registrations|length }})</summary>{% for person in event.registrations %}<p><strong>{{ person.parent_name }}</strong> &mdash; {{ person.children_names }}<br>{{ person.email or 'Email unavailable' }}</p>{% else %}<p>No registrations yet.</p>{% endfor %}</details></section>{% endfor %}</div></main>{% endblock %}

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title><!-- HOME_PAGE_TITLE --></title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="SURF_Logo.png">
+  <link rel="apple-touch-icon" href="SURF_Logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    /* Donation Banner Styles */
+    .donation-banner {
+      background-color: #0d2b36;
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      position: relative;
+      z-index: 999;
+    }
+
+    .donation-banner p {
+      margin: 0;
+    }
+
+    .donation-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-donate {
+      background-color: #20b2aa;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-donate:hover {
+      background-color: #19948d;
+    }
+
+    .btn-later {
+      background: transparent;
+      color: #b0c4cc;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-later:hover {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+  </style>
+</head>
+
+<body class="page-home">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="/" class="nav-logo">
+      <img src="SURF_Logo.png" alt="SURF Robotics logo" class="nav-logo-image">
+      SURF ROBOTICS
+    </a>
+
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Toggle menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/" class="active" title="Click me. Sends you home.">Home</a></li>
+      <li><a href="about" title="Click me.">About Us</a></li>
+      <li><a href="season" title="Click me.">2026–27 Season</a></li>
+      <li><a href="outreach" title="Click me.">Outreach & Sponsors</a></li>
+      <li><a href="robot" title="Click me.">Robot</a></li>
+      <li><a href="blog" title="To click, or not to click, that is the question.">Blog</a></li>
+      <li><a href="team" title="Click me.">Members Only</a></li>
+    </ul>
+  </nav>
+
+  <!-- DYNAMIC_HOME_DONATION_START -->
+  <!-- DONATION BANNER -->
+  <div class="donation-banner" id="donationBanner" role="region" aria-label="Donation request">
+    <p>We're sorry, but please don't skip this banner. We need donations to continue sourcing parts and paying for fees. Every dollar counts! Time is running out.</p>
+    <div class="donation-actions">
+      <a 
+        href="https://hcb.hackclub.com/donations/start/surf-ftc-team" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        class="btn-donate"
+      >
+        Donate Now
+      </a>
+      <button type="button" class="btn-later" id="dismissBannerBtn">
+        I don't want to support you.
+      </button>
+    </div>
+  </div>
+  <!-- DYNAMIC_HOME_DONATION_END -->
+  
+
+  <!-- HERO -->
+  <!-- DYNAMIC_HOME_HERO_START -->
+  <header class="hero">
+    <div class="hero-bg">
+      <div class="wave wave1"></div>
+      <div class="wave wave2"></div>
+      <div class="wave wave3"></div>
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">
+        FIRST® Tech Challenge Robotics Team
+      </p>
+
+      <h1 class="hero-title">
+        SURF<br>
+        ROBOTICS
+      </h1>
+
+      <h2 class="hero-sub">
+        FTC Team 37182
+      </h2>
+
+      <div class="hero-actions">
+        <a href="season" class="btn btn-primary" title="Click me.">
+          2026–27 Season
+        </a>
+
+        <a href="robot" class="btn btn-primary" title="Click me.">
+          Our Robots
+        </a>
+
+        <a href="blog" class="btn btn-primary" title="To click, or not to click, that is the question.">
+          Newest Updates
+        </a>
+        
+        <a
+          href="https://www.youtube.com/@FTCTeamSurf"
+          class="btn btn-ghost"
+          title="Click me."
+        >
+          Youtube channel
+        </a>
+      </div>
+    </div>
+
+  </header>
+  <!-- DYNAMIC_HOME_HERO_END -->
+
+  <!-- ROBOT MEDIA -->
+  <!-- DYNAMIC_HOME_MEDIA_START -->
+  <section class="home-media">
+    <div class="container">
+
+      <div class="media-item">
+        <video
+          class="responsive-media"
+          controls
+          loop
+          playsinline
+        >
+          <source src="robot.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <div class="media-item">
+        <img
+          class="responsive-media"
+          src="IMG_6177.jpg"
+          alt="FIRST Tech Challenge"
+        >
+      </div>
+
+    </div>
+  </section>
+  <!-- DYNAMIC_HOME_MEDIA_END -->
+
+  <!-- DYNAMIC_HOME_STATS_START -->
+  <section class="stats-bar">
+    <div class="stat">
+      <span class="stat-num">0</span>
+      <span class="stat-label">Seasons</span>
+    </div>
+
+    <div class="stat-divider"></div>
+
+    <div class="stat">
+      <span class="stat-num">6</span>
+      <span class="stat-label">Team Members</span>
+    </div>
+
+    <div class="stat-divider"></div>
+
+    <div class="stat">
+      <span class="stat-num">0</span>
+      <span class="stat-label">Awards</span>
+    </div>
+
+    <div class="stat-divider"></div>
+
+    <div class="stat">
+      <span class="stat-num">0</span>
+      <span class="stat-label">Outreach Hours</span>
+    </div>
+  </section>
+  <!-- DYNAMIC_HOME_STATS_END -->
+
+  <!-- HIGHLIGHTS -->
+  <!-- DYNAMIC_HOME_HIGHLIGHTS_START -->
+  <section class="section highlights">
+    <div class="container">
+      <p class="section-eyebrow">
+        What We Do
+      </p>
+
+      <h2 class="section-title">
+        Engineering.<br>
+        Innovation.<br>
+        Community.
+      </h2>
+
+      <div class="cards-grid">
+
+        <div class="card card-teal">
+          <div class="card-icon"></div>
+
+          <h3>Build</h3>
+
+          <p>
+            We design and fabricate competitive robots using
+            Onshape CAD and hands-on fabrication.
+          </p>
+        </div>
+
+        <div class="card card-sand">
+          <div class="card-icon"></div>
+
+          <h3>Code</h3>
+
+          <p>
+            Our software team will write autonomous routines
+            and driver-assist systems in Block using FTC SDK
+            and computer vision.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <!-- DYNAMIC_HOME_HIGHLIGHTS_END -->
+
+  <!-- SEASON TEASER -->
+  <!-- DYNAMIC_HOME_SEASON_START -->
+  <section class="section season-teaser">
+    <div class="container season-teaser-inner">
+
+      <div class="season-teaser-text">
+        <p class="section-eyebrow">
+          Current Season
+        </p>
+
+        <h2 class="section-title">
+          2026<br>
+          2027<br>
+          BIOBUZZ
+        </h2>
+
+        <p>Everyone is hard at work. Stay tuned for updates!</p>
+      </div>
+
+    </div>
+  </section>
+  <!-- DYNAMIC_HOME_SEASON_END -->
+
+  <!-- LATEST BLOG -->
+  <!-- DYNAMIC_HOME_UPDATES_START -->
+  <section class="section blog-teaser">
+    <div class="container">
+      <div class="blog-teaser-header">
+        <div>
+          <p class="section-eyebrow">Latest Updates</p>
+          <h2 class="section-title-sm">BIOBUZZ Kickoff</h2>
+        </div>
+      </div>
+      <div class="kickoff-video" id="kickoffVideo" data-video-id="sUH3z5a5S9I" data-video-title="BIOBUZZ Kickoff">
+        <button class="kickoff-play" id="kickoffPlay" type="button" aria-label="Play BIOBUZZ kickoff video">
+          <span class="kickoff-play-icon" aria-hidden="true">▶</span>
+          <span>Play kickoff video</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <!-- DYNAMIC_HOME_UPDATES_END -->
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-wave">~</span>
+        SURF ROBOTICS
+        <p>
+          teamwork, effort, and integrity
+        </p>
+      </div>
+
+      <nav class="footer-nav">
+        <a href="/" title="Click me.">Home</a>
+        <a href="about" title="Click me.">About</a>
+        <a href="season" title="Click me.">Season</a>
+        <a href="outreach" title="Click me.">Outreach</a>
+        <a href="robot" title="Click me.">Robot</a>
+        <a href="blog" title="Click me.">Blog</a>
+      </nav>
+
+      <img
+        src="FIRSTTech_iconHorz_RGB_reverse.png.webp"
+        alt="FIRST® Tech Challenge Logo"
+        width="200"
+      >
+
+      <p class="footer-copy">
+        © 2026 Surf Robotics. The FIRST® Tech Challenge Logo
+        is a trademark of FIRST®
+      </p>
+
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+    const kickoffPlay = document.getElementById('kickoffPlay');
+    kickoffPlay?.addEventListener('click', () => {
+      const videoContainer = document.getElementById('kickoffVideo');
+      const videoId = videoContainer.dataset.videoId;
+      if (!videoId) return;
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?start=1&autoplay=1`;
+      frame.title = videoContainer.dataset.videoTitle || 'Surf Robotics video';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      videoContainer.replaceChildren(frame);
+    });
+
+    // Hide donation banner on click and remember during session
+    const donationBanner = document.getElementById('donationBanner');
+    const dismissBtn = document.getElementById('dismissBannerBtn');
+
+    if (donationBanner && dismissBtn && sessionStorage.getItem('hideDonationBanner') === 'true') {
+      donationBanner.style.display = 'none';
+    }
+
+    dismissBtn?.addEventListener('click', () => {
+      donationBanner.style.display = 'none';
+      sessionStorage.setItem('hideDonationBanner', 'true');
+    });
+  </script>
+
+</body>
+</html>

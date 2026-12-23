@@ -1,0 +1,45 @@
+.comment-toast-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(5 24 31 / 64%);
+  backdrop-filter: blur(3px);
+}
+.comment-toast {
+  width: min(100%, 440px);
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid rgb(10 74 94 / 20%);
+  border-radius: 14px;
+  background: #fffdf8;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 28%);
+  text-align: center;
+}
+.comment-toast .section-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: #0a7389;
+  font: 700 .75rem 'Space Mono', monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.comment-toast p {
+  margin: 0 0 22px;
+  color: #17313c;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.comment-toast button {
+  min-width: 132px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid #0a4a5e;
+  border-radius: 6px;
+  background: #e8c87a;
+  color: #0a4a5e;
+  font: 700 .9rem 'Space Mono', monospace;
+  cursor: pointer;
+}
+.comment-toast button:hover { background: #d8b764; }

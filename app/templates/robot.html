@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Robots{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/robot.css">{% endblock %}
+{% block body_class %}page-inner robot-page{% endblock %}
+{% block content %}
+<main>
+  <header class="robot-hero">
+    <div class="container">
+      <p class="section-eyebrow">FTC Team 37182</p>
+      <h1>{{ page_meta.title }}</h1>
+      {% if page_meta.intro %}<p>{{ page_meta.intro }}</p>{% endif %}
+    </div>
+  </header>
+  <div id="evolution" class="container">
+    {% if robots %}
+    <div class="robot-tools">
+      <h2>Robot evolution</h2>
+      <a href="/resources#model">Explore the feeder in 3D <span aria-hidden="true">↗</span></a>
+    </div>
+    <nav class="version-rail" aria-label="Robot versions">
+      <button type="button" id="show-versions" hidden>All versions</button>
+      {% for robot in robots %}
+      <a href="#robot-{{ loop.index0 }}">{{ robot.title }}</a>
+      {% endfor %}
+    </nav>
+    {% for robot in robots %}
+    <section class="robot-version" id="robot-{{ loop.index0 }}" data-cms-section="robot-{{ robot.id }}" aria-labelledby="build-{{ loop.index0 }}">
+      <header>
+        <h2 id="build-{{ loop.index0 }}" class="section-title-sm">{{ robot.title }}</h2>
+        {% if loop.first %}<span>Latest build</span>{% endif %}
+      </header>
+      <div class="robot-details">
+        <div class="robot-notes">{{ robot.description_html|safe }}</div>
+        {% if robot.media_html %}<div class="robot-record-media">{{ robot.media_html|safe }}</div>{% endif %}
+      </div>
+    </section>
+    {% endfor %}
+    {% else %}
+    <p>Robot details will be added soon.</p>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Administration{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/admin.css">{% endblock %}
+{% block body_class %}admin-body{% endblock %}
+{% block notices %}{% endblock %}
+{% block content %}
+<header class="admin-mast"><div class="admin-container admin-mast-inner"><div class="admin-brand"><span class="admin-brand-mark" aria-hidden="true">~</span><div>SURF ROBOTICS<small>Administration</small></div></div>{% if g.admin %}<form action="/admin/logout" method="post"><button class="admin-button admin-button-light" type="submit">Log out</button></form>{% endif %}</div></header>
+{% if g.admin %}
+<nav class="admin-tabs" aria-label="Administration"><div class="admin-container">{% for url,label,endpoint in [('/admin','Overview','dashboard'),('/admin/users','Members','users'),('/admin/backups','Backups','backups'),('/admin/system','System','system'),('/admin/security','Security','security'),('/admin/activity','Activity','activity')] %}<a href="{{ url }}"{% if request.endpoint=='admin_panel.'+endpoint %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div></nav>
+{% endif %}
+<main class="admin-container admin-content">{% with messages=get_flashed_messages() %}{% for message in messages %}<p class="admin-notice" role="status">{{ message }}</p>{% endfor %}{% endwith %}{% if error %}<p class="admin-notice admin-error" role="alert">{{ error }}</p>{% endif %}{% block admin_content %}{% endblock %}</main>
+{% endblock %}
+{% block scripts %}<script src="/static/admin.js"></script>{% endblock %}

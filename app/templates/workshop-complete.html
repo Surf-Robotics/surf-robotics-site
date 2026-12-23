@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block title %}Workshop registration complete{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
+{% block content %}<main class="workshop-shell"><section class="workshop-panel"><p class="section-eyebrow">Registration complete</p><h1>Your spot is reserved</h1><p>You can sign in to Members Only with your email and password{% if google_login_enabled %}, or continue with Google using the same email address{% endif %}, to see your workshop details and updates.</p><p>We will email you when your workshop details change.</p>{% if not google_login_enabled %}<p>Google sign-in is not currently configured.</p>{% endif %}<div class="workshop-actions"><a class="btn btn-primary" href="/team">Go to Members Only</a><a class="btn btn-primary" href="/outreach">Back to outreach</a></div></section></main>{% endblock %}

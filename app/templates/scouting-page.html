@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Outreach scouting form{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/scouting.css">{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container">
+  <p class="section-eyebrow">Members Only · Outreach</p><h1 class="page-hero-title">Outreach scouting form</h1>
+  <div class="cms-actions"><a class="btn btn-ghost" href="/team/outreach">Back to outreach menu</a><a class="btn btn-ghost" href="#scouting-results">Scouting results &amp; team profiles</a></div>
+</div></header>
+<main>{% include 'scouting-dashboard.html' %}</main>
+{% endblock %}
+{% block scripts %}<script src="/static/scouting-members.js" defer></script>{% endblock %}

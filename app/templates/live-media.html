@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Live &amp; Media{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/reminders.css">
+  <script defer src="/static/reminders.js"></script>
+{% endblock %}
+{% block content %}
+  <header class="page-hero media-hero">
+    <div class="page-hero-bg"></div>
+
+    <div class="container">
+      <p class="section-eyebrow">
+        FTC Team 37182
+      </p>
+
+      <h1 class="page-hero-title">
+        Live &amp; Media
+      </h1>
+    </div>
+  </header>
+
+
+  <main class="program">
+    <nav class="program-links container" aria-label="On this page">
+      <a href="#streams">Upcoming Livestreams</a>
+      <a href="#replays">Competition Replays</a>
+      <a href="#demos">Robot Demonstrations</a>
+      <a href="#tutorials">Engineering Tutorials</a>
+      {% if gallery %}<a href="#gallery">Photo gallery</a>{% endif %}
+      <a href="/resources">FTC resources</a>
+    </nav>
+
+    <section class="container broadcast-section">
+      <article id="streams" aria-labelledby="stream-name">
+        <header class="stream-heading">
+          <p class="section-eyebrow">{{ 'Past event' if event.state == 'ended' else 'Upcoming Livestreams' }}</p>
+          <h2 id="stream-name">{{ event.name }}</h2>
+          {% include 'event-time.html' %}
+          {% if event.start %}<span class="viewer-local-time" data-local-time="{{ event.timestamp }}"></span>{% endif %}
+        </header>
+        <div class="stream-details">
+          {% if not registered and event.state != 'ended' %}
+          <p>Sign in with a Gmail or other Google account to access the livestream link.</p>
+          {% endif %}
+          {% include 'reminders.html' %}
+        </div>
+      </article>
+      <article id="replays">
+        <div class="replay-info">
+          <h2>Competition Replays</h2>
+          {% if event.state == 'ended' and event.replay %}
+          <a class="btn btn-primary" href="https://www.youtube.com/watch?v={{ event.replay }}">Watch match replay</a>
+          {% else %}
+          <p>No match recordings are posted here yet. Watch FIRST Tech Challenge’s BIOBUZZ game animation to learn how matches work.</p>
+          {% endif %}
+          <a href="https://www.youtube.com/@FTCTeamSurf/videos">Browse team videos</a>
+        </div>
+        {% if event.state != 'ended' or not event.replay %}
+        <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/sUH3z5a5S9I?start=1&amp;playsinline=1" referrerpolicy="strict-origin-when-cross-origin" title="BIOBUZZ game animation by FIRST Tech Challenge" allowfullscreen></iframe>
+        {% endif %}
+      </article>
+    </section>
+    <section class="container program-grid">
+      <article id="demos">
+        <h2>Robot Demonstrations</h2>
+        <p>Watch the transfer prototype move game pieces toward the shooter.</p>
+        <video controls playsinline preload="metadata" aria-label="Game piece transfer prototype" src="/10222026TransferPrototype.mp4"></video>
+        <a href="/robot">Explore the robot</a>
+      </article>
+      <article id="tutorials">
+        <h2>Engineering Tutorials</h2>
+        <h3>Tracking an AprilTag</h3>
+        <video controls playsinline preload="metadata" aria-label="AprilTag tracking test" src="/09262026ApriltagTracking.mp4"></video>
+        <p>Pause the clip and find the tag’s center. Compare it with the center of the camera frame. The horizontal difference tells the controller which way to turn. As the gap shrinks, reduce the turn speed to avoid overshooting.</p>
+        <a href="/outreach#resources">Try the CAD tutorial</a>
+      </article>
+    </section>
+    {% include 'gallery.html' %}
+  </main>
+{% endblock %}

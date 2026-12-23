@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Member Activity{% endblock %}
+{% block head %}
+<style>
+  .member-activity-wrap { max-width: 1000px; margin: 0 auto; padding: 42px 24px 76px; }
+  .member-activity-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+  .member-activity-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .member-activity-heading p { margin: 0; color: var(--text-mid); }
+  .member-activity-list { display: grid; gap: 12px; }
+  .member-activity-item { display: grid; grid-template-columns: minmax(170px, .7fr) minmax(0, 1.5fr) auto; align-items: start; gap: 16px; padding: 18px 20px; border: 1px solid var(--border); border-radius: 9px; background: var(--white); box-shadow: 0 4px 14px rgb(12 35 46 / 5%); }
+  .member-activity-actor { color: var(--teal); font-weight: 700; overflow-wrap: anywhere; }
+  .member-activity-description { margin: 0; font-weight: 700; }
+  .member-activity-detail { margin: 4px 0 0; color: var(--text-mid); font-size: .92rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .member-activity-time { color: var(--text-mid); font: .8rem 'Space Mono', monospace; white-space: nowrap; }
+  .member-activity-empty { padding: 28px; border: 1px solid var(--border); border-radius: 9px; background: var(--white); color: var(--text-mid); text-align: center; }
+  @media (max-width: 680px) { .member-activity-wrap { padding: 30px 14px 56px; } .member-activity-item { grid-template-columns: 1fr; gap: 6px; } .member-activity-time { margin-top: 4px; } }
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="page-hero-bg"></div><div class="container"><p class="section-eyebrow">Members Only</p><h1 class="page-hero-title">Team activity</h1><p class="page-hero-sub">Recent blog, website, and team workspace changes.</p></div></header>
+<main class="section section-sand"><div class="member-activity-wrap">
+  <div class="member-activity-heading"><p>Showing the latest {{ events|length }} recorded actions.</p><div class="member-activity-actions"><a class="btn btn-ghost" href="/member-activity">Refresh activity</a><a class="btn btn-primary" href="/team">Back to Members Only</a></div></div>
+  <div class="member-activity-list" aria-live="polite">
+    {% for event in events %}<article class="member-activity-item"><span class="member-activity-actor">{{ event.actor }}</span><div><p class="member-activity-description">{{ event.label }}{% if event.target %}: {{ event.target }}{% endif %}</p>{% if event.details %}<p class="member-activity-detail">{{ event.details }}</p>{% endif %}</div><time class="member-activity-time" datetime="{{ event.created_at }}">{{ event.display_time }}</time></article>
+    {% else %}<p class="member-activity-empty">No activity has been recorded yet. New website and team changes will appear here.</p>{% endfor %}
+  </div>
+</div></main>
+{% endblock %}

@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+{% block title %}Outreach{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/workshops.css">{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+{% block content %}
+
+  <style>
+    /* Scoped styles for the split events + calendar layout & modal */
+    .outreach-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 860px) {
+      .outreach-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .event-card {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      font: inherit;
+      color: inherit;
+    }
+
+    .event-card:hover,
+    .event-card:focus-visible {
+      border-color: #0d7377;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .event-card.is-selected {
+      border-color: #0d7377;
+      box-shadow: 0 0 0 2px rgba(13, 115, 119, 0.2);
+    }
+
+    .event-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0d7377;
+    }
+
+    .event-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+
+    .event-card p {
+      margin: 0;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    .event-card-hint {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0d7377;
+    }
+
+    /* Native Dialog Modal */
+    .event-dialog {
+      border: none;
+      border-radius: 14px;
+      padding: 0;
+      max-width: 520px;
+      width: calc(100% - 2rem);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .event-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .event-dialog-inner {
+      padding: 1.5rem;
+    }
+
+    .event-dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .event-dialog-close {
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .event-dialog-details {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.35rem 1rem;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .event-dialog-details dt {
+      font-weight: 700;
+      opacity: 0.75;
+    }
+
+    .event-dialog-details dd {
+      margin: 0;
+    }
+
+    .event-dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .event-dialog-note {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      opacity: 0.7;
+    }
+  </style>
+
+  <!-- HERO -->
+  <header class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="container">
+      <p class="section-eyebrow">Community programs</p>
+      <h1 class="page-hero-title">Outreach</h1>
+    </div>
+  </header>
+
+  <main class="program">
+    <nav id="surf-directory" class="program-links container" aria-label="On this page">
+      <a href="#events">Upcoming Events</a>
+      <a href="#workshops">Free STEM Workshops</a>
+      <a href="#resources">Learning Resources</a>
+      <a href="#past">Past Outreach</a>
+      <a href="#impact">Community Impact</a>
+      <a href="#notify">Get Notified</a>
+      <a href="#reach-out">Reach Out</a>
+    </nav>
+
+    <!-- TOP SPLIT: EVENTS LIST (LEFT) + CALENDAR (RIGHT) -->
+    <section class="section" id="events">
+      <div class="container">
+        <p class="section-eyebrow">Schedule &amp; Workshops</p>
+        <h2 class="section-title-sm">Upcoming Events</h2>
+        <p>Select an event to highlight it on the calendar, view details, reserve a spot, or request email updates.</p>
+
+        <div class="outreach-split">
+          <!-- LEFT: LIST OF EVENTS -->
+          <div class="events-list" id="workshops">
+            <h2>Free STEM Workshops</h2>
+            {% for event in workshop_events %}
+            <button type="button" class="event-card value-item" data-event-id="{{ event.id }}">
+              <div class="event-card-meta"><span>{{ event.category }}</span><span>{{ event.event_date }}</span></div>
+              <h3>{{ event.title }}</h3><p>{{ event.description }}</p>
+              <span class="event-card-hint">View on calendar &amp; options &rarr;</span>
+            </button>
+            {% else %}<p>No upcoming workshops are scheduled yet. Please check back soon.</p>{% endfor %}
+          </div>
+
+          <!-- RIGHT: CALENDAR -->
+          <div class="calendar-panel" aria-label="Outreach event calendar">
+            <div class="calendar-header">
+              <button type="button" class="calendar-nav-btn" id="cal-prev" aria-label="Previous month">‹</button>
+              <h3 id="cal-month-label">Events</h3>
+              <button type="button" class="calendar-nav-btn" id="cal-next" aria-label="Next month">›</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="calendar-days" id="cal-days"></div>
+            <p class="calendar-legend">Highlighted dates mark planned outreach events. Click a highlighted date to open details.</p><p id="workshop-calendar-status" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container outreach-exercise" id="resources">
+      <h2 class="section-title-sm">Learning Resources</h2>
+      <div class="program-grid">
+        <article>
+          <h3>CAD exercise · Make a spacer</h3>
+          <p>Sketch two concentric circles with diameters of 16 and 6 mm. Select the ring between them and extrude it 5 mm. Export the spacer as an STL and inspect each layer in a slicer.</p>
+          <a href="/resources#model">Explore the feeder in 3D</a>
+          <a download href="/static/feeder.stl">Download our feeder part for 3D printing (STL)</a>
+        </article>
+        <article>
+          <h3>Getting started with FTC</h3>
+          <p>In FIRST Tech Challenge, students design, build and program a robot for a season challenge. Start with the game, then see how our team tested a mechanism.</p>
+          <a href="/season">Explore the season</a>
+          <a href="/live-media#demos">Watch robot demonstrations</a>
+          <a href="/resources">FTC resources</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- PAST OUTREACH -->
+    <section class="section section-sand" id="past">
+      <div class="container">
+        <p class="section-eyebrow">Archive</p>
+        <h2 class="section-title-sm">Past Outreach</h2>
+        <h3 id="little-potatoes">With FTC Little Potatoes</h3>
+        <div class="event-photos">
+          <img loading="lazy" width="1800" height="1350" src="/static/photos/little-potatoes-workshop.jpg" alt="SURF and FTC Little Potatoes students working together on the practice field">
+          <img loading="lazy" width="1800" height="1350" src="/static/photos/little-potatoes-teams.jpg" alt="SURF and FTC Little Potatoes posing with both teams’ robots">
+        </div>
+
+        <section id="impact">
+          <h2 class="section-title-sm">Community Impact</h2>
+          <dl class="values-grid">
+            <div><dt>People Served</dt><dd>Not reported</dd></div>
+            <div><dt>Free Workshops Held</dt><dd>Not reported</dd></div>
+            <div><dt>Outreach Hours</dt><dd>{{ outreach_hours }}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="section section-sand" id="notify">
+      <div class="container">
+        <h2 class="section-title-sm">Get Notified</h2>
+        <p>Parents and guardians can request updates by email. Choose a topic, then send the draft from your email app. Leave out student details. This does not reserve a workshop spot.</p>
+        <div class="outreach-actions">
+          <a data-notify="workshops" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Please%20notify%20me%20about%20STEM%20workshops">Sign Up for Email Updates</a>
+          <a data-notify="live" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Livestream%20updates">Livestream reminders</a>
+          <a data-notify="both" class="btn btn-primary" href="mailto:ftcsurf@gmail.com?subject=Workshop%20and%20livestream%20updates">Both topics</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- REACH OUT (AT THE VERY BOTTOM) -->
+    <section class="section" id="reach-out">
+      <div class="container">
+        <p class="section-eyebrow">Contact &amp; Partnerships</p>
+        <h2 class="section-title-sm">Reach Out</h2>
+        <a class="btn btn-primary" href="/outreach/join">Join the team</a>
+
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar" style="--avatar-hue:195">?</div>
+            <h4>Questions &amp; Partnerships</h4>
+            <span class="team-role">Schools · Libraries · FRC Teams</span>
+            <p>
+              Host a workshop, arrange a robot demonstration, team up with us to teach CAD,
+              or send a general question to Surf Robotics.
+            </p>
+            <a href="/outreach/reach-out" class="btn btn-primary">Contact Us</a>
+          </div>
+
+          <div class="team-card">
+            <div class="team-avatar" style="--avatar-hue:160">CA</div>
+            <h4>Visit or Mail Us</h4>
+            <span class="team-role">West San Jose Area</span>
+            <p>
+              Surf Robotics is located in the West San Jose area. For privacy,
+              please contact us to request our mailing or meeting address.
+            </p>
+            <a href="/outreach/request-address" class="btn btn-primary">Request Address</a>
+          </div>
+
+          <div class="team-card">
+            <div class="team-avatar" style="--avatar-hue:30">@</div>
+            <h4>Email Us</h4>
+            <span class="team-role">Direct Contact</span>
+            <p>
+              For direct communication with our team, email us at ftcsurf@gmail.com.
+              Please do not email the owner of the notebook folder.
+            </p>
+            <a href="mailto:ftcsurf@gmail.com?subject=Outreach%20inquiry" class="btn btn-primary">Email Surf Robotics</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING MESSAGE -->
+    <section class="section section-teal">
+      <div class="container mission-inner">
+        <p class="section-eyebrow">FTC Team #37182</p>
+        <h2 class="mission-quote">Build. Learn. Share.</h2>
+        <p class="mission-sub">Thank you for supporting Surf Robotics outreach.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- EVENT DETAILS DIALOG -->
+  <dialog id="event-dialog" class="event-dialog" aria-labelledby="dialog-title">
+    <div class="event-dialog-inner">
+      <div class="event-dialog-header">
+        <div>
+          <p class="section-eyebrow" id="dialog-category" style="margin-bottom: 0.25rem;"></p>
+          <h3 id="dialog-title" style="margin: 0;"></h3>
+        </div>
+        <button type="button" class="event-dialog-close" id="dialog-close" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <p id="dialog-description"></p>
+
+      <dl class="event-dialog-details">
+        <dt>Date</dt><dd id="dialog-date"></dd>
+        <dt>Time</dt><dd id="dialog-time"></dd>
+        <dt>Location</dt><dd id="dialog-location"></dd>
+        <dt>Level</dt><dd id="dialog-level"></dd>
+      </dl>
+
+      <div class="event-dialog-actions">
+        <a id="dialog-reserve-btn" class="btn btn-primary" href="#">Reserve a Spot</a>
+        <a id="dialog-updates-btn" class="btn btn-primary" href="#">Get Updates</a>
+      </div>
+
+      <p class="event-dialog-note">
+        Reserve a spot online. We will email you when the event details change.
+      </p>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const EVENTS = {{ calendar_events|tojson }};
+      const EMAIL_TO = "ftcsurf@gmail.com";
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      // Start calendar on the first event's month
+      const initial = EVENTS.length ? EVENTS[0].date.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
+      let currentYear = initial[0];
+      let currentMonth = initial[1] - 1;
+      let selectedEventId = null;
+
+      const calMonthLabel = document.getElementById("cal-month-label");
+      const calDaysEl = document.getElementById("cal-days");
+      const dialog = document.getElementById("event-dialog");
+      if (!calMonthLabel || !calDaysEl || !dialog || !document.getElementById("cal-prev") || !document.getElementById("cal-next")) return;
+
+      function getEventById(id) {
+        return EVENTS.find((ev) => ev.id === id) || null;
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function renderCalendar() {
+        calMonthLabel.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        calDaysEl.innerHTML = "";
+
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement("span");
+          empty.className = "cal-day is-empty";
+          calDaysEl.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${currentYear}-${pad(currentMonth + 1)}-${pad(day)}`;
+          const matches = EVENTS.filter(item => item.date === dateStr);
+          const ev = matches[0];
+
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cal-day";
+          cell.textContent = day;
+
+          if (ev) {
+            cell.classList.add("has-event");
+            cell.setAttribute("aria-label", `${ev.title} on ${ev.displayDate}`);
+            if (ev.id === selectedEventId) {
+              cell.classList.add("is-selected");
+            }
+            cell.addEventListener("click", () => {
+              if (matches.length === 1) selectEvent(ev.id, true);
+              else {
+                document.getElementById('workshops').scrollIntoView({behavior:'smooth'});
+                document.getElementById('workshop-calendar-status').textContent = 'There are multiple events on this date. Select one from the workshop list.';
+              }
+            });
+          } else {
+            cell.disabled = true;
+            cell.setAttribute("aria-disabled", "true");
+          }
+
+          calDaysEl.appendChild(cell);
+        }
+      }
+
+      function buildUpdatesMailto(ev) {
+        const subject = encodeURIComponent(`Event Updates: ${ev.title}`);
+        const body = encodeURIComponent(
+          `Hello Surf Robotics,\n\nPlease notify me when date, time, and venue details are confirmed for:\n${ev.title}\n\n(Please leave out student personal details. This does not reserve a spot.)\n`
+        );
+        return `mailto:${EMAIL_TO}?subject=${subject}&body=${body}`;
+      }
+
+      function openEventDialog(ev) {
+        document.getElementById("dialog-category").textContent = ev.category;
+        document.getElementById("dialog-title").textContent = ev.title;
+        document.getElementById("dialog-description").textContent = ev.description;
+        document.getElementById("dialog-date").textContent = ev.displayDate;
+        document.getElementById("dialog-time").textContent = ev.time;
+        document.getElementById("dialog-location").textContent = ev.location;
+        document.getElementById("dialog-level").textContent = ev.level;
+
+        document.getElementById("dialog-reserve-btn").href = "/workshops/register?event=" + encodeURIComponent(ev.id);
+        document.getElementById("dialog-updates-btn").href = buildUpdatesMailto(ev);
+
+        if (typeof dialog.showModal === "function") {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute("open", "");
+        }
+      }
+
+      function selectEvent(eventId, shouldOpenDialog) {
+        const ev = getEventById(eventId);
+        if (!ev) return;
+
+        selectedEventId = ev.id;
+        const [y, m] = ev.date.split("-").map(Number);
+        currentYear = y;
+        currentMonth = m - 1;
+
+        document.querySelectorAll(".event-card").forEach((card) => {
+          card.classList.toggle("is-selected", card.dataset.eventId === ev.id);
+        });
+
+        renderCalendar();
+
+        if (shouldOpenDialog) {
+          openEventDialog(ev);
+        }
+      }
+
+      // Wire up event cards
+      document.querySelectorAll(".event-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectEvent(card.dataset.eventId, true);
+        });
+      });
+
+      // Wire up calendar navigation
+      document.getElementById("cal-prev").addEventListener("click", () => {
+        currentMonth -= 1;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById("cal-next").addEventListener("click", () => {
+        currentMonth += 1;
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear += 1;
+        }
+        renderCalendar();
+      });
+
+      // Wire up dialog close
+      document.getElementById("dialog-close").addEventListener("click", () => {
+        dialog.close();
+      });
+
+      dialog.addEventListener("click", (e) => {
+        const rect = dialog.getBoundingClientRect();
+        const isInDialog =
+          rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
+        if (!isInDialog) {
+          dialog.close();
+        }
+      });
+
+      // Initial render
+      renderCalendar();
+    })();
+  </script>
+
+{% endblock %}

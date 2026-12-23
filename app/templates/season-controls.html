@@ -1,0 +1,6 @@
+<section class="cms-panel">
+<h2>Season archive</h2>
+<form method="get" action="/season/edit"><label>Season<select name="season_id">{% for season in seasons %}<option value="{{ season.id }}" {% if season.id==selected %}selected{% endif %}>{{ season.label }}{% if season.id==active %} (active){% endif %}</option>{% endfor %}</select></label><button type="submit">Open season</button></form>
+<form action="/seasons/manage" method="post"><input type="hidden" name="action" value="activate"><input type="hidden" name="id" value="{{ selected }}"><button type="submit">Make this the active season</button></form>
+<form action="/seasons/manage" method="post"><input type="hidden" name="action" value="create"><label>New season label<input name="label" placeholder="2027–28" maxlength="24" required></label><label><input type="checkbox" name="copy" value="1"> Copy the current season as a starting point</label><button type="submit">Create season</button></form>
+</section>
